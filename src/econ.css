@@ -15,23 +15,6 @@
 .ememo .aside{font-style:italic;color:#5b3a2a;font-size:.88em;border-left:2px solid #8a2f25;padding-left:.6em}
 .enote{font-family:var(--sans);font-size:.72em;color:#6f6656}
 .ememo .mchoice .hints{margin-left:0}
-/* budget */
-.ebudget .shead{justify-content:flex-start;align-items:center}
-.ebudget .shead .portrait{width:3.6em;height:4.3em}
-.ebudget .shead h2{margin:0;font-size:1.15em}
-.fmq{font-family:var(--serif);font-style:italic;color:#d8cdb6;font-size:.9em}
-.ebcols{display:grid;grid-template-columns:1.1fr 1.05fr .95fr;gap:1.1em;margin-top:.4em}
-.ebudget .brow{padding:.22em 0}
-.ebudget .bl{min-width:0}.ebudget .bl b{font-size:.82em}.ebudget .bl .small{font-size:.68em;line-height:1.25}
-.ebudget .step b{min-width:6.6em;white-space:nowrap;font-size:.78em;display:flex;flex-direction:column;line-height:1.15;font-variant-numeric:tabular-nums}
-.ebudget .step b i{font-style:normal;font-weight:400;font-size:.8em;color:var(--muted)}
-.ebudget .brow.fixed{opacity:.75}
-.eledger>div{display:flex;justify-content:space-between;gap:.6em;padding:.2em 0;font-size:.8em;border-bottom:1px solid #22211e}
-.eledger>div span{color:#c8c1b1}.eledger>div b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.eledger>div b i{font-style:normal;font-weight:400;color:var(--muted)}
-.eledger>div.tot{border-top:1px solid #3a3832;margin-top:.25em}
-.eledger p{margin:.4em 0 0;line-height:1.3}
-.bsum{margin-right:auto;font-size:.82em;align-self:center;color:#c8c1b1}
 /* economy tab */
 .econ2{display:flex;flex-direction:column;gap:.9em}
 .etiles{display:grid;grid-template-columns:repeat(6,1fr);gap:.45em}

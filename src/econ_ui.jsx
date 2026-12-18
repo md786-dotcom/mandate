@@ -17,7 +17,7 @@ const sgn = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).to
 const strip = s => s.replace(/"/g, '');
 
 /* ---------- effect chips ---------- */
-function EHints({ fx, n = 4 }) {
+export function EHints({ fx, n = 4 }) {
   const ops = E.parseFx(fx).filter(o => o.k && o.k[0] !== '@' && !M.HIDEKEYS(o.k));
   const w = k => ['gdp', 'inf', 'unemp', 'eco.inf', 'eco.mfg', 'eco.agri', 'eco.svc', 'eco.repo'].includes(k) ? 10 : k === 'treas' || k === 'eco.debt' ? 8 : k === 'eco.res' ? 0.15 : 1;
   ops.sort((a, b) => Math.abs(b.v * w(b.k)) - Math.abs(a.v * w(a.k)));
@@ -85,80 +85,6 @@ function EcoEvent({ G, sc, act, close }) {
     {S.aside && <p class="aside">{S.aside}</p>}
     {reply ? <ReplyNote G={G} c={reply.c} lines={reply.lines} close={close} />
       : <div class="mchoices">{S.choices.map(c => <button class="mchoice" onClick={() => choose(c)}><b>{c.text}</b>{c.note && <span class="enote">{c.note}</span>}<EHints fx={c.fx} /></button>)}</div>}
-  </div></div>;
-}
-
-/* ---------- the Union Budget ---------- */
-const FMQ = (fin, d) => {
-  if (fin === 'leela') return d > 5.5 ? 'Above five and a half percent the agencies stop reading and start downgrading.' : d < 3.5 ? 'Prudent. The bond market will notice. So will the Populists.' : 'Defensible. Barely. Which is what a budget is.';
-  if (fin === 'goenka') return d > 5.5 ? 'Our friends in business will want to see a smaller number than that, Prime Minister.' : d < 3.5 ? 'Tight. Do remember there is an election at the end of all this.' : 'Something for everyone, and the bill for later. A good budget.';
-  if (fin === 'pal') return d > 5.5 ? 'Let them downgrade us. Hungry people do not read ratings.' : d < 3.5 ? 'You are balancing the books on the backs of the poor, Prime Minister.' : 'It will do. The poor will notice what is in it, and what is not.';
-  return d > 5.5 ? 'This deficit will be expensive. Not this year. Soon.' : d < 3.5 ? 'A careful budget. Nobody will thank you for it.' : 'Every rupee you give one ministry is a rupee another will not forgive.';
-};
-const lvl = v => v === 0 ? 'baseline' : (v > 0 ? '+' : '\u2212') + Math.abs(v) + ' step' + (Math.abs(v) > 1 ? 's' : '');
-function Budget({ G, sc, act, close }) {
-  const e = G.econ;
-  const [b, setB] = useState(() => ({ ...G.budget }));
-  const [tx, setTx] = useState(() => ({ ...e.tax }));
-  const [bw, setBw] = useState(e.borrow);
-  const o = { budget: b, tax: tx, borrow: bw };
-  const Lv = levers(G, o), L0 = levers(G), f = Lv.f, f0 = L0.f;
-  const fin = E.speakerId(G, 'fin');
-  const setS = (k, d) => { sfx('click'); setB({ ...b, [k]: clamp((b[k] || 0) + d, -2, 2) }); };
-  const setT = (k, d) => { const T = TAX[k]; sfx('click'); setTx({ ...tx, [k]: clamp(tx[k] + d * T.step, T.lo, T.hi) }); };
-  const setW = d => { sfx('click'); setBw(clamp(r1(bw + d * BORROW.step), BORROW.lo, BORROW.hi)); };
-  const reset = () => { sfx('page'); setB({ ...G.budget }); setTx({ ...e.tax }); setBw(e.borrow); };
-  // a year ahead
-  const dg = Lv.g - L0.g, di = Lv.i - L0.i;
-  const Y1 = e.gdp * (1 + (G.m.gdp + dg + G.m.inf + di) / 100);
-  const tr1 = G.m.treas + 3 * f.treasD;
-  const debt1 = e.debt + 3 * f.borrowAmt + Math.max(0, -tr1);
-  const dp1 = debt1 / Y1 * 100;
-  const s1 = M.agencyScore(G, dp1, f.defPct), rt1 = M.ratingFor(s1);
-  const view = rt1 > e.rating ? ['Upgrade likely', 'good'] : rt1 < e.rating ? ['Downgrade risk', 'bad'] : ['Rating holds', ''];
-  const progT = Object.keys(SPEND).reduce((a, k) => a + f.spend[k], 0) * 3;
-  const Step = ({ v, sub, onMinus, onPlus }) => <span class="step"><button class="btn small" onClick={onMinus}>−</button><b>{v}<i>{sub}</i></b><button class="btn small" onClick={onPlus}>+</button></span>;
-  const ok = () => {
-    sfx('stamp');
-    const ch = [];
-    for (const k of Object.keys(TAX)) if (tx[k] !== e.tax[k]) ch.push(`${TAX[k].n.split(',')[0].replace(/^(?!GST)\w/, c => c.toLowerCase())} ${tx[k] > e.tax[k] ? 'raised' : 'cut'} to ${tx[k]}${TAX[k].u}`);
-    for (const k of Object.keys(SPEND)) if ((b[k] || 0) !== (G.budget[k] || 0)) ch.push(`${SPEND[k].n.toLowerCase()} ${(b[k] || 0) > (G.budget[k] || 0) ? 'up' : 'down'}`);
-    const yr = turnInfo(G.turn).start.split(' ')[1];
-    act(g => {
-      g.budget = { ...g.budget, ...b }; g.econ.tax = { ...tx }; g.econ.borrow = bw; M.syncBudget(g);
-      E.addNews(g, f.defPct > 5.5 ? `Budget ${yr}: a ${r1(f.defPct)}% deficit` : f.defPct < 3.5 ? `Budget ${yr}: belt-tightening, deficit ${r1(f.defPct)}%` : `Budget ${yr}: deficit held at ${r1(f.defPct)}%`, (ch.length ? ch.slice(0, 3).join(', ').replace(/^./, c => c.toUpperCase()) + '. ' : 'No change in rates or allocations. ') + `The government will borrow ${L(f.borrowAmt * 3)} this year.`, 2.5);
-      E.log(g, `Budget presented: deficit ${r1(f.defPct)}% of GDP${ch.length ? '; ' + ch.slice(0, 3).join(', ') : ''}.`);
-      g.done.push(sc.id);
-    });
-    close();
-  };
-  return <div class="overlay"><div class="sheet wide budget ebudget">
-    <div class="shead"><Portrait id={fin} /><div><div class="kicker">{sc.title} · {turnInfo(G.turn).start}</div><h2>Finance Minister {CHARS[fin].n}</h2><p class="fmq">"{FMQ(fin, f.defPct)}"</p></div></div>
-    <div class="ebcols">
-      <div><div class="kicker">Spending, a year</div>
-        {Object.entries(SPEND).map(([k, d]) => <div class="brow"><span class="bl"><b>{d.n}</b><span class="muted small">{d.eff}</span></span><Step v={L(f.spend[k] * 3)} sub={lvl(b[k] || 0)} onMinus={() => setS(k, -1)} onPlus={() => setS(k, 1)} /></div>)}
-        <div class="brow fixed"><span class="bl"><b>Salaries and the states</b><span class="muted small">Fixed</span></span><span class="step"><b>{L(f.spend.admin * 3)}<i>fixed</i></b></span></div>
-        <div class="brow fixed"><span class="bl"><b>Laws in force</b><span class="muted small">The running cost of the laws you have passed</span></span><span class="step"><b>{L(f.spend.laws * 3)}<i>{G.laws.length + G.amends.length} laws</i></b></span></div>
-      </div>
-      <div><div class="kicker">Taxes and borrowing</div>
-        {Object.entries(TAX).map(([k, d]) => <div class="brow"><span class="bl"><b>{d.n}</b><span class="muted small">{d.eff}. Raises {L(f.rev[k] * 3)}</span></span><Step v={tx[k] + d.u} sub={tx[k] === d.def ? 'standard' : sgn(tx[k] - d.def, 0) + ' from standard'} onMinus={() => setT(k, -1)} onPlus={() => setT(k, 1)} /></div>)}
-        <div class="brow"><span class="bl"><b>Market borrowing</b><span class="muted small">Covers the deficit. Borrow less and the gap comes out of the treasury.</span></span><Step v={bw.toFixed(1) + '% of GDP'} sub={L(f.borrowAmt * 3)} onMinus={() => setW(-1)} onPlus={() => setW(1)} /></div>
-      </div>
-      <div class="eledger"><div class="kicker">The numbers, a year</div>
-        <div><span>Revenue</span><b>{L(f.revT * 3)}</b></div>
-        <div><span>Programmes</span><b>{L(f.spendT * 3)}</b></div>
-        <div><span>Interest on debt</span><b class={f.interest / f.revT > 0.45 ? 'bad' : ''}>{L(f.interest * 3)}</b></div>
-        <div class="tot"><span>Deficit</span><b class={f.defPct > 5.5 ? 'bad' : f.defPct < 3.5 ? 'good' : ''}>{L(f.deficit * 3)} · {r1(f.defPct)}% of GDP</b></div>
-        <div><span>Borrowing</span><b>{L(f.borrowAmt * 3)}</b></div>
-        <div><span>Treasury, a year on</span><b class={tr1 < 0 ? 'bad' : ''}>{L(tr1)} <i>({sgn(3 * f.treasD)})</i></b></div>
-        <div><span>Debt, a year on</span><b class={dp1 > f0.debtPct + 0.5 ? 'bad' : dp1 < f0.debtPct - 0.5 ? 'good' : ''}>{Math.round(dp1)}% of GDP <i>(now {Math.round(f0.debtPct)}%)</i></b></div>
-        <div class="tot"><span>Growth, from this budget</span><b class={dg > 0.05 ? 'good' : dg < -0.05 ? 'bad' : ''}>{sgn(dg, 2)} pts</b></div>
-        <div><span>Prices, from this budget</span><b class={di > 0.05 ? 'bad' : di < -0.05 ? 'good' : ''}>{sgn(di, 2)} pts</b></div>
-        <div><span>{AGENCY}</span><b class={view[1]}>{RATINGS[e.rating]} · {view[0]}</b></div>
-        <p class="muted small">Growth and prices are compared with last year's budget. Spending and interest effects take a session or two to show.</p>
-      </div>
-    </div>
-    <div class="sfoot"><span class="bsum">Deficit <b>{r1(f.defPct)}%</b> of GDP · debt heading to <b>{Math.round(dp1)}%</b></span><button class="btn ghost" onClick={reset}>Reset</button><button class="btn ghost" onClick={() => { sfx('click'); setBw(clamp(Math.ceil(f.defPct * 2) / 2, BORROW.lo, BORROW.hi)); }}>Borrow to cover</button><button class="btn primary" onClick={ok}>Present the budget</button></div>
   </div></div>;
 }
 
@@ -231,7 +157,7 @@ function EconTab({ G }) {
           {Object.entries(TAX).map(([k, d]) => <tr><td>{d.n.split(',')[0]} <i>{e.tax[k]}{d.u}</i></td><td>{L(f.rev[k] * 3)}</td></tr>)}
           <tr><td>Other receipts</td><td>{L(f.rev.non * 3)}</td></tr>
           <tr class="tot"><td>Revenue</td><td>{L(f.revT * 3)}</td></tr>
-          <tr><td>Programmes <i>defence programmes {L(f.spend.mil * 3)}</i></td><td>{L(f.spendT * 3)}</td></tr>
+          <tr><td>Programmes <i>defence programmes {L(f.spend.mil * 3)}{f.spend.items > 0 ? `, budget schemes ${L(f.spend.items * 3)}` : ''}</i></td><td>{L(f.spendT * 3)}</td></tr>
           <tr><td>Interest <i>{bp} paise per rupee</i></td><td class={bp > 45 ? 'bad' : ''}>{L(f.interest * 3)}</td></tr>
           <tr class="tot"><td>Deficit <i>{r1(f.defPct)}% of GDP</i></td><td class={f.defPct > 5.5 ? 'bad' : ''}>{L(f.deficit * 3)}</td></tr>
           <tr><td>Borrowing <i>{e.borrow}% of GDP</i></td><td>{L(f.borrowAmt * 3)}</td></tr>
@@ -288,7 +214,7 @@ register({
   agenda: deskItems,
   fx: M.fx,
   label: M.label,
-  kinds: { budget: Budget, econpol: EconPol, ecoevent: EcoEvent },
+  kinds: { econpol: EconPol, ecoevent: EcoEvent }, // the Union Budget itself lives in budget_ui.jsx
   kindLabels: { econpol: 'Economy', ecoevent: 'Economy' },
   tabs: [{ id: 'econ', label: 'Economy', Comp: EconTab }],
   paper(G, p) {

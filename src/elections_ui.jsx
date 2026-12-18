@@ -68,7 +68,7 @@ const stateAlly = (G, st) => {
 };
 const lastStatePolls = (G, st) => G.el.polls.filter(p => p.kind === 'state' && p.st === st).slice(-2);
 export const scMods = (G, c) => {
-  let d = (G.el.prep[c.st] || 0) + sum(c.evd || {}) - (G.gov[c.st] === 'jpp' ? 2 : 0) + (E.approval(G) - 48) * 0.15 - 8.5;
+  let d = (G.el.prep[c.st] || 0) + sum(c.evd || {}) - (G.gov[c.st] === 'jpp' ? 2 : 0) + (E.approval(G) - 48) * 0.15 - 8.5 - (G.term === 2 ? 2 : 0);
   const bl = {};
   const add = (o, k) => { for (const b in o) bl[b] = (bl[b] || 0) + o[b] * k; };
   if (c.face) for (const t of c.face.tr) { d += X.TRAITS[t].v * 0.6; add(X.TRAITS[t].bl, 0.6); }
@@ -368,7 +368,7 @@ function LsIntro({ G, act }) {
       <div><span>Growth · Inflation</span><b>{G.m.gdp}% · {G.m.inf}%</b></div>
       <div><span>Party funds</span><b>{cr(G.el.funds)}</b></div>
       <div><span>Political capital</span><b>{G.m.pc}</b></div>
-      <div><span>War-room projection</span><b>JPP {p.tot.jpp || 0} · RDP {p.tot.rdp || 0}</b></div>
+      <div><span>War-room projection</span><b>JPP {p.tot.jpp || 0}{X.allySeats(G, p.tot) + (Object.keys(G.el.deals || {}).length ? 0 : G.coalition.filter(q => q !== 'jpp').reduce((a, q) => a + (p.tot[q] || 0), 0)) > (p.tot.jpp || 0) ? ` (with partners ${X.allySeats(G, p.tot) + (Object.keys(G.el.deals || {}).length ? 0 : G.coalition.filter(q => q !== 'jpp').reduce((a, q) => a + (p.tot[q] || 0), 0))})` : ''} · RDP {p.tot.rdp || 0}</b></div>
     </div>
     <div class="kicker">Latest published polls</div>
     {polls.map(x => <div class="ex-pl"><b>{X.FIRMS[x.firm].n}</b><span>JPP {Math.round(x.sh.jpp)}% · RDP {Math.round(x.sh.rdp)}%</span><span class="muted">JPP+ {x.seat.jpp} seats</span></div>)}

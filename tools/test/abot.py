@@ -292,9 +292,13 @@ async def main():
                         for lbl in ['Infrastructure','Health and Education']:
                             await pg.locator('.brow',has_text=lbl).first.locator('button').nth(1).click()
                     # a prudent finance minister: trim and tax until the deficit is about 4.5%
-                    for lbl,k in [('Police and Security',0),('Defence',0),('Industrial incentives',0),('Corporate tax',1),('GST',1),('Income tax',1),('Food and fertiliser',0),('Welfare and pensions',0),('Fuel excise',1),('Infrastructure',0),('Corporate tax',1),('Income tax',1)]:
+                    for lbl,k in [('Industrial incentives',0),('Corporate tax',1),('Income tax',1),('GST',1),('Police and Security',0),('Food and fertiliser',0),('Welfare and pensions',0),('Fuel excise',1),('Corporate tax',1),('Income tax',1),('Infrastructure',0),('Health and Education',0)]:
                         if dpct(await pg.locator('.bsum').first.inner_text())<=4.6: break
                         await pg.locator('.brow',has_text=lbl).first.locator('button').nth(k).click()
+                    for _ in range(3):
+                        sub=(await pg.locator('.brow',has_text='Defence').first.inner_text())
+                        if '\u2212' in sub: await pg.locator('.brow',has_text='Defence').first.locator('button').nth(1).click()
+                        else: break
                     await btn(pg,'Borrow to cover')
                 elif pol=='bad':
                     for lbl,k in [('Welfare and pensions',1),('Food and fertiliser',1),('Income tax',0),('GST',0),('Market borrowing',1)]:

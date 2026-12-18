@@ -101,7 +101,7 @@ export const elShares = (G, st, mods = {}) => {
   d += blocShift(st, mods.bl) + tone(G, st) + ((G.el.mor.jpp - G.el.mor.rdp) * 0.03);
   d += (G.m.stab - 55) * 0.03 + (G.m.gdp - 5.8) * 0.5 - Math.max(0, G.m.inf - 6) * 0.45;
   if (mods.general && G.flags.fell) d -= 2;
-  if (mods.general && G.term === 2) d -= 2; // ten years in office: the voters are tired of you
+  if (mods.general && G.term === 2) d -= 3; // ten years in office: the voters are tired of you
   d += mods.d || 0;
   const sh = E.stateShares(G, st, { extra: { [st]: d } });
   for (const p in mods.p || {}) sh[p] = Math.max(0.5, (sh[p] || 0) + mods.p[p]);
@@ -125,7 +125,7 @@ export const warmth = (G, p) => {
 export const demand = (G, p, st) => { const sh = elShares(G, st); const k = (sh[p] || 0) > (sh.jpp || 0) ? 1.12 : 0.95; return clamp(Math.round(STATES[st].ls * (sh[p] || 0) / ((sh[p] || 0) + sh.jpp) * k), 1, STATES[st].ls - 1); };
 export const askOf = (G, p) => Object.fromEntries(PRES[p].map(st => [st, demand(G, p, st)]).filter(([, n]) => n >= 2));
 // a deal: {st:{dak:30}, eff, how:'full'|'counter'|'refused'|'walked'}
-export const efficiency = (G, p, how) => clamp(0.66 + warmth(G, p) / 260 + 0.12 - (how === 'counter' ? 0.07 : 0), 0.55, 0.93);
+export const efficiency = (G, p, how) => clamp(0.66 + warmth(G, p) / 260 - (how === 'counter' ? 0.07 : 0), 0.5, 0.85); // balance: partners' voters do not all follow the handshake
 export const counterOk = (G, p) => warmth(G, p) >= 14;
 export const foeOf = (G, p) => p !== 'lm' && p !== 'hpf' && warmth(G, p) < -22;
 

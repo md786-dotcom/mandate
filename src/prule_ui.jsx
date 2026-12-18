@@ -322,7 +322,7 @@ function ParlStage({ G, sc, act, close }) {
   const m = PR.merits(G, c);
   return <div class="overlay"><div class="sheet wide prsheet prparl">
     <div class="prhead"><div class="kicker">Statutory resolution · Article 356(3)</div><h2>{bill.t}</h2><Track at={3} />
-      <p class="prsheet-note">The proclamation lapses unless both Houses approve it {lastCall ? 'this session' : 'by the end of next session'}. A simple majority of those voting. {G.flags.rs_abolished ? 'There is no upper house.' : G.flags.rs_delay ? 'The Rajya Sabha may only delay.' : rs.pass ? 'The Rajya Sabha will follow the Lok Sabha, on present counts.' : 'The opposition holds the Rajya Sabha.'}</p></div>
+      <p class="prsheet-note">The proclamation lapses unless {G.flags.rs_abolished ? 'the Lok Sabha approves' : 'both Houses approve'} it {lastCall ? 'this session' : 'by the end of next session'}. A simple majority of those voting. {G.flags.rs_abolished ? 'There is no upper house.' : G.flags.rs_delay ? 'The Rajya Sabha may only delay.' : rs.pass ? 'The Rajya Sabha will follow the Lok Sabha, on present counts.' : 'The opposition holds the Rajya Sabha.'}</p></div>
     <div class="prparl-g">
       <div>
         <div class="prmeters">

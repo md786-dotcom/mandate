@@ -52,10 +52,11 @@ const reactions = (G, A, lc, o) => {
     return out;
   }
   const big = land.find(r => r.post === 2), lost = land.filter(r => !r.win), won = land.filter(r => r.win);
-  out.push({ sp: 'coas', text: !lost.length ? (big ? `The push in the ${big.n.replace(/^The /, '').toLowerCase()} went in and held, sir. A costly day. I will have the lists by morning.` : 'Every land front held or gained. The men are tired and they are winning.')
+  const nm = r => r.n.replace(/^The /, '').replace(/^(Western|Southern|Northern|Eastern) /, m => m.toLowerCase());
+  out.push({ sp: 'coas', text: !lost.length ? (big ? `The push in the ${nm(big)} went in and held, sir. A costly day. I will have the lists by morning.` : 'Every land front held or gained. The men are tired and they are winning.')
     : !won.length ? 'A bad day on every land front, sir. I will not pretend otherwise. We need to decide what we are asking of them.'
-      : big && !big.win ? `The big push in the ${big.n.replace(/^The /, '').toLowerCase()} failed, sir. We gained elsewhere, but that is the line the country will read.`
-        : `We gained in the ${won[0].n.replace(/^The /, '').toLowerCase()} and gave ground in the ${lost[0].n.replace(/^The /, '').toLowerCase()}. A war of inches, sir.` });
+      : big && !big.win ? `The big push in the ${nm(big)} failed, sir. We ${won[0].post ? 'gained' : 'held'} elsewhere, but that is the line the country will read.`
+        : `We ${won[0].post ? 'gained' : 'held'} in the ${nm(won[0])} and gave ground in the ${nm(lost[0])}. A war of inches, sir.` });
   if (o.strikes) out.push({ sp: 'rathore', text: o.strikes === 2 ? 'The depots are burning. So, I expect, are the Concord\u2019s telephones.' : 'Their forward airbases are out of action for a week. My crews flew four sorties each.' });
   if (sea) out.push({ sp: 'kuruvilla', text: sea.win ? 'The sea is ours this week, sir. The tankers can sail.' : 'We lost a ship. I will write to the families myself, sir, if you will sign beneath.' });
   if (A.cc >= 60) out.push({ sp: 'halvorsen', text: 'The Concord Council has lost its patience, Prime Minister. I am telling you as a friend before I tell you as an envoy.' });
@@ -74,6 +75,7 @@ function WarCouncil({ G, sc, act, close }) {
   const [ord, setOrd] = useState(null);
   const RV = useReveal(640);
   const ref = useRef();
+  useEffect(() => { if (A) sfx('heart'); }, []); // the war room opens on a heartbeat
   useEffect(() => { if (ref.current) ref.current.scrollTop = 1e6; }, [RV.shown.length, RV.typing]);
   // once the orders are issued, the report arrives line by line
   useEffect(() => {
@@ -83,6 +85,8 @@ function WarCouncil({ G, sc, act, close }) {
     const lines = LC.res.map(r => ({ sp: null, re: 1, text: `${r.n}: ${phrase(r, sea(r.k))}. ${fmtN(r.c)} casualties.` }));
     const rx = reactions(G, G.war.at || G.war.last, LC, ord).map(x => ({ ...x, sp: E.speakerId(G, x.sp), re: 1 }));
     sfx(LC.end ? (LC.end === 'victory' || LC.end === 'peace' ? 'bell' : 'fail') : LC.ds >= 0 ? 'tally' : 'hit');
+    // the House and the newsrooms react: a murmur under the report
+    if (rx.some(x => /shekhawat|zoya/.test(x.sp || '')) || LC.end === 'defeat') setTimeout(() => sfx('murmur'), 900);
     RV.start([...lines, ...rx]);
   }, [ord, LC]);
   if (!A && !ord) return <div class="overlay"><div class="sheet small"><h2>The war is over</h2><div class="sfoot"><button class="btn primary" onClick={() => { act(g => { if (!g.done.includes(sc.id)) g.done.push(sc.id); }); close(); }}>Back to the desk</button></div></div></div>;
@@ -140,7 +144,7 @@ function WarCouncil({ G, sc, act, close }) {
 /* ---------- the Defence tab: war prospects ---------- */
 function DipSheet({ G, act, f, close }) {
   const used = G.war.dipT[f] === G.turn;
-  const go = k => { sfx(k === 'war' ? 'hit' : 'seal'); showReaction(G, W.dipText(k, f), W.DIP[k].re(f)); act(g => W.dip(g, k, f)); close(); };
+  const go = k => { sfx(k === 'war' ? 'hit' : 'seal'); if (k === 'warn' || k === 'concede') setTimeout(() => sfx('murmur'), 500); showReaction(G, W.dipText(k, f), W.DIP[k].re(f)); act(g => W.dip(g, k, f)); close(); };
   const keys = ['menon', 'concord', 'concede', 'warn', ...(W.canWar(G, f) ? ['war'] : [])];
   return <div class="overlay" onClick={close}><div class="sheet msheet wdipsheet" onClick={e => e.stopPropagation()}>
     <div class="shead"><Portrait id={E.speakerId(G, 'ext')} /><div style="flex:1"><div class="kicker">Orders · War prospects</div><h2>{W.FOE[f]}</h2>

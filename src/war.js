@@ -98,8 +98,10 @@ export const drivers = (G, f) => {
   add('talks and goodwill', -W.calm[f]);
   add('Concord ties', -Math.max(0, rel(G, 'cc') - 30) * (f === 'hl' ? 0.05 : 0.04));
   // a neighbour in the World tab may lean on the balance (read defensively)
-  const wt = Number(G.world?.tension?.[f] ?? G.world?.[f]?.tension ?? 0);
-  if (wt) add('regional tensions', clamp(wt, -10, 10) * 0.5);
+  // G.world.ten[f] is External Affairs' 0-100 tension (about 40 at rest); only the part above or below rest counts
+  const ten = G.world?.ten?.[f];
+  if (typeof ten === 'number' && isFinite(ten)) add('diplomatic tension', clamp((ten - 40) * 0.12, -4, 5));
+  else { const wt = Number(G.world?.tension?.[f] ?? G.world?.[f]?.tension ?? 0); if (wt) add('regional tensions', clamp(wt, -10, 10) * 0.5); }
   return out.filter(x => x[0]);
 };
 const stepRisk = G => {

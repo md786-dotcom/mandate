@@ -791,6 +791,7 @@ place: Reserve Bank of Avanti, Saagarpur
 turn: 6
 bg: office
 title: Dubey's Price
+if: !party_dubey_out
 place: JPP Headquarters
 ---
 : JPP headquarters smells of incense and old files. Dubey's office has a portrait of the party's founder and, smaller, one of Dubey with the founder.
@@ -1762,6 +1763,7 @@ place: Panchavati, the garden
 
 === dubey3
 turn: 14
+if: !party_dubey_out
 bg: office
 title: The Last Gambit
 place: JPP Headquarters

@@ -303,7 +303,7 @@ export function pickTopic(G) {
     trade: 3 + (e.fdi < 45 ? 2 : 0),
     mfg: 3 + (m.unemp > 8.5 ? 2 : 0),
     banks: e.bank < 50 ? 7 : 1.5,
-    gst: 2.5,
+    gst: 0, // the GST Council now meets on its own desk item (gstc.js)
     jobs: m.unemp > 8.5 ? 6 : 1.5,
     fuel: e.oil > 95 ? 7 : 1.5,
     farmcredit: G.blocs.farm < 42 ? 5 : 1.5

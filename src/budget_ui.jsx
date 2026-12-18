@@ -31,7 +31,7 @@ const DESC = {
 /* ---------- a scripted conversation with one decision ---------- */
 // lines: [{sp, text}], choices: [{t, note, fx, dis}], onPick(c) applies it (in act) and returns reaction lines;
 // decided: {text, re} when the decision was already made (reload), end: the buttons once it is over
-function Convo({ G, bg, title, place, lines, choices, onPick, end, decided, roles = {} }) {
+export function Convo({ G, bg, title, place, lines, choices, onPick, end, decided, roles = {} }) {
   const [shown, setShown] = useState(decided ? lines.length : 1);
   const [you, setYou] = useState(decided ? decided.text : null);
   const [pre] = useState(decided ? decided.re.map(l => ({ ...l, re: 1 })) : []);

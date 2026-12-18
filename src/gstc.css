@@ -1,0 +1,51 @@
+/* ===== the GST Council (reuses the budget session frame: bsx, bs-head, bs-steps, bs-body, bs-foot) ===== */
+.gcx .bs-head{border-bottom-color:#4f6f8a}
+.gcx .bs-steps li.on{border-color:#4f6f8a;background:rgba(79,111,138,.18)}.gcx .bs-steps li.on b{background:#4f6f8a;border-color:#4f6f8a}
+.gcx .bs-steps li.done b{background:#22303a;border-color:#4f6f8a}
+.gc-open{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;padding:1em 2em}
+.gc-intro{max-width:44em}
+.gc-intro h1{font-size:1.8em;margin:0 0 .2em}
+.gc-lede{font-family:var(--serif);color:#d8cdb6;font-size:.92em;margin:.2em 0 .6em}
+.gc-agenda{list-style:none;margin:0 0 .6em;padding:0;border-top:1px solid #2e2a25}
+.gc-agenda li{display:flex;gap:.7em;padding:.3em 0;border-bottom:1px solid #2e2a25}
+.gc-agenda li b{color:#8fb0c9;font-family:var(--serif);min-width:1em}
+.gc-agenda li span{display:flex;flex-direction:column;gap:.1em}
+.gc-agenda em{font-style:normal;font-size:.86em;color:var(--text)}
+.gc-agenda i{font-style:normal;font-size:.74em;color:#a39b8a}
+.gc-twist{font-size:.8em;color:#d9c79a;margin:.3em 0}
+.gc-btns{display:flex;gap:.6em;flex-wrap:wrap;margin-top:.6em}
+.gc-room{flex:1;min-height:0;display:grid;grid-template-columns:minmax(16em,.9fr) 1.4fr;grid-template-rows:1fr auto;gap:0}
+.gc-room .bs-foot{grid-column:1/3}
+.gc-items{overflow:auto;padding:.5em .6em;border-right:1px solid #2a2622;display:flex;flex-direction:column;gap:.5em}
+.gc-item{border:1px solid #2e2a25;padding:.4em .5em;background:rgba(20,20,24,.85)}
+.gc-item.wd{opacity:.5}
+.gc-ihead{display:flex;flex-direction:column;gap:.15em;margin-bottom:.3em}
+.gc-ihead b{font-size:.8em}
+.gc-cnt{font-size:.68em}
+.gc-cnt.ok{color:#8fbf7a}.gc-cnt.close{color:#d9b45a}.gc-cnt.bad{color:#c9776b}
+.gc-vers{display:flex;flex-direction:column;gap:.3em;align-items:stretch}
+.gc-ver{display:flex;flex-direction:column;align-items:flex-start;gap:.15em;text-align:left;font-size:.72em;padding:.35em .5em;border:1px solid #3b3933;background:#16171a;color:var(--text);cursor:pointer}
+.gc-ver.on{border-color:#8fb0c9;background:rgba(79,111,138,.2)}
+.gc-ver:disabled{opacity:.5;cursor:default}
+.gc-vers .btn{align-self:flex-start}
+.gc-table{overflow:auto;padding:.3em .6em}
+.gc-row{display:grid;grid-template-columns:1fr 4em repeat(4,2.6em) 3.4em;align-items:center;gap:.3em;padding:.22em .2em;border-bottom:1px solid #24211d;cursor:pointer;font-size:.78em}
+.gc-row:hover{background:rgba(255,255,255,.03)}
+.gc-row.sel{background:rgba(79,111,138,.12)}
+.gc-row.bloc .gc-st b::after{content:'';display:inline-block;width:.45em;height:.45em;background:#b05a50;margin-left:.35em;vertical-align:middle}
+.gc-hrow{cursor:default;font-size:.64em;text-transform:uppercase;letter-spacing:.1em;color:#8a8478;position:sticky;top:0;background:#0b0b0d;z-index:1}
+.gc-st{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.gc-st i{font-style:normal;font-size:.8em;color:#8a8478;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-col{text-align:center;font-size:.86em}
+.gc-yes{color:#8fbf7a}.gc-no{color:#c9776b}.gc-maybe{color:#d9b45a}
+.gc-more{font-size:.78em;color:#8fb0c9;text-align:right}
+.gc-lob{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(11em,1fr));gap:.35em;padding:.3em 0 .4em;cursor:default}
+.gc-lob .mchoice{font-size:.92em}
+.gc-cost{color:#8fb0c9}
+.gc-res{flex:1;min-height:0;overflow:auto;padding:1em 2em;max-width:48em;margin:0 auto;width:100%;box-sizing:border-box}
+.gc-rlist{display:flex;flex-direction:column;gap:.45em;margin:.4em 0 .7em}
+.gc-r{display:flex;flex-direction:column;gap:.15em;border-left:3px solid #555;padding:.3em .6em;background:rgba(20,20,24,.8)}
+.gc-r b{font-size:.86em}.gc-r span{font-size:.76em;color:#c8c1b1}
+.gc-r-pass,.gc-r-cons{border-left-color:#7d9a66}.gc-r-fail{border-left-color:#b05a50}.gc-r-def,.gc-r-wd{border-left-color:#8a8478}
+.gc-quote{font-family:var(--serif);font-size:.9em;color:#d8cdb6}
+@media (max-height:430px){.gc-row{font-size:.7em;padding:.12em .2em}.gc-intro h1{font-size:1.4em}.gc-agenda li{padding:.15em 0}.gc-lede{font-size:.82em}}

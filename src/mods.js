@@ -12,3 +12,4 @@ import './world_ui.jsx';
 import './budget_ui.jsx';
 import './accord_ui.jsx';
 import './noconf_ui.jsx';
+import './prule_ui.jsx';

@@ -549,10 +549,11 @@ place: From: Governor of Purvanchal
 ---
 : Twelve BNP legislators have defected to the RDP overnight. They are now in a resort in Saurashtra with their phones confiscated.
 : The Governor reports that Savitri Bharti's government has lost its majority and recommends [President's Rule].
-* Impose President's Rule | old+3 stab+1 free-4 @savitri-30 +pr_pur
-  re: : Savitri Bharti holds a press conference on the steps of the assembly she no longer controls. She does not shout. She reads out your name, slowly, twice.
-* Order a floor test in the assembly | free+3 @savitri+10 @shekhawat-5 +floor_test
-  re: : The assembly meets under armed guard. Savitri's people bring the twelve back from Saurashtra by bus, and the cameras count them off one by one.
+* Take the report to the Cabinet. President's Rule is on the table. | old+2 @savitri-5 prr.pur+1
+  re: @home: The Cabinet Room at nine, sir. I will have the Governor's full report on every chair.
+  re: : Savitri Bharti holds a press conference on the steps of the assembly. She does not shout. She reads out your name, slowly, twice, and asks what you intend.
+* Order a floor test in the assembly | free+2 @savitri+5 @shekhawat-5 prf.pur+1
+  re: : The Governor is told to summon the assembly within the week. Savitri's people start hiring buses for Saurashtra.
 * Do nothing and let the courts decide | free+1 @savitri+3
   re: : The case is listed for hearing in eleven weeks. In Saurashtra, the twelve legislators are given back their phones, and new cars.
 
@@ -987,6 +988,9 @@ place: Purvanchal Bhavan, Indrapur
 : Savitri Bharti keeps you waiting eleven minutes. When she arrives she apologises to your driver, not to you.
 ?pr_pur @savitri: You put my state under President's Rule on the word of a Governor who drinks with the RDP. I have not forgotten. Neither have sixty million people.
 ?floor_test @savitri: When the RDP bought my legislators, you let the assembly decide. I won the vote by two. I remember things like that.
+?pr_struck_pur @savitri: The Supreme Court gave me back my government. You gave me a lesson in which institutions to trust. I am using both.
+?pr_lapsed_pur @savitri: Parliament threw out your proclamation. I watched from the gallery. I have never enjoyed a division so much.
+?pr_lost_pur @savitri: You gave me a floor test and I lost it, nearly fairly. The RDP has my state now. I still have thirty MPs.
 @savitri: Your coalition is five seats from the edge, Prime Minister. My thirty MPs could be a floor under you. Or a trapdoor.
 @savitri: I want reservations in private-sector jobs for the oppressed castes. Not a committee. A bill.
 * "What makes you think I'd survive that bill with my own party?" | -> party
@@ -1155,10 +1159,10 @@ place: Sitapur, Madhyadesh
 * Send the army. Impose curfew. | stab+5 free-3 min+4 st.mad-2 @shekhawat-10 +riot_army
   re: @neha: Yes, sir. It will stop the burning. It won't stop the remembering.
   news: Army called out in Madhyadesh | Curfew in six districts. The violence ebbed by the third night.
-?!no_prule * Impose President's Rule on Madhyadesh. | stab+3 st.mad-5 free-4 old+2 @shekhawat-30 +pr_mad
+?!no_prule * Impose President's Rule on Madhyadesh. | stab+1 old+2 @shekhawat-10 prp.mad+2
   re: @home: The proclamation will be with the President by midnight.
   re: @neha: You've just made Shekhawat a martyr in six districts, sir. He'll thank you for it at every rally.
-  news: President's Rule in Madhyadesh | The RDP called it "the murder of a mandate".
+  news: Cabinet advises President's Rule in Madhyadesh | The RDP called it "the murder of a mandate".
 --- shek
 @shekhawat: You want me to call off my own people? They are not my people, Prime Minister. They are Avanti's people, and they are angry.
 @shekhawat: Withdraw your Home Ministry's statement blaming my party, and I will ask for calm on television tonight.
@@ -1170,10 +1174,10 @@ place: Sitapur, Madhyadesh
   re: @shekhawat: So that is your answer. Soldiers in my state, and your statement still standing. Madhyadesh will remember this too.
   re: : The line goes dead before you can reply.
   news: Army called out in Madhyadesh | Curfew in six districts. The violence ebbed by the third night.
-?!no_prule * Impose President's Rule on Madhyadesh. | stab+3 st.mad-5 free-4 old+2 @shekhawat-30 +pr_mad
+?!no_prule * Impose President's Rule on Madhyadesh. | stab+1 old+2 @shekhawat-15 prp.mad+2
   re: : A long silence on the secure line. When Shekhawat speaks again his voice is perfectly calm, which is worse.
-  re: @shekhawat: You have dismissed an elected government on a telephone call. I will make sure the whole country hears how it sounded.
-  news: President's Rule in Madhyadesh | The RDP called it "the murder of a mandate".
+  re: @shekhawat: You would dismiss an elected government on a telephone call. I will make sure the whole country hears how it sounded.
+  news: Cabinet advises President's Rule in Madhyadesh | The RDP called it "the murder of a mandate".
 
 === kabirdiwali
 turn: 9

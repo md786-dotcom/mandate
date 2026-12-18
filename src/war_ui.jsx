@@ -82,13 +82,13 @@ function WarCouncil({ G, sc, act, close }) {
     const sea = k => k === 'sea';
     const lines = LC.res.map(r => ({ sp: null, re: 1, text: `${r.n}: ${phrase(r, sea(r.k))}. ${fmtN(r.c)} casualties.` }));
     const rx = reactions(G, G.war.at || G.war.last, LC, ord).map(x => ({ ...x, sp: E.speakerId(G, x.sp), re: 1 }));
-    sfx(LC.end ? (LC.end === 'victory' || LC.end === 'peace' ? 'pass' : 'fail') : LC.ds >= 0 ? 'choice' : 'fail');
+    sfx(LC.end ? (LC.end === 'victory' || LC.end === 'peace' ? 'bell' : 'fail') : LC.ds >= 0 ? 'tally' : 'hit');
     RV.start([...lines, ...rx]);
   }, [ord, LC]);
   if (!A && !ord) return <div class="overlay"><div class="sheet small"><h2>The war is over</h2><div class="sfoot"><button class="btn primary" onClick={() => { act(g => { if (!g.done.includes(sc.id)) g.done.push(sc.id); }); close(); }}>Back to the desk</button></div></div></div>;
   const f = (A || G.war.last).foe, F = W.FRONTS[f];
   const issue = () => {
-    sfx('stamp');
+    sfx('seal');
     const o = { post, strikes, press, diplo, prevPress: A.press };
     act(g => { W.council(g, o); if (!g.done.includes(sc.id)) g.done.push(sc.id); });
     setOrd(o);
@@ -140,7 +140,7 @@ function WarCouncil({ G, sc, act, close }) {
 /* ---------- the Defence tab: war prospects ---------- */
 function DipSheet({ G, act, f, close }) {
   const used = G.war.dipT[f] === G.turn;
-  const go = k => { sfx('stamp'); showReaction(G, W.dipText(k, f), W.DIP[k].re(f)); act(g => W.dip(g, k, f)); close(); };
+  const go = k => { sfx(k === 'war' ? 'hit' : 'seal'); showReaction(G, W.dipText(k, f), W.DIP[k].re(f)); act(g => W.dip(g, k, f)); close(); };
   const keys = ['menon', 'concord', 'concede', 'warn', ...(W.canWar(G, f) ? ['war'] : [])];
   return <div class="overlay" onClick={close}><div class="sheet msheet wdipsheet" onClick={e => e.stopPropagation()}>
     <div class="shead"><Portrait id={E.speakerId(G, 'ext')} /><div style="flex:1"><div class="kicker">Orders · War prospects</div><h2>{W.FOE[f]}</h2>
@@ -171,4 +171,14 @@ function DefPanel({ G, act }) {
   </div>;
 }
 
-register({ ...W.WAR, kinds: { war: WarCouncil }, kindLabels: { war: 'War' }, defPanel: DefPanel });
+// music: the war room and the ladder's crises are tense; the end of a war plays its outcome
+const mood = (G, ui = {}) => {
+  const Wr = G.war, sc = ui.scene; if (!Wr) return null;
+  if (sc?.kind === 'war') return 'tense';
+  if (sc?.id === 'war_end') return G.flags.war_res_victory ? 'victory' : G.flags.war_res_defeat ? 'defeat' : 'ending';
+  if (sc?.id === 'war_letter') return 'ending';
+  if (sc && /^war_((hl|mh)[123]|open|emerg|blame)$/.test(sc.id)) return 'tense';
+  if (Wr.at && !sc && !ui.vote && !ui.paper && G.phase === 'desk') return 'tense';
+  return null;
+};
+register({ ...W.WAR, kinds: { war: WarCouncil }, kindLabels: { war: 'War' }, defPanel: DefPanel, mood });

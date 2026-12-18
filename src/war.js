@@ -422,6 +422,7 @@ export const epilogue = (G, lines) => {
   }
   if (!W.hist.length && Math.max(W.risk.hl, W.risk.mh) < 30 && (G.flags.war_cool_hl || G.flags.war_cool_mh)) lines.push('Twice the generals asked for war. Twice your government found another way.');
   else if (!W.hist.length && (G.flags.war_cool_hl || G.flags.war_cool_mh)) lines.push('Avanti came to the edge of war under your government, and stepped back.');
+  if (W.at) lines.push(`The war with ${FOE[W.at.foe]} was still being fought when your story ended. ${fmtN(W.at.kia)} soldiers had died in it so far.`);
   if (G.flags.war_postponed) lines.push('You postponed a general election in wartime. The Constitution allowed it. Your opponents never let anyone forget it.');
 };
 

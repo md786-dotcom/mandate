@@ -54,13 +54,13 @@ place: Panchavati, 02:10
 * "We stay on the ridge. Tell Wei the answer is no." | war.hl-4 old+4 mid+3 stab+1
   re: @coas: Then the men stay. I will go up myself on Thursday, so they know someone in Indrapur meant it.
   re: @ext: I will draft the reply. Short. The shorter it is, the more they will read into it.
-* "Pull back from the ridge. A ridge is not worth a war with Hanlong." | war.cool.hl+1 war.hl+24 hl+12 old-8 mid-5 youth-3 mil.civ-8 @grewal-10 +lungpa_ceded
+* "Pull back from the ridge. A ridge is not worth a war with Hanlong." | war.cool.hl+1 war.hl+24 hl+12 old-8 mid-5 youth-3 mil.civ-8 @grewal-10 @shekhawat-8 @ghosh+4 +lungpa_ceded
   re: @coas: I will give the order, sir. I will not pretend to the men that I agree with it.
   re: : Shekhawat is on television by breakfast. The word he uses is surrender.
-* "Menon goes to them tonight. A joint patrol, a buffer, anything but war." | war.cool.hl+1 war.hl+18 hl+6 old-4 pc-1 @menon+6
+* "Menon goes to them tonight. A joint patrol, a buffer, anything but war." | war.cool.hl+1 war.hl+18 hl+6 old-4 pc-1 @menon+6 @ghosh+4
   re: @menon: A buffer zone that both sides patrol and neither side owns. Wars have ended on less. Some have been prevented on less.
   re: @coas: A buffer. My men will call it a retreat with better manners. But they will be alive to call it that.
-* "Strike first. Rathore, put your aircraft over the pass." | war.start.hl+1 old+5 mid+3 ref-4
+* "Strike first. Rathore, put your aircraft over the pass." | war.start.hl+1 old+5 mid+3 ref-4 @shekhawat+6 @ghosh-8
   re: @rathore: Wheels up in forty minutes, Prime Minister.
   re: : The ambassador's sheet of paper is still on the table. Nobody touches it.
 
@@ -119,13 +119,13 @@ place: Ministry of External Affairs, Indrapur
 * "No arbitration. Our army stays where it is. Tell them so." | war.mh-4 old+4 mid+3 stab+1
   re: @qadir: I will convey it. For what it is worth, I hope their generals blink first. I have a son in their army.
   re: @coas: Then we wait for them at Sandpur. The men are ready, sir. Readier than they look on television.
-* "Menon offers them a joint commission on the Himavat crossings." | war.cool.mh+1 war.mh+20 mh+10 old-4 pc-1 @menon+6
+* "Menon offers them a joint commission on the Himavat crossings." | war.cool.mh+1 war.mh+20 mh+10 old-4 pc-1 @menon+6 @ghosh+4
   re: @menon: A commission with no powers that meets twice a year in a hotel. Their generals can call it a victory. We can call it a committee.
   re: @qadir: My government will study the proposal. That is diplomatic language for yes, Prime Minister.
-* "Pull the reserve brigades back from western Himavat. Not the army. The reserves." | war.cool.mh+1 war.mh+14 mh+6 old-6 mid-3 mil.civ-4
+* "Pull the reserve brigades back from western Himavat. Not the army. The reserves." | war.cool.mh+1 war.mh+14 mh+6 old-6 mid-3 mil.civ-4 @shekhawat-6
   re: @coas: The reserves, sir. Not the line. I can live with that, just.
   re: : Shekhawat calls it the first step of a retreat. The Herald calls it the first step back from a war.
-* "Strike first. Hit their armour on the railheads before it moves." | war.start.mh+1 old+5 mid+3 ref-4 min-2
+* "Strike first. Hit their armour on the railheads before it moves." | war.start.mh+1 old+5 mid+3 ref-4 min-2 @shekhawat+6 @ghosh-8
   re: @rathore: The squadrons have the targets already. They have had them for three days.
   re: @qadir: Then I will pack, Prime Minister. I am sorry for both our countries.
 

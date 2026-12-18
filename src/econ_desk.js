@@ -5,6 +5,7 @@ import { governor, fmtL, fmtCr, fiscal, RATINGS, AGENCY, rnd, GDP0 } from './eco
 
 const r1 = v => Math.round(v * 10) / 10;
 const sp = (G, k) => E.speakerId(G, k);
+const ps = G => G.flags.neha_gone ? 'desai' : 'neha'; // who speaks as Principal Secretary in reactions
 const relWord = v => v >= 40 ? 'Warm' : v >= 15 ? 'Cordial' : v > -15 ? 'Correct' : v > -40 ? 'Cool' : 'Hostile';
 const sc = G => G.econ.gdp / GDP0;
 const npa = G => r1((100 - G.econ.bank) / 6);
@@ -79,9 +80,9 @@ export const TOPICS = {
         ['neha', `The treasury holds \u20b9${G.m.treas.toFixed(1)} lakh crore. ${G.m.treas < 1 ? 'That is not a cushion. It is a bedsheet.' : 'Comfortable, for now.'}`]
       ],
       choices: [
-        { text: `"Sell the controlling stake. The state should not be running ${what}."`, fx: `treas+${big} biz+5 work-5 pop-4 ref+4 eco.fdi+2 eco.pot+0.05`, news: { h: `Government sells control of ${firm}`, l: `The sale raised ${fmtL(big)}. Unions called a one-day strike.` } },
-        { text: '"List a tenth. Let the market tell us what it is worth."', fx: `treas+${small} biz+2 work-1`, news: { h: `${firm[0].toUpperCase() + firm.slice(1)} shares listed`, l: `A tenth of the company sold for ${fmtL(small)}.` } },
-        { text: '"It stays public. Profit is not its only job."', fx: 'work+3 pop+3 ref-3 biz-2' }
+        { text: `"Sell the controlling stake. The state should not be running ${what}."`, fx: `treas+${big} biz+5 work-5 pop-4 ref+4 eco.fdi+2 eco.pot+0.05`, news: { h: `Government sells control of ${firm}`, l: `The sale raised ${fmtL(big)}. Unions called a one-day strike.` }, re: [{ sp: F, text: F === 'pal' ? 'Then I will sign it, Prime Minister. I will not be at the ceremony.' : 'The bankers will be in my office by lunch. The union will be outside it by tea.' }] },
+        { text: '"List a tenth. Let the market tell us what it is worth."', fx: `treas+${small} biz+2 work-1`, news: { h: `${firm[0].toUpperCase() + firm.slice(1)} shares listed`, l: `A tenth of the company sold for ${fmtL(small)}.` }, re: [{ sp: F, text: 'A tenth. Enough to learn the price, not enough to lose the company. Cautious, Prime Minister.' }] },
+        { text: '"It stays public. Profit is not its only job."', fx: 'work+3 pop+3 ref-3 biz-2', re: [{ sp: ps(G), text: `The union at the ${plant} has taken its banners down, sir. Folded, not thrown away.` }] }
       ],
       after: g => { g.econ.ms.dis = (g.econ.ms.dis || 0) + 1; }
     };
@@ -99,9 +100,9 @@ export const TOPICS = {
         [X, 'Hanlong will read it as a choice of sides. It is one.']
       ],
       choices: [
-        { text: '"Sign it. All of it. We cannot grow behind a wall."', fx: 'cc+12 hl-6 biz+5 farm-5 tr.ksd-6 eco.fdi+6 eco.mfg+0.3', news: { h: 'Avanti signs Concord trade pact', l: 'Exporters cheered. Dairy farmers blocked the Panchnad highway.' } },
-        { text: '"Sign, but dairy and grain stay out."', fx: 'cc+5 biz+2 eco.fdi+3 eco.mfg+0.1 farm+1', news: { h: 'A trade deal, with the farms fenced off', l: 'The Concord accepted the exclusions "with regret".' } },
-        { text: '"Walk away. We will not trade our farmers for their cars."', fx: 'farm+3 work+2 biz-3 cc-6 tr.ksd+4' }
+        { text: '"Sign it. All of it. We cannot grow behind a wall."', fx: 'cc+12 hl-6 biz+5 farm-5 tr.ksd-6 eco.fdi+6 eco.mfg+0.3', news: { h: 'Avanti signs Concord trade pact', l: 'Exporters cheered. Dairy farmers blocked the Panchnad highway.' }, re: [{ sp: 'mahender', text: 'Then you will explain it in Panchnad yourself, Prime Minister. I will not be standing next to you.' }] },
+        { text: '"Sign, but dairy and grain stay out."', fx: 'cc+5 biz+2 eco.fdi+3 eco.mfg+0.1 farm+1', news: { h: 'A trade deal, with the farms fenced off', l: 'The Concord accepted the exclusions "with regret".' }, re: [{ sp: 'mahender', text: 'The buffaloes of Panchnad thank you, Prime Minister. So do I, though I will deny it at home.' }] },
+        { text: '"Walk away. We will not trade our farmers for their cars."', fx: 'farm+3 work+2 biz-3 cc-6 tr.ksd+4', re: [{ sp: X, text: 'I will tell the Concord. They will say they are disappointed, which in their language means angry.' }] }
       ],
       after: g => { g.econ.ms.trade = (g.econ.ms.trade || 0) + 1; }
     };
@@ -115,9 +116,9 @@ export const TOPICS = {
         ['neha', 'The Defence Ministry is more than nervous, sir. The Herald is already asking who wrote the waiver.']
       ],
       choices: [
-        { text: '"Avanti welcomes Hanxin. Build the plants."', fx: 'hl+12 cc-8 eco.fdi+8 eco.mfg+0.4 eco.jobs+4 old-2 st.dan+2', news: { h: 'Hanlong giant to build three plants in Dandakaranya', l: 'Two lakh jobs promised. The Concord embassy said it was "studying the details".' } },
-        { text: '"With local partners, and with full screening."', fx: 'hl+3 eco.fdi+3 eco.mfg+0.15' },
-        { text: '"Thank the Ambassador. The answer is no."', fx: 'hl-10 cc+6 old+3 biz-2' }
+        { text: '"Avanti welcomes Hanxin. Build the plants."', fx: 'hl+12 cc-8 eco.fdi+8 eco.mfg+0.4 eco.jobs+4 old-2 st.dan+2', news: { h: 'Hanlong giant to build three plants in Dandakaranya', l: 'Two lakh jobs promised. The Concord embassy said it was "studying the details".' }, re: [{ sp: 'wei', text: 'A wise decision, Prime Minister. Hanlong remembers its friends.' }, { sp: ps(G), text: 'The Defence Ministry has asked to put its objection in writing, sir. The objection, not the decision.' }] },
+        { text: '"With local partners, and with full screening."', fx: 'hl+3 eco.fdi+3 eco.mfg+0.15', re: [{ sp: 'wei', text: 'Screening. Of course. We will be screened, and we will be patient.' }, { sp: null, text: 'He lifts the model from your desk and hands it to an aide, carefully, as if it might still be built.' }] },
+        { text: '"Thank the Ambassador. The answer is no."', fx: 'hl-10 cc+6 old+3 biz-2', re: [{ sp: 'wei', text: 'I will convey your answer to Hanlong, Prime Minister. Exactly as you gave it.' }, { sp: null, text: 'He leaves the glass case on your desk. Nobody comes back for it.' }] }
       ],
       after: g => { g.econ.ms.trade = (g.econ.ms.trade || 0) + 1; }
     };
@@ -135,9 +136,9 @@ export const TOPICS = {
         [P, 'Build roads if you like. Put money in people\u2019s pockets and they will build their own.']
       ],
       choices: [
-        { text: '"Build. Highways, rail, ports. Start this month."', fx: 'eco.debt+1.5 eco.stim+3 biz+3 work+3 eco.rating-1', note: `Borrow ${fmtL(1.5 * sc(G))}. Growth for about three sessions.`, news: { h: 'Kashyap unveils infrastructure stimulus', l: `${fmtL(1.5 * sc(G))} for roads, rail and ports. The bond market winced.` } },
-        { text: '"Put cash in people\u2019s hands."', fx: 'eco.debt+1 work+4 farm+4 pop+4 eco.pov-0.8 eco.svc+0.4 inf+0.2 eco.rating-1', note: `Borrow ${fmtL(1 * sc(G))}. Quick relief, some inflation.`, news: { h: 'Cash transfers to 10 crore households', l: 'Shops in Purvanchal reported their best week in a year.' } },
-        { text: `"Hold the line. The deficit is already ${e.last.defPct}%."`, fx: 'ref+3 eco.rating+2 work-2 biz-1' }
+        { text: '"Build. Highways, rail, ports. Start this month."', fx: 'eco.debt+1.5 eco.stim+3 biz+3 work+3 eco.rating-1', note: `Borrow ${fmtL(1.5 * sc(G))}. Growth for about three sessions.`, news: { h: 'Kashyap unveils infrastructure stimulus', l: `${fmtL(1.5 * sc(G))} for roads, rail and ports. The bond market winced.` }, re: [{ sp: F, text: 'Then I will find the money and you will find the cranes. Someone tell the Herald to count them again next month.' }] },
+        { text: '"Put cash in people\u2019s hands."', fx: 'eco.debt+1 work+4 farm+4 pop+4 eco.pov-0.8 eco.svc+0.4 inf+0.2 eco.rating-1', note: `Borrow ${fmtL(1 * sc(G))}. Quick relief, some inflation.`, news: { h: 'Cash transfers to 10 crore households', l: 'Shops in Purvanchal reported their best week in a year.' }, re: [{ sp: P, text: P === 'pal' ? 'Now you sound like a Prime Minister of the poor. Keep practising.' : 'The heartland will feel that by Diwali, Prime Minister. They will remember who sent it.' }] },
+        { text: `"Hold the line. The deficit is already ${e.last.defPct}%."`, fx: 'ref+3 eco.rating+2 work-2 biz-1', re: [{ sp: F, text: 'The agencies will approve, Prime Minister. The forty lakh will not, and there are more of them.' }] }
       ]
     };
   },
@@ -154,9 +155,9 @@ export const TOPICS = {
         ['neha', 'The coastal villages marked for the zone have held two meetings already, sir. Neither was friendly.']
       ],
       choices: [
-        { text: '"A national incentive scheme. Every factory that hires, we pay."', fx: 'bud.ind+1 biz+4 youth+2 eco.fdi+3 @mehra+8', note: `Industrial incentives up one step: about ${fmtL(cost)} a year.` },
-        { text: '"Export zones on the coast. Fast land, fast permits."', fx: 'eco.mfg+0.3 st.kon+2 farm-3 eco.fdi+2 @mehra+4 biz+2' },
-        { text: '"Skills, not subsidies. Train the workers and the factories will come."', fx: 'eco.debt+0.3 youth+4 eco.jobs+2 @mehra-5 ref+2' }
+        { text: '"A national incentive scheme. Every factory that hires, we pay."', fx: 'bud.ind+1 biz+4 youth+2 eco.fdi+3 @mehra+8', note: `Industrial incentives up one step: about ${fmtL(cost)} a year.`, re: [{ sp: 'mehra', text: 'Then the foundation stone will have your name on it, Prime Minister. The cheque will have mine.' }] },
+        { text: '"Export zones on the coast. Fast land, fast permits."', fx: 'eco.mfg+0.3 st.kon+2 farm-3 eco.fdi+2 @mehra+4 biz+2', re: [{ sp: 'mehra', text: 'Fast land. Music, Prime Minister.' }, { sp: ps(G), text: 'The coastal villages will call a third meeting, sir. I would not expect it to be friendlier.' }] },
+        { text: '"Skills, not subsidies. Train the workers and the factories will come."', fx: 'eco.debt+0.3 youth+4 eco.jobs+2 @mehra-5 ref+2', re: [{ sp: 'mehra', text: 'Workers without factories, Prime Minister, are just very well trained unemployed.' }] }
       ]
     };
   },
@@ -172,9 +173,9 @@ export const TOPICS = {
         [gov, 'I can make the banks admit their losses. Someone will have to fill the hole they leave.']
       ],
       choices: [
-        { text: '"The state recapitalises its banks. Clean them, then let them lend."', fx: 'eco.debt+1.2 eco.bank+15 biz+3 mid+1', note: `Borrow ${fmtL(1.2 * sc(G))}.` },
-        { text: '"A bad bank. Move the rotten loans out and chase the families."', fx: 'eco.debt+0.5 eco.bank+10 ref+3 @mehra-6 @iyer+4' },
-        { text: '"Give the banks time. Do not force the losses into the open."', fx: 'eco.bank-6 biz+2 @iyer-8 old+2' }
+        { text: '"The state recapitalises its banks. Clean them, then let them lend."', fx: 'eco.debt+1.2 eco.bank+15 biz+3 mid+1', note: `Borrow ${fmtL(1.2 * sc(G))}.`, re: [{ sp: gov, text: gov === 'iyer' ? 'Clean first, then lend. In that order, Prime Minister, or we will be back in this room in three years.' : 'An excellent decision, Prime Minister. The banks will be most grateful.' }] },
+        { text: '"A bad bank. Move the rotten loans out and chase the families."', fx: 'eco.debt+0.5 eco.bank+10 ref+3 @mehra-6 @iyer+4', re: [{ sp: gov, text: gov === 'iyer' ? 'Chase them properly. Some of them will call you before they call their lawyers.' : 'The families will telephone, Prime Minister. I will refer them to you.' }, { sp: F, text: 'Two wedding invitations have already been withdrawn. I will try to bear it.' }] },
+        { text: '"Give the banks time. Do not force the losses into the open."', fx: 'eco.bank-6 biz+2 @iyer-8 old+2', re: [{ sp: gov, text: gov === 'iyer' ? 'Time is what bad loans like best, Prime Minister. They grow in it.' : 'Of course. The Bank will be patient.' }] }
       ]
     };
   },
@@ -191,9 +192,9 @@ export const TOPICS = {
         ['neha', 'Small traders want fewer slabs. The states want more money. The voters want lower prices. Pick two, sir.']
       ],
       choices: [
-        { text: '"Raise the standard rate by two points."', fx: 'eco.gst+2 mid-3 work-2 eco.rating+1', note: `GST ${e.tax.gst}% to ${Math.min(24, e.tax.gst + 2)}%: about +${fmtCr(pt * 2)} a year.` },
-        { text: '"Fewer slabs, simpler forms. And Dakshina gets a bigger share."', fx: `biz+3 ref+2 eco.svc+0.25 treas-${r1(0.2 * sc(G))} tr.dsk+3 @elango+6` },
-        { text: '"Cut it by two points. Let people keep their money."', fx: 'eco.gst-2 mid+3 work+3 biz+1 eco.rating-1', note: `GST ${e.tax.gst}% to ${Math.max(12, e.tax.gst - 2)}%: about \u2212${fmtCr(pt * 2)} a year.` }
+        { text: '"Raise the standard rate by two points."', fx: 'eco.gst+2 mid-3 work-2 eco.rating+1', note: `GST ${e.tax.gst}% to ${Math.min(24, e.tax.gst + 2)}%: about +${fmtCr(pt * 2)} a year.`, re: [{ sp: 'elango', text: 'Two more points of our money to Indrapur. Dakshina will be delighted.' }, { sp: null, text: 'Around the table, thirteen finance ministers write down the same number.' }] },
+        { text: '"Fewer slabs, simpler forms. And Dakshina gets a bigger share."', fx: `biz+3 ref+2 eco.svc+0.25 treas-${r1(0.2 * sc(G))} tr.dsk+3 @elango+6`, re: [{ sp: 'elango', text: 'A bigger share. I will measure it to the paisa, Prime Minister, and so will my voters.' }] },
+        { text: '"Cut it by two points. Let people keep their money."', fx: 'eco.gst-2 mid+3 work+3 biz+1 eco.rating-1', note: `GST ${e.tax.gst}% to ${Math.max(12, e.tax.gst - 2)}%: about \u2212${fmtCr(pt * 2)} a year.`, re: [{ sp: F, text: 'The traders will cheer. I will be the one explaining the hole in March.' }] }
       ]
     };
   },
@@ -209,9 +210,9 @@ export const TOPICS = {
         ['kabir', 'Papa, half my friends from college are preparing for government exams. For the fourth year. They ask me what you are going to do. I never know what to say.']
       ],
       choices: [
-        { text: '"An apprenticeship guarantee. Every graduate, a year in a real workplace."', fx: 'eco.debt+0.5 youth+5 eco.jobs+5 biz+1 @kabir+5' },
-        { text: '"Back the industries that hire by the thousand: garments, leather, toys."', fx: 'eco.mfg+0.2 eco.jobs+3 biz+3 work-1' },
-        { text: '"Fill the vacant government posts. All of them."', fx: 'eco.debt+0.8 youth+4 eco.jobs+3 ref-2 eco.pot-0.03' }
+        { text: '"An apprenticeship guarantee. Every graduate, a year in a real workplace."', fx: 'eco.debt+0.5 youth+5 eco.jobs+5 biz+1 @kabir+5', re: [{ sp: 'kabir', text: 'A year in a real workplace. Okay, Papa. That I can tell them.' }] },
+        { text: '"Back the industries that hire by the thousand: garments, leather, toys."', fx: 'eco.mfg+0.2 eco.jobs+3 biz+3 work-1', re: [{ sp: 'kabir', text: 'Garments and toys. My friends have engineering degrees, Papa. But fine. A job is a job.' }] },
+        { text: '"Fill the vacant government posts. All of them."', fx: 'eco.debt+0.8 youth+4 eco.jobs+3 ref-2 eco.pot-0.03', re: [{ sp: 'kabir', text: 'They will all apply, Papa. Every single one of them. You know that, right?' }, { sp: F, text: 'And they will all be on the payroll for thirty years.' }] }
       ]
     };
   },
@@ -227,9 +228,9 @@ export const TOPICS = {
         [F, `Every four rupees of excise is ${fmtCr(step)} a year to the treasury.`]
       ],
       choices: [
-        { text: '"Cut the excise by four rupees."', fx: 'eco.fuel-4 mid+3 farm+3 work+2 @nandini+3', note: `About \u2212${fmtCr(step)} a year. Prices ease.` },
-        { text: '"Hold it where it is."', fx: 'ref+1' },
-        { text: '"Raise it by four. We need the money more than they need cheap petrol."', fx: 'eco.fuel+4 mid-3 farm-2 eco.rating+1 @nandini-3', note: `About +${fmtCr(step)} a year. Prices rise.` }
+        { text: '"Cut the excise by four rupees."', fx: 'eco.fuel-4 mid+3 farm+3 work+2 @nandini+3', note: `About \u2212${fmtCr(step)} a year. Prices ease.`, re: [{ sp: 'nandini', text: 'I will tell him. He will tell the whole street that he asked the Prime Minister himself.' }] },
+        { text: '"Hold it where it is."', fx: 'ref+1', re: [{ sp: 'nandini', text: 'Then I will tell him to keep saving.' }] },
+        { text: '"Raise it by four. We need the money more than they need cheap petrol."', fx: 'eco.fuel+4 mid-3 farm-2 eco.rating+1 @nandini-3', note: `About +${fmtCr(step)} a year. Prices rise.`, re: [{ sp: 'nandini', text: 'Then you tell him, Arvind. He drives you every morning.' }] }
       ]
     };
   },
@@ -245,9 +246,9 @@ export const TOPICS = {
         ['neha', 'The KSD has called a farmers\u2019 convention in Panchnad next month, sir. They have booked the big ground.']
       ],
       choices: [
-        { text: '"Cheap credit through the co-operative banks. Seven percent, guaranteed."', fx: 'eco.debt+0.4 farm+5 tr.ksd+5 eco.agri+0.3 @mahender+5' },
-        { text: '"Fix crop insurance so it pays out in weeks, not years."', fx: 'eco.debt+0.2 farm+3 eco.agri+0.2 ref+2' },
-        { text: '"The Centre cannot carry every loan in Avanti."', fx: 'biz+1 farm-3 tr.ksd-5 @mahender-5' }
+        { text: '"Cheap credit through the co-operative banks. Seven percent, guaranteed."', fx: 'eco.debt+0.4 farm+5 tr.ksd+5 eco.agri+0.3 @mahender+5', re: [{ sp: 'mahender', text: 'Seven percent. The moneylenders of Panchnad will have a bad year. I will not weep for them.' }] },
+        { text: '"Fix crop insurance so it pays out in weeks, not years."', fx: 'eco.debt+0.2 farm+3 eco.agri+0.2 ref+2', re: [{ sp: 'mahender', text: 'Weeks, not years. I will believe it when the first cheque comes before the next harvest.' }] },
+        { text: '"The Centre cannot carry every loan in Avanti."', fx: 'biz+1 farm-3 tr.ksd-5 @mahender-5', re: [{ sp: 'mahender', text: 'Then the KSD will carry the convention, Prime Minister. The big ground is already booked.' }] }
       ]
     };
   },
@@ -264,9 +265,9 @@ export const TOPICS = {
         [P, 'Raid the hoarders! Fill the jails and empty the godowns!']
       ],
       choices: [
-        { text: '"Raid the hoarders and ban grain exports."', fx: 'eco.inf-0.4 mid+3 farm-4 biz-2 free-1' },
-        { text: '"Cut import duties on food and oil."', fx: 'eco.inf-0.3 biz-1 farm-2 eco.res-10' },
-        { text: '"Governor, raise rates. You have my support."', fx: '@iyer+6 biz-3 mid+1 eco.cred+3', ask: 'hike' }
+        { text: '"Raid the hoarders and ban grain exports."', fx: 'eco.inf-0.4 mid+3 farm-4 biz-2 free-1', re: [{ sp: P, text: P === 'pal' ? 'Finally. Open the godowns and let the cameras in.' : 'Good. The heartland wants to see somebody in handcuffs.' }] },
+        { text: '"Cut import duties on food and oil."', fx: 'eco.inf-0.3 biz-1 farm-2 eco.res-10', re: [{ sp: F, text: 'Cheaper oil, cheaper dal, fewer dollars in the vault. I will tell the Bank before it reads it in the papers.' }] },
+        { text: '"Governor, raise rates. You have my support."', fx: '@iyer+6 biz-3 mid+1 eco.cred+3', ask: 'hike', re: [{ sp: gov, text: gov === 'iyer' ? 'Thank you, Prime Minister. It will hurt, and you will be blamed. I will make sure it works.' : 'If the Prime Minister wishes it. Yes. Of course.' }] }
       ]
     };
   },
@@ -282,9 +283,9 @@ export const TOPICS = {
         [F, 'We can cut, we can sell, or we can smile at them. Smiling is the cheapest option this year.']
       ],
       choices: [
-        { text: '"Cut. Welfare and subsidies, one step each."', fx: 'bud.wel-1 bud.sub-1 eco.rating+5 pop-4 work-3 farm-2 ref+3', note: 'Both spending lines fall by one step until the next budget.' },
-        { text: '"Sell assets and show them the cheque."', fx: `treas+${r1(0.8 * sc(G))} eco.rating+2 work-2 biz+2` },
-        { text: '"Smile at them."', fx: 'eco.rating-1 biz-1' }
+        { text: '"Cut. Welfare and subsidies, one step each."', fx: 'bud.wel-1 bud.sub-1 eco.rating+5 pop-4 work-3 farm-2 ref+3', note: 'Both spending lines fall by one step until the next budget.', re: [{ sp: F, text: F === 'pal' ? 'You will have it, Prime Minister. You will not have my face at the announcement.' : 'The analysts will be pleased on Tuesday. The Populists will be on the street by Wednesday.' }] },
+        { text: '"Sell assets and show them the cheque."', fx: `treas+${r1(0.8 * sc(G))} eco.rating+2 work-2 biz+2`, re: [{ sp: F, text: 'A cheque is the only thing they read twice, Prime Minister.' }] },
+        { text: '"Smile at them."', fx: 'eco.rating-1 biz-1', re: [{ sp: F, text: 'I will order the good biscuits. It is the one thing in this budget I can still afford.' }] }
       ]
     };
   }
@@ -333,9 +334,9 @@ export const EVENTS = {
       paras: [`The rupee closed at \u20b9${e.rupee.toFixed(1)} to the dollar today, ${drop > 0 ? drop + '% weaker than a year ago' : 'and falling'}. Importers are hoarding dollars and the oil companies are buying ahead.`, `The Reserve Bank holds $${e.res} billion. It can defend the currency for a while. It cannot defend it for ever.`],
       figs: [['Rupee', '\u20b9' + e.rupee.toFixed(1) + ' / $'], ['Reserves', '$' + e.res + ' bn'], ['Rating', RATINGS[e.rating]], ['Inflation', G.m.inf + '%']],
       choices: [
-        { text: 'Spend the reserves. Hold the line at any price.', fx: 'eco.res-45 eco.rupee+3 biz+2', note: 'About $45 billion of reserves.' },
-        { text: 'An emergency rate rise. Make the rupee worth holding.', fx: 'eco.repo+0.75 eco.rupee+2 biz-3 mid-2' },
-        { text: 'Let it find its level. Exporters will thank us.', fx: 'eco.rupee-4 eco.inf+0.5 biz-2 eco.mfg+0.2' }
+        { text: 'Spend the reserves. Hold the line at any price.', fx: 'eco.res-45 eco.rupee+3 biz+2', note: 'About $45 billion of reserves.', re: [{ sp: gov, text: 'We will hold the line, Prime Minister. Every dollar spent on it is a dollar we will not have next time.' }] },
+        { text: 'An emergency rate rise. Make the rupee worth holding.', fx: 'eco.repo+0.75 eco.rupee+2 biz-3 mid-2', re: [{ sp: gov, text: gov === 'iyer' ? 'Done at nine tomorrow. The rupee will notice before the borrowers do.' : 'Yes, Prime Minister. At once.' }] },
+        { text: 'Let it find its level. Exporters will thank us.', fx: 'eco.rupee-4 eco.inf+0.5 biz-2 eco.mfg+0.2', re: [{ sp: gov, text: 'As you wish. The exporters will send flowers. The oil companies will send invoices.' }] }
       ]
     };
   },
@@ -347,9 +348,9 @@ export const EVENTS = {
       figs: [['Bad loans', npa(G) + '%'], ['Bank health', Math.round(G.econ.bank) + ' / 100'], ['Treasury', '\u20b9' + G.m.treas.toFixed(1) + ' L Cr']],
       aside: 'N.S. Your sister-in-law banks with Mercantile. She has called twice.',
       choices: [
-        { text: 'Guarantee every deposit and recapitalise the bank.', fx: 'eco.debt+1 eco.bank+12 mid+3 st.kon+1', note: `Borrow ${fmtL(1 * sc(G))}.` },
-        { text: 'Fold it into the State Bank of Avanti by Monday.', fx: 'eco.bank+6 work-2 mid+1' },
-        { text: 'Let it fail. Banks must learn that someone pays.', fx: 'eco.bank-5 mid-6 stab-3 biz-3 ref+2' }
+        { text: 'Guarantee every deposit and recapitalise the bank.', fx: 'eco.debt+1 eco.bank+12 mid+3 st.kon+1', note: `Borrow ${fmtL(1 * sc(G))}.`, re: [{ sp: F, text: 'The queues will be gone by tomorrow. So will a good deal of money.' }, { sp: null, text: 'Your sister-in-law calls a third time, to say thank you.' }] },
+        { text: 'Fold it into the State Bank of Avanti by Monday.', fx: 'eco.bank+6 work-2 mid+1', re: [{ sp: F, text: 'The State Bank will grumble and swallow it. That is what it is for.' }] },
+        { text: 'Let it fail. Banks must learn that someone pays.', fx: 'eco.bank-5 mid-6 stab-3 biz-3 ref+2', re: [{ sp: F, text: 'The lesson will be expensive, Prime Minister, and the people paying for it are not the ones who needed it.' }, { sp: null, text: 'Your sister-in-law does not call again.' }] }
       ]
     };
   },
@@ -360,9 +361,9 @@ export const EVENTS = {
       paras: [`The Saagar 50 closed at a record for the third day running. Growth is ${G.m.gdp}%, and tax receipts are ${fmtL(w)} ahead of the budget estimate.`, 'Every ministry in Indrapur has already written to ask for it.'],
       figs: [['Growth', G.m.gdp + '%'], ['Windfall', fmtL(w)], ['Debt', Math.round(fiscal(G).debtPct) + '% of GDP']],
       choices: [
-        { text: 'Bank it. Pay down what we owe.', fx: `treas+${w} eco.rating+3 ref+2` },
-        { text: 'A festival bonus for pensioners and workers.', fx: `treas+${r1(w * 0.4)} pop+3 work+3 farm+2` },
-        { text: 'Cut the top income-tax rate by two points.', fx: `eco.inc-2 mid+5 biz+3 treas+${r1(w * 0.5)}` }
+        { text: 'Bank it. Pay down what we owe.', fx: `treas+${w} eco.rating+3 ref+2`, re: [{ sp: F, text: 'The agencies will like that. Nobody else will notice, which is the point.' }] },
+        { text: 'A festival bonus for pensioners and workers.', fx: `treas+${r1(w * 0.4)} pop+3 work+3 farm+2`, re: [{ sp: F, text: 'A good Diwali, Prime Minister. Every ministry that wrote to me will now write again.' }] },
+        { text: 'Cut the top income-tax rate by two points.', fx: `eco.inc-2 mid+5 biz+3 treas+${r1(w * 0.5)}`, re: [{ sp: F, text: 'The Saagar 50 will make it four records in a row. The Herald will ask who it was for.' }] }
       ]
     };
   },
@@ -373,9 +374,9 @@ export const EVENTS = {
       paras: ['Fighting in the oil states has closed a shipping lane, and the tankers bound for Avanti are waiting at anchor.', `We import four barrels in every five. Crude is at $${Math.round(e.oil)}, and every ten dollars adds about a quarter point to inflation.`],
       figs: [['Crude', '$' + Math.round(e.oil)], ['Fuel excise', '\u20b9' + e.tax.fuel + ' / litre'], ['Inflation', G.m.inf + '%'], ['Reserves', '$' + e.res + ' bn']],
       choices: [
-        { text: 'Cut fuel excise by four rupees a litre.', fx: 'eco.fuel-4 mid+2 farm+2', note: 'Less revenue, gentler prices.' },
-        { text: 'Pass it on. The pumps charge what oil costs.', fx: 'mid-4 farm-3 work-2 eco.inf+0.4' },
-        { text: 'Have the state oil companies absorb it, on bonds.', fx: 'eco.debt+0.8 mid+1 eco.rating-1', note: `About ${fmtL(0.8 * sc(G))} of hidden debt.` }
+        { text: 'Cut fuel excise by four rupees a litre.', fx: 'eco.fuel-4 mid+2 farm+2', note: 'Less revenue, gentler prices.', re: [{ sp: F, text: 'Gentler at the pump, harder in the books. I will find the difference somewhere.' }] },
+        { text: 'Pass it on. The pumps charge what oil costs.', fx: 'mid-4 farm-3 work-2 eco.inf+0.4', re: [{ sp: F, text: 'Honest pricing, Prime Minister. The pumps will have queues, and the queues will have opinions.' }] },
+        { text: 'Have the state oil companies absorb it, on bonds.', fx: 'eco.debt+0.8 mid+1 eco.rating-1', note: `About ${fmtL(0.8 * sc(G))} of hidden debt.`, re: [{ sp: F, text: 'Off our books and onto theirs. The agencies will find it eventually. They always do.' }] }
       ]
     };
   },
@@ -386,9 +387,9 @@ export const EVENTS = {
       paras: ['The monsoon is a third below normal. Sowing is down across Madhyadesh, Marudesh and Panchnad. Farm output will shrink this year.', 'Grain stocks will cover the cities. The villages are another matter.'],
       figs: [['Rainfall', '34% below normal'], ['Farm output', 'Shrinking'], ['Farmers', Math.round(G.blocs.farm) + '% approve']],
       choices: [
-        { text: 'A drought relief package for the worst districts.', fx: `treas-${r1(0.5 * sc(G))} farm+5 tr.ksd+4 eco.pov-0.3` },
-        { text: 'Import grain and cap food prices.', fx: `treas-${r1(0.3 * sc(G))} eco.inf-0.4 farm-2 mid+2` },
-        { text: 'Relief is a state subject. Let the states handle it.', fx: 'farm-5 st.pan-2 tr.ksd-4' }
+        { text: 'A drought relief package for the worst districts.', fx: `treas-${r1(0.5 * sc(G))} farm+5 tr.ksd+4 eco.pov-0.3`, re: [{ sp: A, text: 'The worst districts first. I will be in Madhyadesh by Monday to see it arrive.' }] },
+        { text: 'Import grain and cap food prices.', fx: `treas-${r1(0.3 * sc(G))} eco.inf-0.4 farm-2 mid+2`, re: [{ sp: A, text: 'The cities will eat. The farmers will sell for less than it cost them to sow. I hope you know that.' }] },
+        { text: 'Relief is a state subject. Let the states handle it.', fx: 'farm-5 st.pan-2 tr.ksd-4', re: [{ sp: A, text: 'A state subject. I will tell the farmers in Panchnad which state to blame.' }] }
       ]
     };
   },
@@ -399,9 +400,9 @@ export const EVENTS = {
       paras: [`Consumer prices rose ${G.m.inf}% over the year, the fastest in a decade. Wages are not keeping up.`, `The Bank proposes an emergency rise of three quarters of a point. I would prefer to do it with the government\u2019s support.`],
       figs: [['Inflation', G.m.inf + '%'], ['Repo rate', G.econ.repo.toFixed(2) + '%'], ['Rupee', '\u20b9' + G.econ.rupee.toFixed(1)]],
       choices: [
-        { text: 'Support the emergency rise.', fx: 'eco.repo+0.75 @iyer+8 biz-3 mid+2 eco.cred+4' },
-        { text: 'Price controls on essentials instead.', fx: 'eco.inf-0.5 biz-4 farm-2 free-1 @iyer-4' },
-        { text: 'Blame global prices and wait.', fx: 'mid-3 eco.cred-3' }
+        { text: 'Support the emergency rise.', fx: 'eco.repo+0.75 @iyer+8 biz-3 mid+2 eco.cred+4', re: [{ sp: gov, text: gov === 'iyer' ? 'Thank you. It is easier to be unpopular in company.' : 'Thank you, Prime Minister. The Bank will act tomorrow.' }] },
+        { text: 'Price controls on essentials instead.', fx: 'eco.inf-0.5 biz-4 farm-2 free-1 @iyer-4', re: [{ sp: gov, text: gov === 'iyer' ? 'Price controls empty shelves, Prime Minister. I will say so in the minutes, politely.' : 'If the government feels that is best.' }] },
+        { text: 'Blame global prices and wait.', fx: 'mid-3 eco.cred-3', re: [{ sp: gov, text: gov === 'iyer' ? 'The world will not mind being blamed. The vegetable sellers will not be fooled.' : 'Yes. The global situation is certainly a factor.' }] }
       ]
     };
   },
@@ -412,9 +413,9 @@ export const EVENTS = {
       paras: [`${AGENCY} has put Avanti\u2019s ${RATINGS[e.rating]} rating on negative watch. It cites debt at ${Math.round(f.debtPct)}% of GDP and a deficit of ${r1(f.defPct)}%.`, `A downgrade would add to everything we borrow${e.rating === 2 ? ', and it would push us into junk' : ''}.`],
       figs: [['Rating', RATINGS[e.rating]], ['Debt', Math.round(f.debtPct) + '%'], ['Deficit', r1(f.defPct) + '%'], ['Bond yield', e.yld.toFixed(2) + '%']],
       choices: [
-        { text: 'Promise consolidation: welfare and infrastructure down one step.', fx: 'bud.wel-1 bud.inf-1 eco.rating+6 pop-3 work-2 ref+2' },
-        { text: 'Send the Finance Minister to make the case.', fx: 'eco.rating+2' },
-        { text: 'Dismiss it. Agencies do not vote.', fx: 'eco.rating-2 biz-3 old+1' }
+        { text: 'Promise consolidation: welfare and infrastructure down one step.', fx: 'bud.wel-1 bud.inf-1 eco.rating+6 pop-3 work-2 ref+2', re: [{ sp: F, text: 'They will put that in their report in bold. So will the Opposition.' }] },
+        { text: 'Send the Finance Minister to make the case.', fx: 'eco.rating+2', re: [{ sp: F, text: 'I will pack my best charts and my worst jokes, Prime Minister.' }] },
+        { text: 'Dismiss it. Agencies do not vote.', fx: 'eco.rating-2 biz-3 old+1', re: [{ sp: F, text: 'Agencies do not vote, Prime Minister. The people who lend us money read what they write.' }] }
       ]
     };
   },
@@ -425,9 +426,9 @@ export const EVENTS = {
       figs: [['Unemployment', G.m.unemp + '%'], ['Youth', Math.round(G.blocs.youth) + '% approve'], ['Jobs last session', Math.round(G.econ.jobs) + ' lakh']],
       aside: 'N.S. Kabir was seen near the square. Not marching. Watching.',
       choices: [
-        { text: 'An emergency hiring drive, announced tonight.', fx: 'eco.debt+0.6 youth+5 eco.jobs+4' },
-        { text: 'Meet their leaders. Listen first.', fx: 'youth+3 mid+1 old-1' },
-        { text: 'Clear the square.', fx: 'stab+1 youth-5 free-2' }
+        { text: 'An emergency hiring drive, announced tonight.', fx: 'eco.debt+0.6 youth+5 eco.jobs+4', re: [{ sp: ps(G), text: 'The announcement will be ready by eight, sir. The marchers will want to see the posts, not the speech.' }] },
+        { text: 'Meet their leaders. Listen first.', fx: 'youth+3 mid+1 old-1', re: [{ sp: ps(G), text: 'Three of them are already waiting at the gate, sir. One of them knows Kabir.' }] },
+        { text: 'Clear the square.', fx: 'stab+1 youth-5 free-2', re: [{ sp: ps(G), text: 'The square was cleared by nine, sir. Kabir was not among those detained. I checked.' }] }
       ]
     };
   }

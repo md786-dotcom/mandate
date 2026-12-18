@@ -10,14 +10,19 @@ place: Panchavati, late evening
 @shekhawat: The Prime Minister has discovered he cannot win in Parliament, so now he wants to abolish it. We will fight this in every street in Avanti.
 @nandini: You used to say the office should be bigger than the man. Is this the office getting bigger, Arvind, or the man?
 * "A strong office for a weak coalition. That is all this is." | rf.sup+4 old+2 @nandini-5
+  re: @nandini: That is what every man says about an office he happens to be sitting in.
+  re: : She goes back to her book. She does not turn the page.
   news: "A strong office for a fragile country" | Kashyap defended his presidency plan, saying coalitions had made every Prime Minister a hostage.
 * "Tell Elango the states will choose the Vice-President." | tr.dsk+8 rf.sup+2 old-3 | -> elango
 * "Let them march. People are tired of hung Parliaments." | rf.sup+6 rf.calm-10 @shekhawat-10 free-2
+  re: @dubey: Brave words, Arvind-ji. Do remember that half of those marchers vote for us.
   news: "The people are tired of hung Parliaments" | The Prime Minister dismissed opposition threats of street protests as the RDP announced a national campaign.
 --- elango
 @elango: A Vice-President from the south, and a veto for the states on language. Then we talk. Not before.
 * "Done. Put it in writing." | tr.dsk+6 old-3 @elango+10
+  re: @elango: In Dravida and in Hindavi, Prime Minister. My lawyers read both.
 * "Talk is cheap, Elango-ji. So is your support." | tr.dsk-8 @elango-10
+  re: : Elango puts the phone down without saying goodbye.
 
 === rfp_rs
 bg: parl
@@ -30,9 +35,13 @@ place: Central Hall, Parliament House
 ?!neha_gone @neha: The nominated members have asked to see you. All twelve. One of them is the country's most famous playback singer.
 ?neha_gone @desai: The nominated members have asked to see you. All twelve. One of them is the country's most famous playback singer.
 * "The House that blocks the people's bills has no right to exist." | rf.sup+5 @shekhawat-10 old+2
+  re: @shekhawat: Then come and abolish us, Prime Minister. We will be sitting right here when you do.
   news: Kashyap: upper house "blocks the people's will" | The Prime Minister said the Rajya Sabha had stalled eleven bills passed by the elected House.
 * "Meet the twelve. Promise them the arts will keep a voice." | rf.sup+2 rf.calm+5 free+1
+  re: ?!neha_gone @neha: The singer says she will vote with you. The other eleven say they will think about it. That is better than this morning.
+  re: ?neha_gone @desai: The singer says she will vote with you. The other eleven say they will think about it. That is better than this morning.
 * "Tell the opposition the Council can be reformed, not destroyed, if they help." | @shekhawat+8 rf.calm+8 ref+2
+  re: @shekhawat: Reformed. That is a better word than the one you used this morning. I will take it to my members.
 
 === rfp_fed
 bg: dinner
@@ -46,8 +55,14 @@ place: Union House, Indrapur
 ?!neha_gone @neha: Every one of them will vote on ratification. Every one of them is counting.
 ?neha_gone @desai: Every one of them will vote on ratification. Every one of them is counting.
 * "Nobody leaves this table poorer than they came." | treas-0.3 rf.sup+3 tr.dsk+4 @savitri+8 @yadav+5
+  re: @savitri: Then I will come to the next dinner, Prime Minister. And I will bring the bill.
+  re: @elango: Generous. I assume Dakshina will be paying for the generosity.
 * "Elango is right. The states that earn should keep more." | tr.dsk+10 @elango+10 @yadav-10 st.mad-1
+  re: @elango: Somebody write that down. A Prime Minister from Indrapur said it.
+  re: @yadav: Madhyadesh heard it too, Prime Minister. We will remember who said it.
 * "The Union comes first. Then we talk about money." | @elango-10 tr.dsk-6 old+3 st.mad+1
+  re: : Elango folds his napkin, sets it beside his untouched plate, and stands. Two other southern Chief Ministers stand with him.
+  re: @yadav: Well said, Prime Minister. Dessert will be quieter now.
   news: PM to Chief Ministers: "The Union comes first" | Southern leaders left the dinner early.
 
 === rfp_pr
@@ -60,9 +75,14 @@ place: JPP Headquarters, Indrapur
 @ghosh: For once, Kashyap, the Lok Morcha agrees with you. I am almost suspicious.
 @kabir: Dad, my whole generation thinks the voting system is rigged. You know this is the first thing you have done that my friends actually like?
 * "A party that needs an unfair system deserves to lose." | ref+4 old-4 rf.sup+5 @kabir+8
+  re: @kabir: I am screenshotting that, Dad. You can't take it back now.
+  re: @goenka: I will tell the MPs you said it. I will not tell them you meant it.
   news: Kashyap backs proportional voting, against his own party's interest | "A party that needs an unfair system deserves to lose," the Prime Minister said.
 * "Goenka-ji, the lists will be ours to write. Your people will be on them." | old+6 ref-3 rf.sup-2 @goenka+10
+  re: @goenka: Then I can sell it to them. Lists, Prime Minister, are the oldest currency in politics.
+  re: @kabir: So it's the same game with a new scoreboard. Great.
 * "Ghosh, I'll need your votes and your silence on the details." | @ghosh+8 tr.dsk+3 rf.calm+5
+  re: @ghosh: My votes you can have. My silence costs extra, Kashyap, but I will put it on your account.
 
 === rfp_jud
 bg: court
@@ -74,9 +94,13 @@ place: Supreme Court Bar Association
 @fatima: The collegium is a closed club, sir, but it is our closed club. Hand it to the Law Ministry and you will never get it back.
 @thakur: Forty million pending cases. Murderers walk free because judges take holidays. Nobody on that lawn speaks for the victims.
 * "This is about the backlog, not about judges I dislike." | rf.sup+4 @cj+5 free+1
+  re: @fatima: Then write that into the bill, sir. Intentions do not survive the second reading.
 * "Judges should not choose judges. That ends now." | old+4 @cj-10 rf.sup+2 rf.calm-8
+  re: @cj: Then someone else will choose them, Prime Minister. I wonder whom you have in mind.
+  re: @thakur: About time.
   news: "Judges should not choose judges": PM | The Bar Association called a one-day strike in protest.
 * Walk out onto the lawn and speak to the advocates yourself. | pc-1 rf.calm+12 free+2 @cj+5
+  re: : When you finish, an old advocate in a frayed gown shakes your hand. "You still argue like one of us," he says. "Today that is not a compliment."
   news: Kashyap faces the lawyers on the Supreme Court lawns | The Prime Minister, once an advocate himself, spoke for twenty minutes without notes.
 
 === rfp_ovr
@@ -91,9 +115,13 @@ place: Panchavati, 23:10
 @zoya: The Herald will run one word on its front page tomorrow, Prime Minister. I am still choosing which one.
 ?emergency @nandini: Under an Emergency, Arvind. Do you know how this will read in twenty years?
 * "Note it, Neha. And stay. I need people who tell me no." | @neha+10 ref+2 rf.sup+2
+  re: ?!neha_gone @neha: Noted, sir. And I will stay. Someone has to keep saying it.
+  re: ?neha_gone @desai: Noted, sir. I will stay. I did not expect to be asked.
 * "Parliament answers to the people. The Court answers to no one." | rf.sup+5 old+4 @zoya-10 free-2
+  re: @zoya: Then the word will be "Sovereign", Prime Minister. In quotation marks.
   news: "The Court answers to no one," says Kashyap | The government's override plan would let Parliament place laws beyond judicial review.
 * "Tell the Herald the clause will expire after five years." | @zoya+5 rf.calm+10 old-2
+  re: @zoya: Five years. I will print the date, and I will print it again every year until it comes.
 
 === rfp_recall
 bg: street
@@ -106,9 +134,14 @@ place: Shivaji Chowk, Saagarpur
 ?!neha_gone @neha: Youth turnout groups have called it the most popular reform in a generation. The JPP parliamentary party has called a meeting.
 ?neha_gone @desai: Youth turnout groups have called it the most popular reform in a generation. The JPP parliamentary party has called a meeting.
 * "An MP who fears the voters is an MP doing his job." | rf.sup+6 pop+3 old-4
+  re: @dubey: Eighty, Arvind-ji. Next week it will be a hundred and twenty.
   news: "An MP who fears the voters is doing his job" | Kashyap's recall plan is wildly popular outside Parliament and deeply unpopular inside it.
 * Meet the eighty MPs. Promise safeguards against frivolous petitions. | old+6 rf.sup-3 @dubey+5
+  re: @dubey: Good. They will sleep tonight. So will you.
+  re: @pal: Safeguards. So a petition will need a stamp from the MP it is meant to remove.
 * "Pal is right. Every one of us should face this, starting with me." | rf.sup+8 old-6 @pal+10 mid+2
+  re: @pal: You heard him. Print the first one with his name on it.
+  re: : Outside the metro station the crowd cheers. By evening the troupe has added a second cot to the play.
 
 === rfp_sec
 bg: hall
@@ -121,9 +154,13 @@ place: Central Hall, Parliament House
 @haider: Every new republic begins with a promise and a purge. The promise is easy to write. Make sure the purge stays on paper.
 @nandini: You have that look again. The one from the night before your first case. Are you frightened?
 * "Terrified. That is why it must be done carefully." | @nandini+8 rf.sup+3 rf.calm+5
+  re: @nandini: Good. Then you are still the man I married.
 * "The founders wrote for their century. We write for ours." | rf.sup+6 old-2 ref+2
+  re: @bose: My father would have liked the sentence, Prime Minister. I am less sure he would have liked the Assembly.
   news: "The founders wrote for their century. We write for ours." | Kashyap announced a Constituent Assembly to draft the Second Republic.
 * "Shekhawat, sit on the Assembly. Write it with me." | @shekhawat+15 rf.calm+10 ref-3 min-3
+  re: @shekhawat: With you? Very well. But I will bring my own pen, and my own answer.
+  re: @haider: The promise just got longer, Prime Minister. Keep an eye on the purge.
 
 === rfx_protest
 bg: street
@@ -141,10 +178,13 @@ place: Republic Avenue, Indrapur
 ?rf_on_recall @dubey: Half these marchers are paid by our own MPs. The other half are students who think you have gone too slowly.
 @home: The police commissioner wants permission to clear the barricades before nightfall.
 * Invite the organisers to Panchavati. Listen for an hour. | pc-1 rf.calm+25 rf.sup+3 free+1
+  re: : At Panchavati the organisers drink your tea and say everything the placards could not fit. You let them talk.
   news: PM meets protest leaders | Talks at Panchavati lasted two hours longer than planned. Both sides called them frank.
 * Let the police clear the road. | rf.calm+30 free-5 stab+2 min-3 rf.sup-4 @zoya-8
+  re: @home: The road is clear, Prime Minister. Eighty in custody. The cameras got the water cannon.
   news: Police clear Rajpath with water cannon | Eighty were detained. The government said the march had become violent.
 * Let them march. It is their right. | rf.calm+8 free+2 stab-3 rf.sup-2
+  re: @home: Then the police will stand and watch, sir. They are better at that than at the other thing.
 
 === rfx_cj
 bg: court
@@ -157,6 +197,11 @@ place: Chief Justice's chambers
 ?!neha_gone @neha: The Attorney General believes the draft can be defended. She also believes in astrology.
 ?neha_gone @desai: The Attorney General believes the draft can be defended. She also believes in astrology.
 * "I respect the Court. Tell me what would survive it." | @cj+15 rf.sup+2 ref+2
+  re: @cj: I cannot tell you that, Prime Minister. I can tell you that you asked, and that it will be remembered.
+  re: : He pours you a second cup himself.
 * "The Court will rule on the law, not on my intentions." | @cj-5
+  re: @cj: Quite so. Intentions are for your memoirs, Prime Minister.
 * "Parliament is sovereign, My Lord. Remember that when you rule." | @cj-20 old+3 free-2
+  re: @cj: The Constitution is sovereign, Prime Minister. Parliament and I are both its tenants.
+  re: : You leave the tea untouched on the tray.
   news: PM and Chief Justice in private meeting | Neither side would confirm what was discussed. Lawyers noted the Prime Minister left without his tea.

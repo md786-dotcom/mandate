@@ -1,6 +1,7 @@
 // Each feature module registers itself on import. One line per module.
 import './ai_ui.jsx';
 import './military_ui.jsx';
+import './war_ui.jsx';
 import './story2.js';
 import './econ_ui.jsx';
 import './reform_ui.jsx';

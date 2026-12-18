@@ -74,7 +74,7 @@ function Desk({ G, open, act }) {
         {done && <span class="stamp">Done</span>}
       </button>;
     })}</div>
-    <div class="deskfoot"><button class="btn primary" disabled={!E.canEnd(G)} onClick={() => { sfx('stamp'); act(g => E.endSession(g)); }}>{G.turn % 15 === 0 ? 'Call the general election' : 'Close the session'}</button></div>
+    <div class="deskfoot"><button class="btn primary" disabled={!E.canEnd(G)} onClick={() => { sfx('stamp'); act(g => E.endSession(g)); }}>{G.turn % 15 === 0 && !G.delay || G.delay && G.turn === (G.term === 2 ? 30 : 15) + G.delay ? 'Call the general election' : 'Close the session'}</button></div>
   </div>;
 }
 

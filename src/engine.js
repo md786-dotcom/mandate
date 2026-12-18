@@ -352,7 +352,7 @@ export const endSession = G => {
   G.turn++; G.done = []; delete G.scn; G.slots = 3; G.ag = startAgenda(G);
   for (const md of MODS) md.startSession?.(G);
   G.phase = 'paper';
-  if (G.turn > LAST_TURN * (G.term === 2 ? 2 : 1)) G.phase = 'campaign';
+  if (G.turn > LAST_TURN * (G.term === 2 ? 2 : 1) + (G.delay || 0)) G.phase = 'campaign'; // G.delay: a wartime postponement (war.js)
 };
 
 const fmtD = (v, u = '') => (v > 0 ? '+' : '') + r1(v) + u;

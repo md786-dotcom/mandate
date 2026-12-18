@@ -42,7 +42,7 @@ function Gazette({ no, date, title, sub, children, sig, note }) {
 const reportParas = (G, c) => {
   const S = STATES[c.st], A = c.asm, cap = PR.CAPS[c.st];
   const m = {
-    maj: [`On the night of the ${ORD(2 + (G.turn % 3))} of this month, ${A.def} members of the ${P(c.party).name} legislature party wrote to me withdrawing their support from the Ministry headed by ${c.cmName}. They are at present outside the State${c.st === 'pur' ? ', at a resort in Saurashtra' : ''}, and have not answered my office.`, `The Legislative Assembly has ${A.N} members; ${A.maj} are required for a majority. On the letters before me the Ministry commands ${A.maj - A.def}.`, `The Chief Minister has asked for time to prove her majority on the floor of the House, and alleges that the members were induced to leave by money and threats.`],
+    maj: [`On the night of the ${ORD(2 + (G.turn % 3))} of this month, ${A.def} members of the ${P(c.party).name} legislature party wrote to me withdrawing their support from the Ministry headed by ${c.cmName}. They are at present outside the State${c.st === 'pur' ? ', at a resort in Saurashtra' : ''}, and have not answered my office.`, `The Legislative Assembly has ${A.N} members; ${A.maj} are required for a majority. On the letters before me the Ministry commands ${A.maj - A.def}.`, `The Chief Minister has asked for time to prove the Ministry\u2019s majority on the floor of the House, and alleges that the members were induced to leave by money and threats.`],
     riot: [`Communal violence that began in ${cap} has spread to ${4 + (G.turn % 4)} districts. ${18 + (G.turn * 7) % 23} persons are dead. Shops and places of worship have been burned on both sides.`, `The State Police have not acted, and in places have stood aside while crowds moved through. Two Ministers of the State Government made speeches on the first evening that my officers regard as incitement.`, `The Chief Minister has declined my advice to call in central forces, describing the violence as "a spontaneous reaction".`],
     insurg: [`Armed groups now move openly in ${3 + (G.turn % 3)} districts of ${S.name}. Police stations have been abandoned after dark. District officers report that rents are collected by the insurgents, not the State.`, `The State Government has opened talks with the groups without informing the Union, and has withdrawn police from the roads they asked it to leave.`, `I am informed that elections to local bodies cannot be held in a third of the State.`],
     defy: [`The State Government has refused, by a resolution of its Cabinet, to implement directions issued by the Union, and the Chief Minister has said on television that "the State will not obey Indrapur".`, `District officers have been instructed in writing to ignore communications from the Union ministries. Two central officers have been prevented from entering the Secretariat.`, `The administration otherwise continues to function.`],
@@ -159,7 +159,7 @@ const mClass = m => m >= 60 ? 'good' : m < 45 ? 'bad' : '';
 /* ---------- 1. the Governor's report, in the Cabinet ---------- */
 const HOME = {
   thakur: { maj: 'A government that cannot count its own legislators cannot govern, sir. Impose it, and let the dust settle under the Governor.', riot: 'The state police stood and watched. Give me the state for six months and I will give you back a quiet one.', insurg: 'They negotiate with the men who shoot my constables. Central rule, and let the forces do their work.', defy: 'A Chief Minister who tears up the Union\u2019s orders on television is daring us. I would take the dare.', req: 'The report is what we asked for. The Governor has done his part. Now we do ours.' },
-  fatima: { maj: 'The Chief Minister says she has the numbers. There is a place to find out: the floor of the House. Anything else, the Court will undo.', riot: 'Send the forces, by all means. Dismissing the government is a different thing, and the Court has said so.', insurg: 'If the state cannot hold its own districts, the case is real. I still want the Governor\u2019s evidence in writing before anyone signs.', defy: 'Defiance is a dispute, Prime Minister, not a breakdown. Disputes go to the Supreme Court, not to Rashtrapati Sadan.', req: 'We asked for this report. Everyone in Avanti will know we asked. I would not stake the government on it.' },
+  fatima: { maj: 'The Chief Minister claims the numbers. There is a place to find out: the floor of the House. Anything else, the Court will undo.', riot: 'Send the forces, by all means. Dismissing the government is a different thing, and the Court has said so.', insurg: 'If the state cannot hold its own districts, the case is real. I still want the Governor\u2019s evidence in writing before anyone signs.', defy: 'Defiance is a dispute, Prime Minister, not a breakdown. Disputes go to the Supreme Court, not to Rashtrapati Sadan.', req: 'We asked for this report. Everyone in Avanti will know we asked. I would not stake the government on it.' },
   yadav: { maj: 'Dismiss them and we look like the RDP in the old days. Give her a floor test. If she falls, let her fall by herself.', riot: 'My people in the villages want the burning stopped. They do not care who signs the order, only that someone does.', insurg: 'The forest people have been promised everything by everyone. Central rule will not feed them, but it might stop the shooting.', defy: 'He wants a fight because a fight is good for him. Central rule would be the best present we could give him.', req: 'The Governor wrote what we asked him to write. The voters can read too.' },
   x: { maj: 'The numbers have gone, sir. The question is whether we test them on the floor or in Raj Bhavan.', riot: 'The state police have failed. The constitutional question is whether the state government has, too.', insurg: 'The state has lost control of its own districts. That is the strongest case the Constitution allows.', defy: 'They have refused the Union\u2019s orders in writing. It is a provocation. Whether it is a breakdown is another matter.', req: 'The report is thin, sir. It says what we asked, and not much more.' }
 };
@@ -184,7 +184,7 @@ function ReportStage({ G, sc, act, close, chain }) {
   const choices = [
     { text: `Impose President\u2019s Rule. The advice goes to the President tonight.`, fx: 'pc-1', run: g => { mark(g); PR.toPresident(g, st); return { end: 'To Rashtrapati Sadan', chain: 'president' }; },
       re: [['home', G.cabinet.home === 'fatima' ? 'Then I will draft it myself, sir, so that at least it is drafted properly.' : 'The proclamation will be with the President by midnight.'], prt ? [prt, prt === 'elango' ? 'I will tell Dakshina you thought about it for an evening. They will draw their own conclusions.' : 'I will not vote against it. I will not forget it either.'] : [null, `Nobody looks at the red folder now. Dubey is already writing names on the back of an envelope.`]] },
-    { text: c.reason === 'maj' ? `Give ${c.cmName} a floor test. Let the Assembly decide.` : `Ask ${c.cmName} to prove her majority on the floor first.`, fx: 'free+1', hide: c.floorDone, run: g => { mark(g); PR.toFloor(g, st); return { end: 'To the Assembly', chain: 'floor' }; },
+    { text: c.reason === 'maj' ? `Give ${c.cmName} a floor test. Let the Assembly decide.` : `Ask ${c.cmName} to prove a majority on the floor first.`, fx: 'free+1', hide: c.floorDone, run: g => { mark(g); PR.toFloor(g, st); return { end: 'To the Assembly', chain: 'floor' }; },
       re: [['home', 'I will have the Governor summon the Assembly within the week. With observers, if you want it clean.'], ['dubey', 'A floor test. In my day we called that leaving it to chance.']] },
     { text: hard ? 'Send central forces, but leave the state government in place.' : 'Send central forces and a stern letter. The government stays.', run: g => { mark(g); PR.sendForces(g, st); return { end: 'Back to the desk' }; },
       re: [[G.cabinet.home === 'fatima' ? 'home' : ps(G), 'Help without the takeover. They will call it weakness, and they will be wrong.'], [null, `${c.cmName}\u2019s office issues a statement thanking the Centre for its "cooperation". The word is in quotation marks in every newspaper.`]] },
@@ -215,7 +215,7 @@ function FloorStage({ G, sc, act, close, chain }) {
     mark(g);
     const r = PR.floorTest(g, st, how);
     const say = [[null, `The Speaker reads the slip twice before he reads it out. Ayes ${r.yes}. Noes ${r.no}.`]];
-    if (r.won) { say.push([null, restore ? `${c.cmName} is Chief Minister again. President\u2019s Rule in ${S.name} is over.` : `${c.cmName} has her majority. The Governor\u2019s report goes back into its red folder, permanently.`]); return { say, side: <FloorTally r={r} />, end: 'Back to the desk' }; }
+    if (r.won) { say.push([null, restore ? `${c.cmName} is Chief Minister again. President\u2019s Rule in ${S.name} is over.` : `${c.cmName} has the majority. The Governor\u2019s report goes back into its red folder, permanently.`]); return { say, side: <FloorTally r={r} />, end: 'Back to the desk' }; }
     say.push([null, `${c.cmName} has lost the House. Outside, the ${P(alt).short} is already handing out sweets.`]);
     const next = {
       lines: [[c.gov, `The ${P(alt).name} says it can form a government. ${restore ? 'Or the Assembly can be dissolved and the people asked.' : 'Or the Cabinet can advise the President, and this time the case is strong.'}`]],
@@ -231,14 +231,14 @@ function FloorStage({ G, sc, act, close, chain }) {
   const choices = [
     { text: 'Let the Speaker conduct it by the book.', run: go('straight'), re: [[c.gov, 'By the book, then. I will sit in the gallery and look impartial. It is most of the job.']] },
     { text: 'Send central observers and film every vote.', fx: 'treas-0.01', run: go('observers'), re: [[ps(G), 'Three observers and four cameras, sir. Nobody will be able to say afterwards that they were not seen.']] },
-    { text: 'Let the party managers talk to the waverers.', run: go('manage'), note: 'free-3', re: [['dubey', 'Talk is cheap, Arvind-ji. That is why it works so well.'], [null, 'Two members of the Assembly are seen leaving a hotel in the small hours. They do not look at the photographers.']] }
+    { text: 'Let the party managers talk to the waverers.', run: go('manage'), note: 'the press will hear of it', re: [['dubey', 'Talk is cheap, Arvind-ji. That is why it works so well.'], [null, 'Two members of the Assembly are seen leaving a hotel in the small hours. They do not look at the photographers.']] }
   ];
   return <PrScene G={G} act={act} close={close} bg="parl" who={c.gov} title={sc.title} place={sc.place} at={1} first={{ lines, choices, side: <Dossier rows={[['Majority needed', `${A.maj} of ${A.N}`], ['Claimed by the Chief Minister', restore ? 'Unknown' : c.reason === 'maj' ? `${A.maj - A.def} plus the ${A.def} who left` : A.cm], ['Grounds', PR.REASONS[c.reason].t]]} /> }} onEnd={r => r?.chain ? chain(r.chain) : close()} />;
 }
 
 /* ---------- 3. the President ---------- */
 const BOSE_Q = {
-  maj: ['The Governor says she has lost her majority. She says she has not. The Constitution has a room for settling that question, Prime Minister, and it is not this one.', 'Has the Chief Minister been allowed to prove her majority on the floor of the House?'],
+  maj: ['The Governor says the Chief Minister has lost the majority. The Chief Minister says otherwise. The Constitution has a room for settling that question, Prime Minister, and it is not this one.', 'Has the Chief Minister been allowed to prove a majority on the floor of the House?'],
   riot: ['I count the districts in the Governor\u2019s report. There are two pages of them. I also count the districts where nothing is burning, and there are more.', 'Is this a breakdown of the constitutional machinery, or of law and order? The answer to one is soldiers. The answer to the other is me.'],
   insurg: ['The Governor writes that the State has lost a third of its territory to men with rifles. I believe him. I would like to know why it took a year for anyone to write it down.', 'If I sign, what will the Union do in six months that the State could not?'],
   defy: ['A Chief Minister defies a central direction. It is unpleasant. It has happened before, and the Supreme Court sorted it out without me.', 'Why does a dispute between governments come to me, and not to the Court?'],
@@ -322,7 +322,7 @@ function ParlStage({ G, sc, act, close }) {
   const m = PR.merits(G, c);
   return <div class="overlay"><div class="sheet wide prsheet prparl">
     <div class="prhead"><div class="kicker">Statutory resolution · Article 356(3)</div><h2>{bill.t}</h2><Track at={3} />
-      <p class="prsheet-note">The proclamation lapses unless both Houses approve it {lastCall ? 'this session' : 'by the end of next session'}. A simple majority of those voting. {G.flags.rs_abolished ? 'There is no upper house.' : G.flags.rs_delay ? 'The Rajya Sabha may only delay.' : 'The opposition holds the Rajya Sabha.'}</p></div>
+      <p class="prsheet-note">The proclamation lapses unless both Houses approve it {lastCall ? 'this session' : 'by the end of next session'}. A simple majority of those voting. {G.flags.rs_abolished ? 'There is no upper house.' : G.flags.rs_delay ? 'The Rajya Sabha may only delay.' : rs.pass ? 'The Rajya Sabha will follow the Lok Sabha, on present counts.' : 'The opposition holds the Rajya Sabha.'}</p></div>
     <div class="prparl-g">
       <div>
         <div class="prmeters">
@@ -472,6 +472,7 @@ function PrPanel({ G, act, st }) {
   </div>;
 }
 
-register({ ...PR.PR_MOD, kinds: { prule: PrKind, prgov: GovFile }, kindLabels: { prule: 'Federal', prgov: 'Raj Bhavan' }, nationPanel: PrPanel });
+const prMood = (G, ui) => { const sc = ui?.scene; if (sc?.kind === 'prule') return sc.stage === 'parl' ? 'parliament' : 'tense'; return null; };
+register({ ...PR.PR_MOD, mood: prMood, kinds: { prule: PrKind, prgov: GovFile }, kindLabels: { prule: 'Federal', prgov: 'Raj Bhavan' }, nationPanel: PrPanel });
 
 if (DEBUG && typeof window !== 'undefined') window.__PR = PR;

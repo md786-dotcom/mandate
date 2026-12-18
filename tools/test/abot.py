@@ -25,6 +25,7 @@ async def effv(x):
     if not m: return 0
     s,v=m[-1]; return (-1 if s=='\u2212' else 1)*float(v)
 NEXTS=[0]
+PRS=[0]
 async def ex(pg,pol,rnd,out,G):
     """drive the elections module screens; True if it acted"""
     if await vis(pg,'.ex-memo'):
@@ -375,6 +376,24 @@ async def main():
                 stuck=True; break
             if await vis(pg,'.sheet.pv'):
                 await parl_sheet(pg,pol,rnd,out,step); continue
+            if await vis(pg,'.prdocsheet'):  # President's Rule: proclamation / judgment
+                if SHOTS: await pg.screenshot(path=f'{out}/pr_doc{step}.png')
+                await btn(pg,'Back to the desk'); continue
+            if await vis(pg,'.prparl'):  # President's Rule: Parliament's resolution
+                PRS[0]+=1
+                if await vis(pg,'.pv-div'):
+                    if await btn(pg,'Skip'): continue
+                    if await btn(pg,'Continue'): continue
+                    await pg.wait_for_timeout(300); continue
+                if await btn(pg,'Back to the desk'): continue
+                if PRS[0]>40: await btn(pg,'Move the resolution'); continue
+                if SHOTS: await pg.screenshot(path=f'{out}/pr_parl{step}.png')
+                fall=await pg.locator('.prmeter.no').count()
+                if pol=='mix' and rnd.random()<0.3 and await btn(pg,'Wait for next session'): continue
+                if GOOD and fall and await pg.evaluate("()=>__G.m.pc")>=4:
+                    b2=[x for x in await pg.locator('.prparl .pbtns .btn').all() if await x.is_enabled()]
+                    if b2: await b2[0].click(); continue
+                await btn(pg,'Move the resolution'); continue
             if await vis(pg,'.sheet h2'):
                 h=await pg.locator('.sheet h2').first.inner_text()
                 for name in ['Back to the desk','To the campaign','Announce the alliance','Face the vote']:
@@ -413,6 +432,13 @@ async def main():
             docs=pg.locator('.doc:not(.done)')
             if await docs.count(): await docs.first.click(); continue
             if pol in ('reform','mix') and G and G['ph']=='desk' and await try_propose(pg,pol): continue
+            if pol=='mix' and G and G['ph']=='desk' and G['t'] in (7,19) and G['t'] not in PRS[1:] and await pg.locator('.nav button',has_text='Nation').count():
+                PRS.append(G['t'])
+                await pg.locator('.nav button',has_text='Nation').click(); await pg.wait_for_timeout(60)
+                if await btn(pg,_re.compile('^Ask the Governor of')):
+                    await pg.wait_for_timeout(40)
+                    if await btn(pg,'Send the letter (2 capital)'): print('PRULE requested a report')
+                await pg.locator('.nav button',has_text='Desk').click(); continue
             # defence: one visit per session
             if G and G['ph']=='desk' and deft!=G['t'] and pol!='bad' and await pg.locator('.nav button',has_text='Defence').count():
                 deft=G['t']
@@ -451,6 +477,7 @@ async def main():
             if await eb.count() and await eb.is_enabled(): await eb.click(); await pg.wait_for_timeout(80); continue
             print('STUCK desk', await pg.evaluate("()=>JSON.stringify({p:__E.pending(__G).map(s=>s.id),d:__G.done,f:Object.keys(__G.flags),docs:document.querySelectorAll('.doc').length,dialog:!!document.querySelector('.dialogue'),ov:[...document.querySelectorAll('.overlay')].map(o=>o.className)})")); await pg.screenshot(path=f'{out}/stuckdesk.png'); stuck=True; break
         print('STATES',await pg.evaluate("()=>__G&&__G.el&&__G.el.sres.map(r=>r.t+':'+r.st+'='+r.coal.join('+')+(r.gov==r.before?' held':' gained')+' ('+r.coal.reduce((a,p)=>a+(r.tot[p]||0),0)+'/'+r.N+')').join(', ')"))
+        print('PRULE',await pg.evaluate("()=>__G&&__G.prmeta&&JSON.stringify({meta:{n:__G.prmeta.n,misuse:__G.prmeta.misuse,reports:__G.prmeta.reports},hist:__G.prmeta.hist.map(h=>h.st+':'+h.reason+':'+h.how+'@'+h.to),open:Object.values(__G.prule).map(c=>c.st+':'+c.stage)})"))
         print('TERMS',await pg.evaluate("()=>__G&&JSON.stringify(__G.terms)"))
         print('FINAL',await pg.evaluate("()=>__G&&JSON.stringify({over:__G.over,turn:__G.turn,term:__G.term,final:__G.final&&{out:__G.final.outcome,gov:__G.final.gov,jpp:__G.final.tot&&__G.final.tot.jpp}})"))
         print('REACTIONS memo notes',REACT[0],'dialogue steps with reactions',REACT[1])

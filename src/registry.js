@@ -15,6 +15,7 @@
 //  election(G, out, campaign)    - may edit the general election result (outcome, note) after it is counted
 //  endingEdit(G, res, e)         - may edit the ending {title, sub, lines}
 //  nationPanel: Component        - a section in the Nation tab's state column, props {G, act, st}
+//  pollLine(G, st) -> string    - Neha's opening line for a state election (first non-empty wins)
 //  mood(G, ui) -> string       - background music mood to force (see music.js MOODS); ui = {scene, vote, paper, tab}
 //  seatPower(G, st) -> number    - seat formula exponent for projectLS (3 = first-past-the-post, ~1 = proportional); 0/undefined = no change
 export const MODS = [];

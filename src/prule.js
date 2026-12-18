@@ -230,7 +230,7 @@ export const parlResult = (G, st, ok, T) => {
   const c = G.prule[st], S = STATES[st];
   const txt = T ? `Lok Sabha ${T.ls.ay} to ${T.ls.no}${T.rs.skip ? '' : `, Rajya Sabha ${T.rs.ay} to ${T.rs.no}`}` : 'Parliament never voted on it';
   if (ok) {
-    c.stage = 'rule'; c.approved = G.turn; note(c, G, `Approved by Parliament: ${txt}.`);
+    c.stage = 'rule'; c.approved = G.turn; c.ends = Math.max(c.ends, G.turn + 1); note(c, G, `Approved by Parliament: ${txt}.`);
     E.addNews(G, `Parliament approves President\u2019s Rule in ${S.name}`, `${txt}. The proclamation stands for six months.`, 5);
     E.applyFx(G, 'pc-1');
   } else {
@@ -445,6 +445,12 @@ export const PR_MOD = {
     return null;
   },
   agenda,
+  // the state election after central rule: Neha's opening line
+  pollLine(G, st) {
+    const c = G.prule?.[st]; if (!c || !c.procl) return null;
+    const S = STATES[st], months = Math.max(1, G.turn - c.procl) * 4;
+    return `${S.name} has been run from Raj Bhavan for ${months} months. The ${PARTIES[c.party]?.name || 'old government'} will campaign against the Governor, which means against you.${c.mood < -10 ? ' The mood there is sour.' : c.mood > 10 ? ' People there have got used to us. That may be worth something.' : ''}`;
+  },
   startSession(G) {
     if (!G.prule) return;
     if (NO(G)) {

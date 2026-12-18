@@ -1,7 +1,7 @@
 /* ===== President's Rule (prule_ui.jsx): gazette, report, scenes, Parliament, files, Nation panel ===== */
 .prtrack{display:flex;flex-wrap:wrap;gap:.2em;margin:.35em 0 .1em}
 .prtrack span{font-size:.56em;letter-spacing:.1em;text-transform:uppercase;padding:.2em .5em .2em .3em;border:1px solid #2e2d29;color:var(--muted);display:inline-flex;gap:.3em;align-items:center;white-space:nowrap;font-family:var(--sans)}
-.prtrack i{font-style:normal;font-weight:700;color:#6f6a5e}
+.prtrack i{font-style:normal;font-weight:700;color:#6f6a5e;margin-right:.15em}
 .prtrack .did{color:#b9b29f;border-color:#3a3832;background:#16171a}.prtrack .did i{color:#b9b29f}
 .prtrack .now{color:#111;background:#e7e1d3;border-color:#e7e1d3;font-weight:700}.prtrack .now i{color:#111}
 .phead .prtrack{margin:.4em 0 0}
@@ -24,7 +24,7 @@
 .gz-note{margin-top:.6em;padding-top:.35em;border-top:1px solid #8c8577;font-size:.72em;font-style:italic;color:#3b3730}
 .gz-to{font-size:.76em;margin:.4em 0 .2em;color:#2b2823;border-left:2px solid #141210;padding-left:.6em}
 .gz-rep{border-top-style:solid;border-top-width:2px}
-.gz-stamp{position:absolute;right:1em;top:1.6em;border:3px solid #7d2a22;color:#7d2a22;padding:0 .5em;transform:rotate(-9deg);font-family:var(--sans);font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:.78em;opacity:.85}
+.gz-stamp{position:absolute;right:1em;top:2.3em;border:3px solid #7d2a22;color:#7d2a22;padding:0 .5em;transform:rotate(-9deg);font-family:var(--sans);font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:.78em;opacity:.85}
 .gz-parties{display:grid;grid-template-columns:1fr auto;gap:.05em .8em;font-size:.84em;margin:.5em auto .2em;max-width:26em}
 .gz-parties em{font-size:.86em;color:#3b3730;text-align:right}
 .gz-parties .vs{grid-column:1 / -1;text-align:center;font-style:italic;font-size:.86em;color:#3b3730}
@@ -75,7 +75,7 @@
 .prfile-s b{color:#1d1a15}
 .prq{display:flex;gap:.6em;align-items:flex-start}
 .prq .portrait{width:2.6em;height:3.1em;flex:none;background:#d6ccb5}
-.prexp .prtrack span{border-color:#b4a88f;color:#6f6656}.prexp .prtrack .did{background:#e2d8c2;color:#4a453c}.prexp .prtrack .now{background:#1d1a15;color:#f1ede3;border-color:#1d1a15}
+.prexp .prtrack span{border-color:#a89c82;color:#4a453c}.prexp .prtrack i{color:#4a453c}.prexp .prtrack .did{background:#e2d8c2;color:#4a453c}.prexp .prtrack .now{background:#1d1a15;color:#f1ede3;border-color:#1d1a15}
 .prexp .mchoice .small{color:#4a453c}
 
 /* the Nation panel */
@@ -87,7 +87,8 @@
 .prhist{margin-top:.4em;border-top:1px solid #24231f;padding-top:.25em}.prhist div{padding:.1em 0}
 
 @media (max-height:480px){
-  .prdlg .prleft{padding:.6em .8em 1em}
+  .prdlg .prleft{width:50%;padding:.6em .8em 1em;font-size:.92em}
+  .prtrack{gap:.15em}.prtrack span{font-size:.5em;padding:.15em .35em .15em .25em}
   .gz{padding:.7em 1em .8em}.gz-name{font-size:1.25em}.gz-body{font-size:.8em}
   .prcast{padding:.25em 1em .2em}.prc .portrait{width:1.8em;height:2.1em}
   .prparl-g{grid-template-columns:1fr 13em}

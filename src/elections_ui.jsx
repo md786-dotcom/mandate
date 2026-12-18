@@ -59,8 +59,8 @@ export function MiniMap({ fill, op, sel, onSel, mark, txt }) {
 }
 
 /* ================= STATE ELECTIONS ================= */
-const DAYS = [{ n: 'Stay in Indrapur', pc: 0, v: 0 }, { n: 'Two days', pc: 1, v: 0.9 }, { n: 'Four days', pc: 2, v: 1.5 }, { n: 'A full week', pc: 3, v: 1.9 }];
-const MONEY = [{ n: 'Lean', f: 0, v: 0 }, { n: 'Standard', f: 15, v: 0.6 }, { n: 'Heavy', f: 30, v: 1.0 }, { n: 'Flood the state', f: 50, v: 1.3 }];
+const DAYS = [{ n: 'Stay in Indrapur', pc: 0, v: 0 }, { n: 'Two days', pc: 1, v: 0.6 }, { n: 'Four days', pc: 2, v: 1.0 }, { n: 'A full week', pc: 3, v: 1.3 }];
+const MONEY = [{ n: 'Lean', f: 0, v: 0 }, { n: 'Standard', f: 15, v: 0.4 }, { n: 'Heavy', f: 30, v: 0.7 }, { n: 'Flood the state', f: 50, v: 0.9 }];
 const stateAlly = (G, st) => {
   const sh = X.elShares(G, st);
   const c = Object.keys(X.PRES).filter(p => X.PRES[p].includes(st) && (sh[p] || 0) >= 5 && X.warmth(G, p) > -25).sort((a, b) => sh[b] - sh[a]);
@@ -68,7 +68,7 @@ const stateAlly = (G, st) => {
 };
 const lastStatePolls = (G, st) => G.el.polls.filter(p => p.kind === 'state' && p.st === st).slice(-2);
 export const scMods = (G, c) => {
-  let d = (G.el.prep[c.st] || 0) + sum(c.evd || {}) - (G.gov[c.st] === 'jpp' ? 2 : 0) + (E.approval(G) - 48) * 0.15 - 8.5 - (G.term === 2 ? 2 : 0);
+  let d = (G.el.prep[c.st] || 0) + sum(c.evd || {}) - (G.gov[c.st] === 'jpp' ? 2 : 0) + (E.approval(G) - 48) * 0.15 - 9 - (G.term === 2 ? 2 : 0);
   const bl = {};
   const add = (o, k) => { for (const b in o) bl[b] = (bl[b] || 0) + o[b] * k; };
   if (c.face) for (const t of c.face.tr) { d += X.TRAITS[t].v * 0.6; add(X.TRAITS[t].bl, 0.6); }

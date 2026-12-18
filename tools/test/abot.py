@@ -242,6 +242,7 @@ async def main():
                   rf:__G.rf&&{act:__G.rf.act&&(__G.rf.act.id+':'+__G.rf.act.stage),passed:__G.rf.passed.map(p=>p.id)},natJ:window.__X&&Math.round(__X.natShares(__G).jpp*10)/10,proj:window.__X&&__X.allySeats(__G,__X.lsModel(__G,{nat:__X.OPP_PUSH}).tot),stB:Math.round(Object.values(__G.stBonus).reduce((a,b)=>a+b,0)),blocs:Object.values(__G.blocs).map(Math.round).join('/'),gov:Object.values(__G.gov).filter(p=>p==='jpp').length,fis:e&&e.last,lawsp:(e&&Math.round(Object.values(__G.econ.last||{}).length)),bud:JSON.stringify(__G.budget),tax:e&&JSON.stringify(e.tax),bw:e&&e.borrow}}""")
                 rows.append(st); print('TURN',json.dumps(st))
                 if SHOTS: await pg.screenshot(path=f'{out}/t{G["t"]:02d}.png')
+            if os.environ.get('T1') and G and G.get('term')==2: print('T1 stop'); break
             if await vis(pg,'.epanel'):
                 txt=await pg.locator('.epanel').inner_text(); print('ENDING\n'+txt[:1200]); await pg.screenshot(path=f'{out}/ending.png'); break
             if await vis(pg,'.aiwait'):

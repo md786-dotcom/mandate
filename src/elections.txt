@@ -1,0 +1,27 @@
+=== oath2
+turn: 16
+if: term2
+bg: hall
+title: The Second Oath
+place: Rashtrapati Sadan, Indrapur
+---
+: The Durbar Hall again. The same chandeliers, the same red carpet, fewer strangers in the front row. Five years ago they did not know your name. Now they know it too well.
+@bose: Arvind Kashyap. Once more, then. Repeat after me.
+: You say the words without the card. Somewhere behind you, Dubey is counting the faces of the new ministers before you have named them.
+@nandini: You did not look at me once during the oath. The first time, you looked at me the whole way through.
+* "I was afraid I would smile. A Prime Minister is not supposed to enjoy this." | @nandini+8 -> laugh
+* "The first time I did not know what it would cost. Now I do." | @nandini+4 ref+2 -> cost
+* "There will be time to look at you after the cabinet is formed." | @nandini-8 old+3 -> later
+--- laugh
+@nandini: You may enjoy it. Just once. Then go back to being frightened; it suits the job.
+@neha: Sir, the cabinet list. Every faction has sent a different one. Shekhawat has already called the result "a loan, not a gift".
+* "Then let us spend it well." | pc+1
+--- cost
+@nandini: Then you know what you are asking of us. Of Kabir. Of me.
+@neha: Sir, the cabinet list. Every faction has sent a different one. Shekhawat has already called the result "a loan, not a gift".
+* "Five more years. Then we go home." | @nandini+6 +promised_home
+* "Five more years. Let us see." | pc+1
+--- later
+: She nods, the way she nods at critics after a bad concert. Then she is gone into the crowd.
+@neha: Sir, the cabinet list. Every faction has sent a different one.
+* "Bring it to my office." | old+2 pc+1

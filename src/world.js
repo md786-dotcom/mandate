@@ -84,7 +84,7 @@ export const FOREIGN = { hl: ['Hanlong', 'The northern giant. Disputed border in
 const SES = ['Monsoon', 'Winter', 'Budget'];
 export const turnInfo = t => {
   const i = t - 1, s = SES[i % 3], y = 2030 + Math.floor((i + 1) / 3);
-  return { start: (s === 'Monsoon' ? 'June ' : s === 'Winter' ? 'October ' : 'February ') + y, session: s, label: `${s} Session ${y}`, year: Math.min(5, Math.floor(i / 3) + 1), months: s === 'Monsoon' ? `Jun\u2013Sep ${y}` : s === 'Winter' ? `Oct ${y}\u2013Jan ${y + 1}` : `Feb\u2013May ${y}`, budget: s === 'Budget' };
+  return { start: (s === 'Monsoon' ? 'June ' : s === 'Winter' ? 'October ' : 'February ') + y, session: s, label: `${s} Session ${y}`, year: Math.min(10, Math.floor(i / 3) + 1), months: s === 'Monsoon' ? `Jun\u2013Sep ${y}` : s === 'Winter' ? `Oct ${y}\u2013Jan ${y + 1}` : `Feb\u2013May ${y}`, budget: s === 'Budget' };
 };
 export const CHAPTERS = ['The Compromise', 'Bread and Salt', 'Fault Lines', 'The Long Night', 'The Mandate'];
 export const STATE_POLLS = { 2: ['kon'], 5: ['mad'], 8: ['gau', 'dak'], 11: ['pan', 'sau'] };

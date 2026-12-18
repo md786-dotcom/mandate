@@ -306,7 +306,7 @@ export const endSession = G => {
   // public mood
   const econ = (m.gdp - 5.5) * 0.8 - (m.inf - 5.2) * 0.9 - (m.unemp - 8) * 0.6;
   const W = { farm: .6, work: .9, mid: 1, biz: 1, min: .6, youth: .9 };
-  for (const k of Object.keys(G.blocs)) G.blocs[k] = clamp(G.blocs[k] + econ * W[k] * 0.6 + (47 - G.turn * 0.5 - G.blocs[k]) * 0.1 - (m.treas < 0 && (k === 'mid' || k === 'biz') ? Math.min(2, -m.treas * 0.15) : 0), 0, 100);
+  for (const k of Object.keys(G.blocs)) G.blocs[k] = clamp(G.blocs[k] + econ * W[k] * 0.6 + (47 - (G.term === 2 ? G.turn - 12 : G.turn) * 0.5 - G.blocs[k]) * 0.1 - (m.treas < 0 && (k === 'mid' || k === 'biz') ? Math.min(2, -m.treas * 0.15) : 0), 0, 100);
   for (const k of Object.keys(G.fac)) G.fac[k] = clamp(G.fac[k] + (55 - G.fac[k]) * 0.05, 0, 100);
   m.stab = clamp(m.stab + (60 - m.stab) * 0.06 - (m.him > 70 ? 1.5 : 0) - (G.m.treas < -3 ? 1 : 0), 0, 100);
   m.him = clamp(m.him + (G.flags.him_hard ? 1.5 : 0) - (G.flags.him_talks ? 2 : 0) - (G.flags.accord ? 3 : 0) + (50 - m.him) * 0.04, 0, 100);
@@ -333,7 +333,7 @@ export const endSession = G => {
   G.turn++; G.done = []; G.slots = 3; G.ag = startAgenda(G);
   for (const md of MODS) md.startSession?.(G);
   G.phase = 'paper';
-  if (G.turn > LAST_TURN) G.phase = 'campaign';
+  if (G.turn > LAST_TURN * (G.term === 2 ? 2 : 1)) G.phase = 'campaign';
 };
 
 const fmtD = (v, u = '') => (v > 0 ? '+' : '') + r1(v) + u;
@@ -344,7 +344,7 @@ const makePaper = (G, before) => {
   const econ = { h: G.m.gdp < before.gdp - 0.15 ? `Growth slows to ${G.m.gdp}%` : G.m.gdp > before.gdp + 0.15 ? `Economy picks up: growth at ${G.m.gdp}%` : `Growth steady at ${G.m.gdp}%`, l: `Inflation ${G.m.inf}%, unemployment ${G.m.unemp}%. ${G.m.treas >= 0 ? `The treasury holds \u20b9${G.m.treas} lakh crore.` : `The government is \u20b9${-G.m.treas} lakh crore in debt.`}` };
   const poll = { h: `Government approval ${Math.round(appr)}% (${fmtD(da)})`, l: Math.abs(da) < 1 ? 'Voters are unmoved.' : da > 0 ? 'The government\u2019s numbers are climbing.' : 'Discontent is spreading.' };
   const lead = items.shift() || econ;
-  return { turn: G.turn + 1, date: turnInfo(Math.min(G.turn + 1, LAST_TURN)).start, lead, items: [...items.slice(0, 3), econ, poll].slice(0, 4), stats: { appr, gdp: G.m.gdp, inf: G.m.inf, da } };
+  return { turn: G.turn + 1, date: turnInfo(Math.min(G.turn + 1, LAST_TURN * (G.term === 2 ? 2 : 1))).start, lead, items: [...items.slice(0, 3), econ, poll].slice(0, 4), stats: { appr, gdp: G.m.gdp, inf: G.m.inf, da } };
 };
 
 /* ---------- general election & endings ---------- */
@@ -370,10 +370,11 @@ export const ending = (G, res) => {
   let title, sub;
   if (G.over === 'deposed') { title = 'Deposed'; sub = 'The party you led replaced you in a single night. Dubey read the statement himself.'; }
   else if (G.over === 'dictator') { title = 'The Long Emergency'; sub = 'The elections were postponed, then postponed again. Avanti is quiet. It is not at peace.'; }
-  else if (res.outcome === 'majority') { title = res.tot.jpp > 320 ? 'A Landslide' : 'A Second Mandate'; sub = `The JPP won ${res.tot.jpp} seats on its own. You will be sworn in again.`; }
+  else if (res.outcome === 'majority') { title = res.tot.jpp > 320 ? 'A Landslide' : G.term === 2 ? 'A Third Mandate' : 'A Second Mandate'; sub = `The JPP won ${res.tot.jpp} seats on its own. You will be sworn in again.`; }
   else if (res.outcome === 'coalition') { title = 'Coalition Renewed'; sub = `With ${res.gov} seats and its partners, the government survives for another five years.`; }
   else { title = 'The Opposition Benches'; sub = `The JPP fell to ${res.tot.jpp} seats. Rudra Pratap Shekhawat will be Prime Minister.`; }
   if (G.flags.fell) lines.push('Your government fell on the floor of the House before its term was out. The country went to the polls early.');
+  for (const t of G.terms || []) lines.push(t.snap ? 'Once, the Lok Sabha threw your government out. The voters sent it back.' : `In 2035 the country gave you a second term: ${t.gov} seats for the government, ${t.jpp} of them the JPP\u2019s.`);
   lines.push(G.m.gdp >= 6.5 ? `The economy grew strongly, at ${G.m.gdp}% in your final year.` : G.m.gdp >= 4.5 ? `The economy held steady, growing ${G.m.gdp}% in your final year.` : `The economy faltered, growing only ${G.m.gdp}% in your final year.`);
   if (G.m.treas < -2) lines.push('You left behind an empty treasury and a mountain of debt.');
   lines.push(G.flags.emergency ? 'The Emergency will be remembered as the darkest chapter of the Republic.' : G.m.free >= 70 ? 'Avanti\u2019s courts and newspapers were freer when you left than when you came.' : G.m.free < 45 ? 'Newspapers learned caution under your government. Some never unlearned it.' : 'Avanti\u2019s democracy bent under pressure, but held.');

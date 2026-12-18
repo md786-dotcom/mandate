@@ -27,3 +27,4 @@
 .artov .hart p{border:0;padding:0}
 .artov .hart h2,.artov .hart p{text-transform:none}
 @media (max-height:480px){.artov .hart .hbody p{text-align:left;font-size:.92em}.artov .hart{padding:.6em 1.2em .8em}}
+@media (max-height:480px){.artov .hbody{column-count:1}}

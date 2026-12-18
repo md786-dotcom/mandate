@@ -7,6 +7,7 @@ import { EHints } from './econ_ui.jsx';
 import { BillSheet } from './parl_ui.jsx';
 import * as M from './econ.js';
 import * as B from './budget.js';
+import { useMood } from './music.js';
 import css from './budget.css';
 
 { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }
@@ -59,14 +60,14 @@ function Convo({ G, bg, title, place, lines, choices, onPick, end, decided, role
 const rl = (G, arr) => (arr || []).map(([sp, text]) => ({ sp: sp ? E.speakerId(G, sp) : null, text }));
 
 /* ---------- 0. the chapter card ---------- */
-function Open({ G, bs, go, fast }) {
-  const fin = B.finId(G);
+function Open({ G, sc, bs, go, fast }) {
+  const fin = B.finId(G), interim = /Interim/.test(sc.title || '');
   return <div class="bs-open">
     <div class="bs-book"><span>Republic of Avanti</span><b>Union Budget</b><i>{B.fy(G)}</i><em>Ministry of Finance<br />North Block</em></div>
     <div class="bs-intro">
       <div class="kicker">{turnInfo(G.turn).label}</div>
-      <h1>The Union Budget {B.fy(G)}</h1>
-      <p class="bs-lede">Once a year the Republic opens its books. On the first of February {nm(fin)} will carry the red ledger down the steps of North Block. What is written in it is up to you.</p>
+      <h1>{interim ? 'The Interim Budget' : 'The Union Budget'} {B.fy(G)}</h1>
+      <p class="bs-lede">Once a year the Republic opens its books. On the first of February {nm(fin)} will carry the red ledger down the steps of North Block. What is written in it is up to you.{interim ? ' The election is three months away. Every line will be read as a promise.' : ''}</p>
       <ol class="bs-index">{B.STEPS.map(([k], i) => <li><b>{i + 1}</b><span>{DESC[k]}</span></li>)}</ol>
       <div class="bs-btns"><button class="btn primary" onClick={() => go('survey')}>Begin: the Economic Survey</button><button class="btn ghost" onClick={fast}>Fast track: accept the Finance Ministry's draft</button></div>
     </div>
@@ -278,7 +279,8 @@ function Speech({ G, bs, act, go }) {
   });
   const ended = i >= S.length && !R.left;
   const speaking = R.next?.sp || [...shown].reverse().find(x => x.sp && !x.you)?.sp || fin;
-  const next = () => { if (R.step()) return; if (atBeat) return; if (i < S.length) { sfx('click'); setI(i + 1); } };
+  const next = () => { if (R.step()) return; if (atBeat) return; if (i < S.length) { sfx(S[i].fx || 'click'); setI(i + 1); } };
+  useEffect(() => { sfx(S[0].fx || 'shutter'); }, []);
   useEffect(() => { if (ref.current) ref.current.scrollTop = 1e6; }, [i, R.shown.length, R.typing, bs.heckle]);
   useEffect(() => { if (auto && !atBeat && !ended) { const t = setTimeout(next, R.left ? 900 : 1700); return () => clearTimeout(t); } }, [auto, i, atBeat, ended, R.shown.length, R.typing]);
   const pick = c => {
@@ -321,7 +323,7 @@ function Market({ G, bs, go }) {
   return <div class="bs-market">
     <div class="bs-mk1">
       <div class="bs-tick">
-        <div class="bs-th"><span>SX-30 · Saagarpur Exchange</span><b class={cur >= 0 ? 'good' : 'bad'}>{Math.round(lvl0).toLocaleString('en-IN')} <i>{sgn(cur, 1)}%</i></b></div>
+        <div class="bs-th"><span>Saagar 50 · Saagarpur Exchange</span><b class={cur >= 0 ? 'good' : 'bad'}>{Math.round(lvl0).toLocaleString('en-IN')} <i>{sgn(cur, 1)}%</i></b></div>
         <svg viewBox="0 0 200 58" preserveAspectRatio="none"><line x1="0" x2="200" y1={y(0)} y2={y(0)} stroke="#3a3832" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" /><polyline points={pts} fill="none" stroke={cur >= 0 ? '#93b27c' : '#d17a6c'} stroke-width="2" vector-effect="non-scaling-stroke" /></svg>
         <div class="bs-tx"><span>Bell 11:00</span><span>{done ? 'Close 15:30' : 'Trading'}</span></div>
         <div class="bs-rup"><span>Rupee</span><b class={m.rp >= 0 ? 'good' : 'bad'}>{'\u20b9'}{(done ? m.r1 : m.r0).toFixed(2)} / $ {done && <i>{m.rp >= 0 ? 'firmer' : 'weaker'} by {Math.abs(m.rp).toFixed(2)}%</i>}</b></div>
@@ -337,14 +339,14 @@ function Market({ G, bs, go }) {
     <div class="bs-herald">
       <div class="bs-mast"><span>1 February {B.yearOf(G)}</span><b>The Avanti Herald</b><span>Budget Special</span></div>
       <h3>{head}</h3>
-      <p class="bs-dek">Deficit {r1(f.defPct)}% · SX-30 {sgn(m.idx)}% · rupee {m.rp >= 0 ? 'firmer' : 'weaker'}</p>
+      <p class="bs-dek">Deficit {r1(f.defPct)}% · Saagar 50 {sgn(m.idx)}% · rupee {m.rp >= 0 ? 'firmer' : 'weaker'}</p>
       <div class="bs-hcols">
-        <div><b>What changes for you</b><p>{B.taxLine(G, bs)} {d.heads.length ? `New: ${d.heads.map(x => B.HEADS[x].n.toLowerCase()).join('; ')}.` : 'No new flagship schemes.'}</p></div>
+        <div><b>What changes for you</b><p>{B.taxLine(G, bs)} {d.heads.length ? `New: ${d.heads.map(x => B.lc1(B.HEADS[x].n)).join('; ')}.` : 'No new flagship schemes.'}</p></div>
         <div><b>Shekhawat: "Red ink"</b><p>The Leader of the Opposition: {opp}</p></div>
         <div><b>Saagarpur {m.idx >= 0 ? 'cheers' : 'sulks'}</b><p>{m.sec[0][0]} led the board; {m.sec[m.sec.length - 1][0].toLowerCase()} {m.sec[m.sec.length - 1][1] < 0 ? `fell ${Math.abs(m.sec[m.sec.length - 1][1])}%` : 'lagged'}. The government will borrow {L(f.borrowAmt * 3)}.</p></div>
       </div>
     </div>
-    <div class="bs-foot"><span class="muted small">{done ? `The SX-30 closed ${sgn(m.idx)}% at ${m.sx1.toLocaleString('en-IN')}.` : 'Trading...'}</span>{!done && <button class="btn ghost small" onClick={() => setK(m.path.length - 1)}>Skip to the close</button>}<button class="btn primary" disabled={!done} onClick={() => go('vote')}>To the Finance Bill</button></div>
+    <div class="bs-foot"><span class="muted small">{done ? `The Saagar 50 closed ${sgn(m.idx)}% at ${m.sx1.toLocaleString('en-IN')}.` : 'Trading...'}</span>{!done && <button class="btn ghost small" onClick={() => setK(m.path.length - 1)}>Skip to the close</button>}<button class="btn primary" disabled={!done} onClick={() => go('vote')}>To the Finance Bill</button></div>
   </div>;
 }
 
@@ -384,7 +386,7 @@ function Done({ G, bs, close }) {
         <div><span>Deficit</span><b>{r1(f.defPct)}% of GDP</b></div>
         <div><span>Borrowing</span><b>{L(f.borrowAmt * 3)}</b></div>
         <div><span>Revenue</span><b>{L(f.revT * 3)}</b></div>
-        {bs.mkt && <div><span>SX-30 on the day</span><b class={bs.mkt.idx >= 0 ? 'good' : 'bad'}>{sgn(bs.mkt.idx)}%</b></div>}
+        {bs.mkt && <div><span>Saagar 50 on the day</span><b class={bs.mkt.idx >= 0 ? 'good' : 'bad'}>{sgn(bs.mkt.idx)}%</b></div>}
         <div class="tot"><span>Schemes this year</span><b>{items.length ? items.map(x => x.n).join('; ') : 'None'}</b></div>
       </div>
     </div>
@@ -393,14 +395,16 @@ function Done({ G, bs, close }) {
 }
 
 /* ---------- the session ---------- */
+const STEPMOOD = { open: 'paper', survey: 'desk', consult: 'desk', draft: 'desk', cabinet: 'tense', speech: 'parliament', market: 'paper', vote: 'parliament', done: 'desk' };
 function BudgetSession({ G, sc, act, close }) {
   const bs = B.bsOf(G, sc);
   const go = (step, fn) => { sfx('page'); act(g => { const b = B.bsOf(g, sc); fn?.(b, g); b.step = step; if (step === 'market') B.applyMarket(g, b); }); };
-  const present = () => { sfx('stamp'); act(g => { const b = B.bsOf(g, sc); B.present(g, b); b.step = 'speech'; }); };
-  const fast = () => { sfx('stamp'); act(g => { const b = B.bsOf(g, sc); b.fast = 1; b.cab = 'fast'; b.heckle = 'skip'; B.present(g, b); B.applyMarket(g, b); b.step = 'market'; E.log(g, 'Accepted the Finance Ministry\u2019s draft budget without changes.'); }); };
+  const present = () => { sfx('stamp'); sfx('cash'); act(g => { const b = B.bsOf(g, sc); B.present(g, b); b.step = 'speech'; }); };
+  const fast = () => { sfx('stamp'); sfx('cash'); act(g => { const b = B.bsOf(g, sc); b.fast = 1; b.cab = 'fast'; b.heckle = 'skip'; B.present(g, b); B.applyMarket(g, b); b.step = 'market'; E.log(g, 'Accepted the Finance Ministry\u2019s draft budget without changes.'); }); };
   const ix = bs.vote ? B.STEPS.length : B.stepIx(bs.step);
+  useMood(STEPMOOD[bs.step] || 'desk');
   let body;
-  if (bs.step === 'open') body = <Open G={G} bs={bs} go={go} fast={fast} />;
+  if (bs.step === 'open') body = <Open G={G} sc={sc} bs={bs} go={go} fast={fast} />;
   else if (bs.step === 'survey') body = <Survey G={G} bs={bs} act={act} go={go} />;
   else if (bs.step === 'consult') body = <Consult G={G} bs={bs} act={act} go={go} />;
   else if (bs.step === 'draft') body = <Draft G={G} bs={bs} act={act} go={go} />;
@@ -436,6 +440,7 @@ register({
   id: 'budget',
   kinds: { budget: BudgetSession },
   kindLabels: { budget: 'Budget' },
+  startSession: B.later,
   deskTop: DeskBanner,
   topTag: G => turnInfo(Math.min(G.turn, 30)).budget && G.phase !== 'campaign' ? { t: 'Budget Session', cls: 'budget' } : null
 });

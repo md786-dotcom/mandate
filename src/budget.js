@@ -18,6 +18,8 @@ export const finId = G => E.speakerId(G, 'fin');
 export const lastName = id => (CHARS[id]?.n || id).replace(/^(Dr\. |Ch\. |Gen\. \(retd\) )/, '').split(' ').slice(-1)[0];
 const r1 = v => Math.round(v * 10) / 10;
 export const Lc = v => '\u20b9' + (Math.round(v * 100) / 100).toFixed(2) + ' L Cr';
+// lower-case only the first letter, so proper names inside survive
+export const lc1 = s => s.replace(/^\w/, c => c.toLowerCase());
 export const L1 = v => '\u20b9' + r1(v).toFixed(1) + ' L Cr';
 
 /* ---------- state ---------- */
@@ -235,19 +237,42 @@ export function present(g, bs) {
   g.budget = { ...g.budget, ...d.budget }; e.tax = { ...d.tax }; e.borrow = d.borrow; M.syncBudget(g);
   e.items = items.filter(x => x.id !== 'anchor'); // the anchor is a pledge, not a scheme
   const f = M.fiscal(g);
-  const unmet = [];
+  const unmet = [], later = [];
   for (const k of GORDER) {
     const G0 = GROUPS[k], w = G0.who(g), st = bs.asks[k], inc = d.asks.includes(k);
     const broken = k === 'governor' && inc && f.defPct > ANCHOR + 0.05;
     if (inc && !broken) { E.applyFx(g, askItem(g, k).fx); E.applyFx(g, `@${w}${st === 'promise' ? '+4' : st === 'refuse' ? '+5' : '+2'}`); }
-    else if (st === 'promise' || broken) { E.applyFx(g, `@${w}-12 ${G0.brokeFx}`); E.addNews(g, G0.broke[0], G0.broke[1], 4); E.log(g, `Budget: broke a promise to ${CHARS[w].n}.`); }
+    else if (st === 'promise' || broken) { E.applyFx(g, `@${w}-12 ${G0.brokeFx}`); E.addNews(g, G0.broke[0], G0.broke[1], 4); E.log(g, `Budget: broke a promise to ${CHARS[w].n}.`); later.push({ k, how: 'broke' }); }
+    else if (st === 'refuse') later.push({ k, how: 'refuse' });
     else if (st === 'hear') E.applyFx(g, `@${w}-3`);
     else if (!st && !bs.fast) { E.applyFx(g, `@${w}-1`); unmet.push(k); }
   }
   if (unmet.length >= 3) E.addNews(g, 'Groups left out of budget talks complain', `${unmet.slice(0, 3).map(k => GROUPS[k].n.replace(/^The /, 'the ')).join(', ').replace(/^./, c => c.toUpperCase())} said they were not consulted before the budget was drafted.`, 1.5);
   for (const k of d.heads) E.applyFx(g, HEADS[k].fx);
-  E.log(g, `Union Budget ${fy(g)} presented: deficit ${r1(f.defPct)}% of GDP${d.heads.length ? '; ' + d.heads.map(k => HEADS[k].n.toLowerCase()).join(', ') : ''}.`);
+  E.log(g, `Union Budget ${fy(g)} presented: deficit ${r1(f.defPct)}% of GDP${d.heads.length ? '; ' + d.heads.map(k => lc1(HEADS[k].n)).join(', ') : ''}.`);
+  if (later.length) e.bsLater = { t: g.turn, list: later };
   bs.applied = 1; bs.defPct = r1(f.defPct);
+}
+
+/* ---------- what comes back a session later ---------- */
+// a broken promise or a refusal returns as next session's trouble; the refusal costs less than the broken word
+export const LATER = {
+  chamber: ['Two Chamber members open plants in the Concord', 'Vandana Sethi went to neither opening. Her statement said only that "capital goes where it is wanted".', 'eco.fdi-1.5 biz-2', 'eco.fdi-0.5 biz-1'],
+  unions: ['Unions call a one-day strike over pensions', 'Buses stayed in their depots in Indrapur and Gaudadesh. Anirban Ghosh spoke to the strikers with a figure written on his hand.', 'eco.mfg-0.2 work-3', 'work-1'],
+  farmers: ['Farmers block the trunk road to Indrapur', 'Tractors from Panchnad stood across four lanes for a day and a night. The banners said one word: "Handshake".', 'farm-3 stab-1 tr.ksd-4', 'farm-1 tr.ksd-2'],
+  states: ['Southern states stay away from the finance council', 'Dakshina and two neighbours sent no one to Indrapur. Their empty chairs were the only item on the agenda.', 'tr.dsk-4 stab-1', 'tr.dsk-2'],
+  governor: ['Reserve Bank lifts rates, and names the budget', 'The minutes cite the government\u2019s deficit by name. Home loans will cost more by summer.', 'eco.repo+0.25 eco.cred-3', 'eco.cred-1'],
+  party: ['Dubey loyalists skip the party executive', 'Half the chairs at the JPP executive were empty. Each had a name card on it, turned face down.', 'old-3 pop-3', 'old-1 pop-1']
+};
+export function later(G) {
+  const q = G.econ?.bsLater;
+  if (!q || q.t >= G.turn) return;
+  G.econ.bsLater = null;
+  q.list.sort((a, b) => (b.how === 'broke') - (a.how === 'broke')).slice(0, 2).forEach(({ k, how }) => {
+    const x = LATER[k]; if (!x) return;
+    E.applyFx(G, how === 'broke' ? x[2] : x[3]);
+    if (how === 'broke' || q.list.length === 1) { E.addNews(G, x[0], x[1], how === 'broke' ? 3 : 1.6); E.log(G, `After the budget: ${x[0]}.`); }
+  });
 }
 
 /* ---------- markets on the day ---------- */
@@ -288,7 +313,7 @@ export function applyMarket(g, bs) {
   bs.mkt = m;
   const f = M.fiscal(g), d = bs.draft, fin = finId(g);
   const h = d.heads.length ? `Budget ${fy(g)}: ${HEADS[d.heads[0]].press}, deficit at ${r1(f.defPct)}%` : f.defPct > 5.5 ? `Budget ${fy(g)}: a ${r1(f.defPct)}% deficit` : f.defPct < 3.5 ? `Budget ${fy(g)}: belt-tightening, deficit ${r1(f.defPct)}%` : `Budget ${fy(g)}: deficit held at ${r1(f.defPct)}%`;
-  E.addNews(g, h, `${lastName(fin)} presented the budget in the Lok Sabha. ${taxLine(g, bs)} The SX-30 ${m.idx >= 0 ? 'rose' : 'fell'} ${Math.abs(m.idx)}% on the day; the government will borrow ${L1(f.borrowAmt * 3)} this year.`, 6);
+  E.addNews(g, h, `${lastName(fin)} presented the budget in the Lok Sabha. ${taxLine(g, bs)} The Saagar 50 ${m.idx >= 0 ? 'rose' : 'fell'} ${Math.abs(m.idx)}% on the day; the government will borrow ${L1(f.borrowAmt * 3)} this year.`, 6);
 }
 export function taxLine(G, bs) {
   const d = bs.draft, p = bs.prev, ch = [];
@@ -344,29 +369,30 @@ export function speech(G, bs) {
   const fin = finId(G), d = bs.draft, p = bs.prev, f = M.fiscal(G);
   const L = [], fn = CHARS[fin].n, ln = lastName(fin);
   const db = k => (d.budget[k] || 0) - (p.budget[k] || 0);
-  L.push({ sp: null, text: `North Block, 10:40. ${fn} comes down the steps holding the red ledger, the bahi-khata: cloth-bound, tied with a string of raw cotton, as every Finance Minister has carried it since the first budget of the Republic. The photographers count down. Flashbulbs.` });
-  L.push({ sp: null, text: `In the Lok Sabha the Speaker calls the Finance Minister. In Saagarpur a clerk strikes the exchange\u2019s old brass bell, once, and trading stops. ${ln} unties the cotton string. The House goes quiet.` });
+  L.push({ sp: null, text: `North Block, 10:40. ${fn} comes down the steps holding the red ledger, the bahi-khata: cloth-bound, tied with a string of raw cotton, as every Finance Minister has carried it since the first budget of the Republic. The photographers count down. Flashbulbs.`, fx: 'shutter' });
+  L.push({ sp: null, text: `In the Lok Sabha the Speaker calls the Finance Minister. In Saagarpur a clerk strikes the exchange\u2019s old brass bell, once, and trading stops. ${ln} unties the cotton string. The House goes quiet.`, fx: 'bell' });
   L.push({ sp: fin, text: (OPEN[fin] || 'Honourable Speaker, I rise to present the budget for {fy}.').replace('{fy}', fy(G)) + (bs.frame ? ' ' + FRAMES[bs.frame] : '') });
   L.push({ sp: fin, text: `This year the Union will spend ${L1((f.spendT + f.interest) * 3)}, against receipts of ${L1(f.revT * 3)}. The fiscal deficit will be ${r1(f.defPct)} percent of national income.` });
   const taxUp = Object.keys(M.TAX).some(k => d.tax[k] > p.tax[k]);
-  L.push({ sp: 'shekhawat', text: f.defPct > 5.2 ? 'Write it in red, then. The ledger is the right colour for it.' : taxUp ? 'Taxes up, and he calls it reform.' : 'A budget for the next election, not the next generation.' });
-  L.push({ beat: 1 });
+  L.push({ sp: 'shekhawat', text: f.defPct > 5.2 ? 'Write it in red, then. The ledger is the right colour for it.' : taxUp ? 'Taxes up, and he calls it reform.' : 'A budget for the next election, not the next generation.', fx: 'murmur' });
+  L.push({ beat: 1, fx: 'gavel' });
   const tx = taxLine(G, bs);
   L.push({ sp: fin, text: tx === 'Tax rates were left unchanged.' ? 'Tax rates are unchanged. Stability, too, is a policy.' : tx.replace(/\.$/, '') + '.' });
   const ups = Object.keys(M.SPEND).filter(k => db(k) > 0).map(k => M.SPEND[k].n.toLowerCase()), downs = Object.keys(M.SPEND).filter(k => db(k) < 0).map(k => M.SPEND[k].n.toLowerCase());
   if (ups.length || downs.length) L.push({ sp: fin, text: [ups.length && `Allocations rise for ${ups.join(', ')}.`, downs.length && `We will spend less on ${downs.join(', ')}, and spend it better.`].filter(Boolean).join(' ') });
   const thumps = ['Desk-thumping from the treasury benches.', 'The treasury benches thump their desks. Somebody in the gallery claps and is told not to.', 'More desk-thumping. The opposition benches study the ceiling.'];
-  d.heads.forEach((k, i) => { L.push({ sp: fin, text: HEADS[k].spk }); L.push({ sp: null, text: thumps[i % 3] }); });
+  d.heads.forEach((k, i) => { L.push({ sp: fin, text: HEADS[k].spk }); L.push({ sp: null, text: thumps[i % 3], fx: 'applause' }); });
   const ghoshCue = d.tax.corp < p.tax.corp || db('wel') < 0 || db('sub') < 0 || d.asks.includes('chamber');
   for (const k of d.asks.filter(k => k !== 'governor')) L.push({ sp: fin, text: GROUPS[k].item.spk });
-  if (ghoshCue) L.push({ sp: 'ghosh', text: 'A gift for the boardrooms. What does the mill worker get, comrade, a speech?' });
-  else if (d.heads.length) L.push({ sp: 'ghosh', text: 'Very poetic. Who pays for the poetry?' });
+  if (ghoshCue) L.push({ sp: 'ghosh', text: 'A gift for the boardrooms. What does the mill worker get, comrade, a speech?', fx: 'murmur' });
+  else if (d.heads.length) L.push({ sp: 'ghosh', text: 'Very poetic. Who pays for the poetry?', fx: 'murmur' });
   if (d.asks.includes('governor')) {
     if (f.defPct <= ANCHOR + 0.05) L.push({ sp: fin, text: GROUPS.governor.item.spk });
     else { L.push({ sp: fin, text: `We remain committed to a deficit of ${ANCHOR} percent. Not this year. But we remain committed.` }); L.push({ sp: 'shekhawat', text: 'Committed. The Governor in the gallery has stopped taking notes.' }); }
   }
   L.push({ sp: fin, text: CLOSE[fin] || 'I commend the budget to the House.' });
-  L.push({ sp: null, text: 'In Saagarpur the brass bell is struck a second time. On every screen on the trading floor, the numbers begin to move.' });
+  L.push({ sp: null, text: 'The treasury benches rise and thump their desks. The opposition benches stay seated, arms folded, for the cameras.', fx: 'applause' });
+  L.push({ sp: null, text: 'In Saagarpur the brass bell is struck a second time. On every screen on the trading floor, the numbers begin to move.', fx: 'bell' });
   return L;
 }
 
@@ -413,7 +439,7 @@ export function voteResult(g, bs, ok, note, r, deals) {
   E.applyFx(g, 'pc-2 stab-4 biz-3 eco.score-3');
   E.addNews(g, 'GOVERNMENT LOSES FINANCE BILL', `The Lok Sabha threw out the budget, ${ls.ay} to ${ls.no}: the first defeat of a Finance Bill in the Republic\u2019s history. Last year\u2019s rates stay in force on a vote on account. Shekhawat has demanded a vote of confidence.`, 9);
   E.log(g, `Finance Bill ${yearOf(g)} defeated, ${ls.ay} to ${ls.no}.`);
-  g.flags.finbill_lost = g.turn;
+  g.flags.finbill_lost = g.turn; g.flags.nc_cause = 'finbill'; // read by the no-confidence module, if any
   if (!g.flags.emergency && !g.flags.pres_full && !g.agendaExtra.includes('noconf') && !g.done.includes('noconf')) g.agendaExtra.push('noconf');
 }
 

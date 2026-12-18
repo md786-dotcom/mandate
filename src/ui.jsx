@@ -447,12 +447,14 @@ function Nation({ G }) {
   const S = STATES[sel], sh = E.stateShares(G, sel);
   const next = Object.entries(STATE_POLLS).find(([t, l]) => l.includes(sel) && +t >= G.turn);
   return <div class="nation">
-    <svg viewBox="40 0 940 990" class="map">
+    <div class="gov-wrap"><svg viewBox="40 0 940 990" class="map">
       <path d={COAST} fill="#1b1d20" stroke="#3a3830" stroke-width="6" />
-      {SORDER.filter(s => MAP[s]).map(s => <path d={MAP[s]} fill={PARTIES[G.gov[s]].col} opacity={sel === s ? 1 : 0.72} stroke="#0e0f11" stroke-width="3" onClick={() => { sfx('click'); setSel(s); }} class="st" />)}
-      <circle cx="350" cy="250" r="20" fill={PARTIES[G.gov.ind].col} stroke="#0e0f11" stroke-width="3" onClick={() => setSel('ind')} class="st" />
+      {SORDER.filter(s => MAP[s]).map(s => <path d={MAP[s]} fill={PARTIES[G.gov[s]].col} stroke={sel === s ? '#f2e2b8' : '#0e0f11'} stroke-width={sel === s ? 8 : 3} onClick={() => { sfx('click'); setSel(s); }} class="st" />)}
+      {SORDER.filter(s => MAP[s] && s === sel).map(s => <path d={MAP[s]} fill="none" stroke="#f2e2b8" stroke-width="8" pointer-events="none" />)}
+      <circle cx="350" cy="250" r="20" fill={PARTIES[G.gov.ind].col} stroke={sel === 'ind' ? '#f2e2b8' : '#0e0f11'} stroke-width={sel === 'ind' ? 7 : 3} onClick={() => setSel('ind')} class="st" />
       {SORDER.filter(s => LABEL[s]).map(s => <text x={LABEL[s][0]} y={LABEL[s][1]} class="mlabel">{STATES[s].name}</text>)}
     </svg>
+    <div class="legend gov-leg"><span class="muted">Governing party</span>{PORDER.filter(p => SORDER.some(s => G.gov[s] === p)).map(p => <span><i style={{ background: PARTIES[p].col }} />{PARTIES[p].short} {SORDER.filter(s => G.gov[s] === p).length}</span>)}</div></div>
     <div class="sinfo">
       <div class="kicker">State</div><h2>{S.name}</h2><p class="muted">{S.note}</p>
       <div class="mrow"><span>Lok Sabha seats</span><b>{S.ls}</b></div>

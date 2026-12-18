@@ -215,6 +215,19 @@ function stateSteps(c) {
   return out.sort((a, b) => a.ord - b.ord);
 }
 
+// who governs each state, for maps that are not showing a projection or a count
+const govFill = G => s => P(G.gov[s] || 'oth').col;
+const GovLegend = ({ G }) => <div class="legend gov-leg2"><span class="muted">Governing party</span>{PORDER.filter(p => SORDER.some(s => G.gov[s] === p)).map(p => <span><i style={{ background: P(p).col }} />{P(p).short} {SORDER.filter(s => G.gov[s] === p).length}</span>)}</div>;
+// a projection or result map with a switch to the governing-party view
+function MapBox({ G, label, cap, ...m }) {
+  const [gov, setGov] = useState(false);
+  const tab = (on, t, v) => <button class={'ex-tab' + (on ? ' on' : '')} onClick={() => { sfx('click'); setGov(v); }}>{t}</button>;
+  return <div class="ex-mapbox">
+    <div class="ex-mtog">{tab(!gov, label, false)}{tab(gov, 'Governing party', true)}</div>
+    {gov ? <><MiniMap fill={govFill(G)} op={() => 1} sel={m.sel} onSel={m.onSel} mark={m.mark} /><GovLegend G={G} /></> : <><MiniMap {...m} />{cap}</>}
+  </div>;
+}
+
 /* ================= STATE ELECTIONS ================= */
 const DAYS = [{ n: 'Stay in Indrapur', pc: 0, v: 0 }, { n: 'Two days', pc: 1, v: 0.6 }, { n: 'Four days', pc: 2, v: 1.0 }, { n: 'A full week', pc: 3, v: 1.3 }];
 const MONEY = [{ n: 'Lean', f: 0, v: 0 }, { n: 'Standard', f: 15, v: 0.4 }, { n: 'Heavy', f: 30, v: 0.7 }, { n: 'Flood the state', f: 50, v: 0.9 }];
@@ -576,8 +589,8 @@ function PhasePlan({ G, L, act }) {
   const voted = PH.slice(0, i).flat();
   return <Board bg="street" kicker={`${L.snap ? 'Snap election' : 'General election'} · Phase ${i + 1} of ${PH.length}`} title={`${now.map(x => STATES[x].name).join(', ')} vote${L.snap ? ' next' : ` on ${date[i]}`}`}
     sub={`Political capital ${G.m.pc} · Party funds ${cr(G.el.funds)} · Two campaign stops this phase`}
-    side={<><MiniMap fill={fill} op={x => voted.includes(x) ? 0.3 : now.includes(x) ? 1 : 0.7} sel={sel} onSel={x => rem.includes(x) && (sfx('click'), setSel(x))} mark={x => now.includes(x)} txt={x => voted.includes(x) ? 'voted' : null} />
-      <p class="small muted ex-cap">Colour: projected leader. Marked: voting this phase. Projection JPP+ {X.allySeats(G, pr.tot)} · RDP+ {X.foeSeats(G, pr.tot)}</p></>}
+    side={<MapBox G={G} label="Projected leader" fill={fill} op={x => voted.includes(x) ? 0.3 : now.includes(x) ? 1 : 0.7} sel={sel} onSel={x => rem.includes(x) && (sfx('click'), setSel(x))} mark={x => now.includes(x)} txt={x => voted.includes(x) ? 'voted' : null}
+      cap={<p class="small muted ex-cap">Colour: projected leader; JPP colour where JPP and allies lead. Marked: voting this phase. Projection JPP+ {X.allySeats(G, pr.tot)} · RDP+ {X.foeSeats(G, pr.tot)}</p>} />}
     foot={<button class="btn primary" disabled={!theme} onClick={() => { sfx('page'); act(g => { const l = g.el.lsc; l.sub = 'event'; l.evs[i] = pickLsEvent(g, l); }); }}>{theme ? `Phase ${i + 1}: polling day` : 'Choose the message of the week'}</button>}>
     <div class="ex-sel"><b>{STATES[s].name}</b> <span class="muted">{STATES[s].ls} seats{now.includes(s) ? ' · votes this phase' : ''}</span><span class="ex-proj">{Object.entries(t).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([p, v]) => <span class="ex-chip"><Sw p={p} />{P(p).short} {v}</span>)}</span></div>
     <div class="ex-meths">{Object.entries(X.METHODS).map(([k, M]) => <Opt dis={mine.length >= 2 || (M.pc && G.m.pc < M.pc) || (M.f && G.el.funds < M.f) || !rem.includes(s)} onClick={() => doAct(k)} title={M.n} right={<Eff v={X.methodVal(G, k, s, L)} />}><span class="small">{M.d}</span><span class="small muted">{M.pc ? `${M.pc} political capital` : cr(M.f)}</span></Opt>)}</div>
@@ -607,7 +620,7 @@ function PhasePolls({ G, L, act }) {
   const next = () => { sfx('page'); act(g => { const l = g.el.lsc; if (!l.snap && i === 2 && !l.deb) { l.step = 'debate'; l.deb = { r: 0, v: 0, log: [] }; return; } l.ph++; l.sub = 'plan'; if (l.ph >= X.lsPhases(l).length) X.toExit(g, l); }); };
   const pr = proj(G, L);
   return <Board bg="press" kicker={`After phase ${i + 1}`} title="The polls move" sub={d == null ? 'First polls of the campaign.' : `Average JPP lead ${d >= 0 ? 'up' : 'down'} ${Math.abs(Math.round(d * 10) / 10)} points since the last phase.`}
-    side={<><MiniMap fill={projFill(G, L, pr.by)} op={x => PH.slice(0, i + 1).flat().includes(x) ? 0.35 : 0.85} txt={x => { const v = L.st[x] || 0; return Math.abs(v) >= 0.5 ? sg(v) : null; }} /><p class="small muted ex-cap">Numbers: your campaign's swing in each state so far.</p></>}
+    side={<MapBox G={G} label="Projected leader" fill={projFill(G, L, pr.by)} op={x => PH.slice(0, i + 1).flat().includes(x) ? 0.35 : 0.85} txt={x => { const v = L.st[x] || 0; return Math.abs(v) >= 0.5 ? sg(v) : null; }} cap={<p class="small muted ex-cap">Colour: projected leader. Numbers: your campaign's swing in each state so far.</p>} />}
     foot={<button class="btn primary" onClick={next}>{i + 1 >= PH.length ? 'Polls close' : !L.snap && i === 2 && !L.deb ? 'To the television debate' : `On to phase ${i + 2}`}</button>}>
     <table class="ptable"><thead><tr><th>Agency</th><th>Sample</th><th>JPP</th><th>RDP</th><th>LM</th><th>Others</th><th>Seats JPP+ / RDP+</th></tr></thead><tbody>
       {pp.map(p => <tr><td>{X.FIRMS[p.firm].n}</td><td>{p.n.toLocaleString('en-IN')} ±{p.moe}</td><td>{(+p.sh.jpp).toFixed(1)}</td><td>{(+p.sh.rdp).toFixed(1)}</td><td>{(+p.sh.lm).toFixed(1)}</td><td>{(p.sh.bnp + p.sh.reg + p.sh.oth).toFixed(1)}</td><td><b>{p.seat.jpp}</b> / {p.seat.rdp}</td></tr>)}
@@ -660,8 +673,8 @@ function Counting({ G, L, act }) {
       note: <>JPP and allies <b class={a > n / 2 ? 'good' : a < f ? 'bad' : ''}>{a}</b> of {n}{pa != null ? ` (${pa} last time)` : ''}{sh ? <> · JPP vote {(+sh.jpp).toFixed(1)}% <span class={sw > 0.3 ? 'good' : sw < -0.3 ? 'bad' : 'muted'}>({sg(sw)})</span> · RDP {(+(sh.rdp || 0)).toFixed(1)}%</> : ''}</> };
   });
   const col = s => al.reduce((a, p) => a + (R.by[s][p] || 0), 0) > STATES[s].ls / 2 ? PARTIES.jpp.col : P(Object.entries(R.by[s]).sort((a, b) => b[1] - a[1])[0][0]).col;
-  const map = n => { const at = s => COUNT_ORDER.indexOf(s); return <><MiniMap fill={s => at(s) < n + 2 ? col(s) : '#2a2b2e'} op={s => at(s) < n ? 0.95 : at(s) < n + 2 ? 0.4 : 0.9} sel={COUNT_ORDER[n - 1]} txt={s => at(s) < n ? al.reduce((a, p) => a + (R.by[s][p] || 0), 0) + '/' + STATES[s].ls : null} />
-    <p class="small muted ex-cap">Solid: declared, with JPP and allies' seats. Faint: leading.</p></>; };
+  const map = n => { const at = s => COUNT_ORDER.indexOf(s); return <MapBox G={G} label="Result" fill={s => at(s) < n + 2 ? col(s) : '#2a2b2e'} op={s => at(s) < n ? 0.95 : at(s) < n + 2 ? 0.4 : 0.9} sel={COUNT_ORDER[n - 1]} txt={s => at(s) < n ? al.reduce((a, p) => a + (R.by[s][p] || 0), 0) + '/' + STATES[s].ls : null}
+    cap={<p class="small muted ex-cap">Solid: declared, with JPP and allies' seats. Faint: leading.</p>} />; };
   const fin = () => act(g => { const l = g.el.lsc; const A = X.allySeats(g, R.tot); if (A >= MAJ) finishLs(g, l, []); else l.step = 'post'; });
   return <CountBoard G={G} kicker={L.snap ? 'Snap election · Counting day' : 'Counting day'} S={null} steps={steps} N={543} maj={MAJ} ours={al} left={[...al, ...mid]} right={fo.slice().reverse()} rev={rev}
     setRev={v => act(g => { g.el.lsc.rev = v; })} verdict={fin} rival="shekhawat" rp="rdp" clock={[480, 1350]} map={map} />;
@@ -708,7 +721,8 @@ function Results({ G, act }) {
     foot={<button class="btn primary resultsgo" onClick={next}>{label}</button>}>
     {r.note && <p class="lede">{r.note}</p>}
     <div class="ex-res">
-      {r.by && <MiniMap fill={s => { const t = r.by[s]; return al.reduce((a, p) => a + (t[p] || 0), 0) > STATES[s].ls / 2 ? PARTIES.jpp.col : P(Object.entries(t).sort((a, b) => b[1] - a[1])[0][0]).col; }} txt={s => { const t = r.by[s]; return al.reduce((a, p) => a + (t[p] || 0), 0) + '/' + STATES[s].ls; }} />}
+      {r.by && <MapBox G={G} label="Result" fill={s => { const t = r.by[s]; return al.reduce((a, p) => a + (t[p] || 0), 0) > STATES[s].ls / 2 ? PARTIES.jpp.col : P(Object.entries(t).sort((a, b) => b[1] - a[1])[0][0]).col; }} txt={s => { const t = r.by[s]; return al.reduce((a, p) => a + (t[p] || 0), 0) + '/' + STATES[s].ls; }}
+        cap={<p class="small muted ex-cap">Lok Sabha result: JPP colour where JPP and allies won most seats, otherwise the largest party. Numbers: your side's seats.</p>} />}
       <div>
         <div class="ex-facts">
           <div><span>JPP</span><b>{r.tot.jpp || 0} seats ({sg((r.tot.jpp || 0) - (G.ls.jpp || 0)).replace(/\.0$/, '')})</b></div>

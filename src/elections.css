@@ -87,3 +87,9 @@
 @media (max-height:480px){.cn-hemi{width:7em}.cn-react .portrait{width:2.2em;height:2.65em}.cn-rl{font-size:.82em}.cn-decl{padding:.25em .5em}}
 /* ----- vote effect on campaign choices ----- */
 .ex-ev{display:block;font-size:.78em;color:var(--muted);margin-top:.15em}.ex-ev .ex-eff{font-size:1em}
+/* ----- maps: governing party vs projection/result ----- */
+.ex-mapbox{width:100%;display:flex;flex-direction:column;align-items:center;min-height:0}
+.ex-mtog{display:flex;gap:.3em;margin:0 0 .25em;align-self:stretch;justify-content:center}.ex-mtog .ex-tab{font-size:.68em}
+.ex-mapbox .ex-map{max-height:calc(100dvh - 12em)}
+.gov-leg,.gov-leg2{font-size:.68em;gap:.2em .7em;justify-content:center;margin:.25em 0}.gov-leg .muted,.gov-leg2 .muted{text-transform:uppercase;letter-spacing:.08em;font-size:.9em}
+.gov-wrap{position:relative;min-height:0;height:100%;display:flex;flex-direction:column}.gov-wrap .map{flex:1;min-height:0;height:auto}

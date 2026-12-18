@@ -389,6 +389,9 @@ async def main():
                 o=await enabled(pg.locator('.ex-media .ex-opts .ex-opt'))
                 if o and (GOOD or rnd.random()<0.5): await o[0].click()
                 await pg.evaluate("()=>{window.__media=__G.turn}")
+                for _ in range(6):  # the press office's action gets a reaction pop
+                    if not await vis(pg,'.reactpop'): break
+                    await pg.locator('.reactpop .choice.cont').first.click(); await pg.wait_for_timeout(30)
             await pg.locator('.nav button',has_text='Desk').click()
             eb=pg.locator('.deskfoot .btn')
             if await eb.count() and await eb.is_enabled(): await eb.click(); await pg.wait_for_timeout(80); continue

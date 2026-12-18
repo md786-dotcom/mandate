@@ -4,7 +4,9 @@ import { PARTIES, PORDER, STATES, SORDER, BLOCS, FACTIONS, CHARS, MINISTRIES, FO
 import { MAP, COAST, LABEL } from './mapdata.js';
 import * as E from './engine.js';
 import { Portrait, SceneBg, Hemicycle } from './art.jsx';
-import { sfx, soundOn, setSound } from './sound.js';
+import { sfx, soundOn, setSound, sceneSfx } from './sound.js';
+import { setBase, musicOn, setMusic, musicVol, setMusicVol } from './music.js';
+import { pickMood } from './mood.js';
 import { MODS } from './registry.js';
 
 const { STORY, MAJ } = E;
@@ -64,7 +66,7 @@ function Desk({ G, open, act }) {
     <div class="note paperbox"><div class="kicker">From the Principal Secretary</div><p><b>{ti.label}.</b> {brief}</p><p class="muted">Parliamentary time left: {G.slots} bill{G.slots === 1 ? '' : 's'}. Political capital: {G.m.pc}.</p></div>
     <div class="docs">{ag.map(sc => {
       const done = G.done.includes(sc.id), sp = firstSpeaker(G, sc);
-      return <button class={'doc ' + (done ? 'done ' : '') + (sc.kind === 'noconf' || sc.kind === 'challenge' ? 'urgent' : '')} onClick={() => !done && (sfx('page'), open(sc))} disabled={done}>
+      return <button class={'doc ' + (done ? 'done ' : '') + (sc.kind === 'noconf' || sc.kind === 'challenge' ? 'urgent' : '')} onClick={() => !done && (sfx('rustle'), open(sc))} disabled={done}>
         {sp && CHARS[sp] && <Portrait id={sp} />}
         <span class="dk">{MODS.find(m => m.kindLabels?.[sc.kind])?.kindLabels[sc.kind] || KIND[sc.kind] || 'Meeting'}</span>
         <b>{sc.title}</b>
@@ -91,12 +93,12 @@ export function useReveal(delay = 520) {
   const tm = useRef();
   useEffect(() => () => clearTimeout(tm.current), []);
   const land = () => setSt(x => ({ ...x, n: Math.min(x.lines.length, x.n + 1), typing: false }));
-  const beat = s => { clearTimeout(tm.current); setSt({ ...s, typing: true }); tm.current = setTimeout(land, delay); };
+  const beat = s => { clearTimeout(tm.current); sfx('keys'); setSt({ ...s, typing: true }); tm.current = setTimeout(land, delay); };
   return {
     shown: st.lines.slice(0, st.n), typing: st.typing, next: st.typing ? st.lines[st.n] : null,
     left: st.typing || st.n < st.lines.length,
     start: lines => { clearTimeout(tm.current); if (lines.length) beat({ lines, n: 0 }); else setSt({ lines: [], n: 0, typing: false }); },
-    step: () => { if (st.typing) { clearTimeout(tm.current); land(); return true; } if (st.n < st.lines.length) { sfx('click'); beat(st); return true; } return false; },
+    step: () => { if (st.typing) { clearTimeout(tm.current); land(); return true; } if (st.n < st.lines.length) { beat(st); return true; } return false; },
     reset: () => { clearTimeout(tm.current); setSt({ lines: [], n: 0, typing: false }); }
   };
 }
@@ -160,10 +162,11 @@ export function Dialogue({ G, sc, act, close }) {
   const choices = N.choices.filter(c => E.cond(G, c.cond));
   const atChoices = !after && shown >= lines.length;
   useEffect(() => { if (ref.current) ref.current.scrollTop = 1e6; }, [shown, node, after, R.shown.length, R.typing]);
+  useEffect(() => sceneSfx(sc), [sc.id]);
   const goOn = () => { sfx('click'); setLog(all); setNode(after); setShown(1); setAfter(null); R.reset(); };
   const next = () => {
     if (after) { if (!R.step() && after !== 'end') goOn(); return; }
-    if (!atChoices) { sfx('click'); setShown(shown + 1); }
+    if (!atChoices) { sfx('keys'); setShown(shown + 1); }
   };
   const choose = c => {
     sfx('choice');
@@ -313,7 +316,7 @@ function NoConf({ G, sc, act, close }) {
   const bring = p => { sfx('stamp'); act(g => { E.applyFx(g, `pc-3`); g.coalition.push(p); if (p in g.trust) g.trust[p] = 45; E.applyFx(g, `@${LEAD[p]}+10 old-4`); E.log(g, `${PARTIES[p].name} joined the government.`); }); };
   const vote = () => {
     const win = gs >= MAJ;
-    sfx(win ? 'pass' : 'fail');
+    sfx(win ? 'pass' : 'fail'); sfx(win ? 'applause' : 'murmur');
     act(g => { E.applyFx(g, `treas-${inds * 0.05}`); g.done.push(sc.id); if (win) { E.addNews(g, 'Government survives no-confidence vote', `The motion was defeated. The government counted ${gs} votes.`, 5); E.applyFx(g, 'pc+1'); } else { g.flags.fell = 1; E.addNews(g, 'GOVERNMENT FALLS', `Kashyap loses the vote with ${gs} supporters. Avanti goes to early elections.`, 9); g.phase = 'campaign'; } });
     setRes(win);
     if (!win) close(); // the campaign takes over; do not leave a stale motion open behind it
@@ -322,7 +325,7 @@ function NoConf({ G, sc, act, close }) {
     <div class="kicker">Lok Sabha · Urgent</div><h2>Motion of No-Confidence</h2>
     <p>The opposition has moved a <span class="term" onClick={() => openTerm('no-confidence')}>no-confidence</span> motion. You have {gs} certain votes. You need {MAJ}.</p>
     {res === null ? <><div class="mchoices">{cands.map(p => <button class="mchoice" disabled={!willing(p) || G.m.pc < 3} onClick={() => bring(p)}><b>Bring the {PARTIES[p].short} into government ({G.ls[p]} seats)</b><span class="muted small">{willing(p) ? 'Ministries and promises. 3 political capital.' : `${E.charName(LEAD[p])} will not take your calls.`}</span></button>)}
-      <button class="mchoice" disabled={inds >= Math.min(20, G.ls.oth)} onClick={() => { sfx('click'); setInds(inds + 5); }}><b>Win over five independents</b><span class="muted small">Funds for their constituencies. ₹0.25 L Cr each.</span></button></div>
+      <button class="mchoice" disabled={inds >= Math.min(20, G.ls.oth)} onClick={() => { sfx('coin'); setInds(inds + 5); }}><b>Win over five independents</b><span class="muted small">Funds for their constituencies. ₹0.25 L Cr each.</span></button></div>
       <div class="sfoot"><button class="btn primary" onClick={vote}>Face the vote</button></div></>
       : <><div class="result"><b>{res ? 'The motion is defeated. The government survives.' : 'The motion carries. Your government has fallen.'}</b></div><div class="sfoot"><button class="btn primary" onClick={close}>{res ? 'Back to the desk' : 'To the campaign'}</button></div></>}
   </div></div>;
@@ -491,6 +494,7 @@ function Econ({ G }) {
 function Paper({ p, onClose, label = 'To the desk' }) {
   const censored = false;
   const SL = MODS.find(m => m.storyLink)?.storyLink;
+  useEffect(() => sfx('rustle'), [p]);
   return <div class="overlay paperov"><div class="newspaper">
     <div class="mast"><span>{p.date}</span><h1>The Avanti Herald</h1><span>Indrapur · ₹5</span></div>
     <div class="lead"><h2>{p.lead.h}</h2><p>{p.lead.l}</p>{SL && h(SL, { p, it: p.lead, lead: 1 })}</div>
@@ -563,7 +567,7 @@ function Title({ start, cont, hasSave }) {
     <p>You are Arvind Kashyap, the compromise candidate, sworn in at the head of a fragile coalition. Five years. Fifteen sessions of Parliament. Then the people decide.</p>
     <div class="tbtns">{hasSave && <button class="btn primary" onClick={cont}>Continue</button>}<button class={'btn ' + (hasSave ? '' : 'primary')} onClick={start}>New game</button>
       {document.fullscreenEnabled && matchMedia('(pointer:coarse)').matches && <button class="btn ghost" onClick={fs}>Fullscreen</button>}
-      <button class="btn ghost" onClick={() => { setSound(!snd); setSnd(!snd); }}>Sound: {snd ? 'on' : 'off'}</button></div>
+      <button class="btn ghost" onClick={() => { setSound(!snd); setSnd(!snd); }}>Sound: {snd ? 'on' : 'off'}</button><MusicCtl cls="btn ghost" /></div>
     <p class="muted small">A work of fiction. Avanti, its parties and its people are invented.</p>
   </div></div>;
 }
@@ -577,6 +581,8 @@ export function App() {
   const [paper, setPaper] = useState(null);
   const [menu, setMenu] = useState(false);
   if (DEBUG) { window.__G = G; window.__E = E; window.__act = fn => act(fn); window.__react = showReaction; }
+  useEffect(() => setBase(pickMood(G, { scene, vote, paper, tab })));
+  useEffect(() => { if (G && G.turn > 1 && G.phase === 'desk') sfx('chime'); }, [G?.turn]);
   const act = fn => { setG(g => { fn(g); E.save(g); return g; }); bump(x => x + 1); };
   const start = () => { sfx('bell'); const g = E.newGame(); E.save(g); setG(g); setTab('desk'); };
   const cont = () => { sfx('page'); setG(E.load()); setTab('desk'); };
@@ -602,8 +608,14 @@ export function App() {
     {vote && <Vote G={G} bill={vote} act={act} close={() => setVote(null)} />}
     {G.phase === 'paper' && <Paper p={G.papers[G.papers.length - 1]} onClose={() => { setTab('desk'); act(g => { g.phase = 'desk'; }); }} />}
     {paper && <Paper p={paper} onClose={() => setPaper(null)} label="Close" />}
-    {menu && <div class="overlay" onClick={() => setMenu(false)}><div class="sheet small" onClick={e => e.stopPropagation()}><h2>Menu</h2><div class="mchoices"><button class="mchoice" onClick={() => setMenu(false)}><b>Resume</b></button><button class="mchoice" onClick={() => { setSound(!soundOn()); bump(x => x + 1); }}><b>Sound: {soundOn() ? 'on' : 'off'}</b></button><button class="mchoice" onClick={() => { setMenu(false); setG(null); }}><b>Save and quit to title</b></button></div></div></div>}
+    {menu && <div class="overlay" onClick={() => setMenu(false)}><div class="sheet small" onClick={e => e.stopPropagation()}><h2>Menu</h2><div class="mchoices"><button class="mchoice" onClick={() => setMenu(false)}><b>Resume</b></button><button class="mchoice" onClick={() => { setSound(!soundOn()); bump(x => x + 1); }}><b>Sound: {soundOn() ? 'on' : 'off'}</b></button><MusicCtl cls="mchoice" /><button class="mchoice" onClick={() => { setMenu(false); setG(null); }}><b>Save and quit to title</b></button></div></div></div>}
     <Codex /><ReactPop G={G} /><Rotate />
   </div>;
+}
+// Music on/off and its volume (the title screen and the in-game menu)
+function MusicCtl({ cls }) {
+  const [, r] = useState(0);
+  return <><button class={cls} onClick={() => { setMusic(!musicOn()); r(x => x + 1); }}>{cls === 'mchoice' ? <b>Music: {musicOn() ? 'on' : 'off'}</b> : `Music: ${musicOn() ? 'on' : 'off'}`}</button>
+    {musicOn() && <label class="mvol"><span>Music volume</span><input type="range" min="0" max="1" step="0.05" value={musicVol()} onInput={e => { setMusicVol(+e.currentTarget.value); r(x => x + 1); }} /></label>}</>;
 }
 function Rotate() { return <div class="rotate"><div><b>Turn your phone sideways</b><p>Mandate is played in landscape.</p></div></div>; }

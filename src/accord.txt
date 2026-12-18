@@ -113,9 +113,9 @@ place: Chowk Bazaar, Indrapur
 === acc_rdp
 bg: street
 title: Not One Inch
-place: Ramlila Maidan, Indrapur
+place: Samrat Maidan, Indrapur
 ---
-: The RDP has filled the Ramlila Maidan. The banners say NOT ONE INCH OF HIMAVAT. Shekhawat speaks for ninety minutes and is interrupted by applause forty times.
+: The RDP has filled the Samrat Maidan. The banners say NOT ONE INCH OF HIMAVAT. Shekhawat speaks for ninety minutes and is interrupted by applause forty times.
 @shekhawat: The Prime Minister is selling the mountains our soldiers died for, clause by clause, in a monastery where the cameras cannot follow. I ask him: what is the price of Kherpa?
 ?!neha_gone @neha: Every channel is carrying it live, sir. Our MPs from the heartland are asking what to say.
 ?neha_gone @desai: Every channel is carrying it live, sir. Our heartland MPs want a line.
@@ -149,7 +149,7 @@ place: Nation First studios, Saagarpur
 === acc_army
 bg: office
 title: The General's Dinner
-place: Army House, Indrapur
+place: The Army Chief's residence, Indrapur
 ---
 : At a regimental dinner the Army Chief told two hundred officers, and one journalist nobody had invited, that "a ceasefire is a holiday for terrorists" and that the army "will not hand over the valley to men it has fought for thirty years".
 ?!neha_gone @neha: The defence correspondents have it, sir. He has not denied it. Nobody has asked him to.

@@ -576,7 +576,7 @@ export function App() {
   const [vote, setVote] = useState(null);
   const [paper, setPaper] = useState(null);
   const [menu, setMenu] = useState(false);
-  if (DEBUG) { window.__G = G; window.__E = E; window.__act = fn => act(fn); }
+  if (DEBUG) { window.__G = G; window.__E = E; window.__act = fn => act(fn); window.__react = showReaction; }
   const act = fn => { setG(g => { fn(g); E.save(g); return g; }); bump(x => x + 1); };
   const start = () => { sfx('bell'); const g = E.newGame(); E.save(g); setG(g); setTab('desk'); };
   const cont = () => { sfx('page'); setG(E.load()); setTab('desk'); };

@@ -37,7 +37,7 @@ async def ex(pg,pol,rnd,out,G):
         return True
     if not await vis(pg,'.ex-scene'): return False
     if pol=='emerg' and await btn(pg,'Extend the Emergency. Postpone the election.'): return True
-    for n in ['Open the campaign file','Open the war room','Begin counting','Counting day','Back to the campaign','Next ticket row','To the war chest','See the polls','The verdict']:
+    for n in ['Open the campaign file','On to the campaign','Open the war room','Begin counting','Counting day','Back to the campaign','Next ticket row','To the war chest','See the polls','The verdict']:
         if await btn(pg,n): NEXTS[0]=0; return True
     # counting day: reveal a few results one by one, then skip to the end
     if await vis(pg,'.cn-main'):

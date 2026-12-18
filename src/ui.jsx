@@ -446,6 +446,7 @@ function Nation({ G }) {
   const [sel, setSel] = useState('mad');
   const S = STATES[sel], sh = E.stateShares(G, sel);
   const next = Object.entries(STATE_POLLS).find(([t, l]) => l.includes(sel) && +t >= G.turn);
+  const SP = MODS.find(m => m.statePanel)?.statePanel; // state profile and live issues (states_ui.jsx)
   return <div class="nation">
     <div class="gov-wrap"><svg viewBox="40 0 940 990" class="map">
       <path d={COAST} fill="#1b1d20" stroke="#3a3830" stroke-width="6" />
@@ -456,13 +457,14 @@ function Nation({ G }) {
     </svg>
     <div class="legend gov-leg"><span class="muted">Governing party</span>{PORDER.filter(p => SORDER.some(s => G.gov[s] === p)).map(p => <span><i style={{ background: PARTIES[p].col }} />{PARTIES[p].short} {SORDER.filter(s => G.gov[s] === p).length}</span>)}</div></div>
     <div class="sinfo">
+      {SP ? h(SP, { G, st: sel, setSel }) : <>
       <div class="kicker">State</div><h2>{S.name}</h2><p class="muted">{S.note}</p>
       <div class="mrow"><span>Lok Sabha seats</span><b>{S.ls}</b></div>
       <div class="mrow"><span>Governed by</span><b>{PARTIES[G.gov[sel]].name}</b></div>
       <div class="mrow"><span>Next state election</span><b>{next ? turnInfo(+next[0]).label : 'None this term'}</b></div>
       <div class="kicker">If the vote were today</div>
       {Object.entries(sh).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([p, v]) => <div class="mrow"><span>{PARTIES[p].short}</span><Bar v={v} max={60} col={PARTIES[p].col} /><b>{pct(v)}</b></div>)}
-      {sel === 'him' && <div class="mrow"><span>Unrest</span><Bar v={G.m.him} col="#b05a50" /><b>{Math.round(G.m.him)}</b></div>}
+      {sel === 'him' && <div class="mrow"><span>Unrest</span><Bar v={G.m.him} col="#b05a50" /><b>{Math.round(G.m.him)}</b></div>}</>}
       <div class="kicker">Abroad</div>
       {Object.entries(FOREIGN).map(([k, [n]]) => <div class="mrow"><span>{n}</span><b class={G.foreign[k] < -20 ? 'bad' : G.foreign[k] > 20 ? 'good' : ''}>{G.foreign[k] > 40 ? 'Ally' : G.foreign[k] > 10 ? 'Friendly' : G.foreign[k] > -20 ? 'Wary' : G.foreign[k] > -50 ? 'Hostile' : 'Enemy'}</b></div>)}
     </div>

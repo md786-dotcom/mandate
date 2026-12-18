@@ -1,0 +1,30 @@
+/* state cards, hot issues, dossier */
+.nation:has(.stp){grid-template-columns:minmax(0,1fr) 22em}
+.stp h2{margin:.2em 0 .1em}
+.stx-tabs{display:flex;gap:.3em;margin:.1em 0 .4em}
+.stx-tabs button{flex:1;background:#1a1b1e;border:1px solid var(--line);color:var(--muted);padding:.3em .4em;font:inherit;font-size:.78em;cursor:pointer}
+.stx-tabs button.on{color:var(--text);border-color:var(--accent);background:#23211c}
+.stx-iss{display:flex;flex-direction:column;gap:.12em;padding:.3em 0;border-bottom:1px solid #222}
+.stx-ih{display:flex;justify-content:space-between;gap:.5em;align-items:baseline;font-size:.86em}
+.stx-sal{font-size:.82em;white-space:nowrap;font-weight:600}
+.stx-sbar{display:block;height:.3em;background:#2b2a27}.stx-sbar i{display:block;height:100%}
+.stx-want{color:#c9bfa8}
+.stx-hot{display:flex;flex-direction:column;gap:.1em;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #222;color:var(--text);font:inherit;padding:.35em .1em;cursor:pointer}
+.stx-hot:hover{background:#1a1b1e}
+.stx-comm{display:flex;flex-direction:column;padding:.15em 0;font-size:.86em}
+.stx-cm{display:flex;align-items:center;gap:.5em;margin:.2em 0 .3em;font-size:.9em}
+.stx-ava{display:inline-block;width:3.2em;height:3.2em;overflow:hidden;border-radius:50%;background:#1d1e21;flex:none;border:1px solid var(--line)}
+.stx-ava.sm{width:2.4em;height:2.4em}
+.stx-ava .portrait{width:100%;height:auto;display:block;transform:scale(1.5) translateY(14%)}
+.stx-dosbtn{margin:.3em 0 .2em}
+.ex-pnh .stx-dosbtn{margin:0 0 0 auto}
+.stx-match{display:block;margin-top:.1em}
+.stx-dos .ex-scene{z-index:36}
+.stx-brief{display:flex;gap:.7em;align-items:center;margin:.2em 0 .5em}
+.stx-brief .ex-line{margin:0}
+.stx-dgrid{display:grid;grid-template-columns:1fr 1.25fr 1.1fr;gap:1.1em}
+.stx-dgrid section{min-width:0}
+.stx-dgrid .kicker:first-child{margin-top:0}
+.stx-pitch{margin:.2em 0;display:flex;gap:.4em;align-items:baseline}
+.stx-pitch .sw{flex:none}
+@media (max-width:900px){.nation:has(.stp){grid-template-columns:minmax(0,1fr) 19em}.stx-dgrid{grid-template-columns:1fr 1fr}.stx-dgrid section:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:1em}.stx-dgrid section:first-child .kicker,.stx-dgrid section:first-child .stx-cm{grid-column:1/-1}.stx-brief .ex-line{font-size:.85em}}

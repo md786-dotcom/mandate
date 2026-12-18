@@ -444,8 +444,7 @@ const agendaItems = G => {
   const next = STATE_POLLS[G.turn + 1] || [];
   if (next.length && G.turn + 1 <= lastTurn(G)) out.push({ id: 'pollnote_' + G.turn, kind: 'pollnote', title: `Polls announced: ${next.map(s => STATES[s].name).join(' and ')}`, place: 'From the Election Commission', states: next, turn: G.turn });
   if (G.term === 2 && G.turn === 16) out.push({ id: 'cabinet2', kind: 'cabinet', title: 'The Second Cabinet', place: 'Rashtrapati Sadan', turn: 16 });
-  // second-term budgets, unless the story already provides one for this session
-  if (G.term === 2 && G.turn % 3 === 0 && !Object.values(E.STORY).some(s => s.kind === 'budget' && s.turn === G.turn)) out.push({ id: 'budget_t' + G.turn, kind: 'budget', title: 'The Union Budget', place: 'Ministry of Finance', turn: G.turn });
+  // second-term budgets come from the economy module (econ_ui.jsx agenda), one per Budget session
   if (G.turn === 27 && G.term === 2) out.push({ id: 'alliance2', kind: 'alliance', title: 'Partners for the Election', place: 'JPP War Room', turn: 27 });
   return out;
 };

@@ -655,3 +655,5 @@ register({
   phases: { campaign: Campaign, results: Results },
   tabs: [{ id: 'polls', label: 'Polls', Comp: PollsTab, before: 'herald' }, { id: 'media', label: 'Media', Comp: MediaTab, before: 'herald' }]
 });
+
+if (DEBUG && typeof window !== 'undefined') window.__X = X;

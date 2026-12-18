@@ -530,7 +530,7 @@ export const addNat = (L, v, from) => { for (const s of remaining(L, from)) L.st
 export const addSt = (L, m) => { for (const [s, v] of Object.entries(m || {})) L.st[s] = (L.st[s] || 0) + v; };
 export const addBl = (L, bl, from, k = 1) => { for (const s of remaining(L, from)) L.st[s] = (L.st[s] || 0) + blocShift(s, bl) * k; };
 // the opposition campaigns too; the general election's baseline
-export const OPP_PUSH = -2.0;
+export const OPP_PUSH = -4.0;
 // campaign strengths (tuned so that governing well matters more than campaigning well)
 export const K = { plank: 0.3, theme: 0.3, ev: 0.6, act: 0.6, deb: 0.65 };
 // scale an effect string (used for partial damage after a rapid response)

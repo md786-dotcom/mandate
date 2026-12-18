@@ -228,12 +228,18 @@ export const stance = (G, bill, p, deals = {}) => {
   return s;
 };
 export const position = s => s >= 0.2 ? 'for' : s <= -0.2 ? 'against' : 'abstain';
-export const rebels = (G, bill, whip) => {
-  const fx = parseFx(bill.fx);
-  let f = 0;
-  for (const o of fx) if (o.k in G.fac && o.v < 0) f += -o.v * (1 - G.fac[o.k] / 100) * 0.022;
-  return Math.round(G.ls.jpp * Math.min(0.3, f) * (whip ? 0.25 : 1));
+// JPP MPs who abstain, split by faction. deals.fac = {old: 0.5, ...} scales a faction's discontent (lobbying).
+export const rebelsBy = (G, bill, deals = {}) => {
+  const w = {}; let f = 0;
+  for (const o of parseFx(bill.fx)) if (o.k in G.fac && o.v < 0) { const x = -o.v * (1 - G.fac[o.k] / 100) * 0.022 * (deals.fac?.[o.k] ?? 1); w[o.k] = (w[o.k] || 0) + x; f += x; }
+  const tot = Math.round(G.ls.jpp * Math.min(0.3, f) * (deals.whip ? 0.25 : 1));
+  const by = {}; let left = tot;
+  const ks = Object.keys(w).sort((a, b) => w[b] - w[a]);
+  for (const k of ks) { by[k] = f ? Math.floor(tot * w[k] / f) : 0; left -= by[k]; }
+  for (const k of ks) if (left > 0) { by[k]++; left--; }
+  return { tot, by };
 };
+export const rebels = (G, bill, whip, fac) => rebelsBy(G, bill, { whip, fac }).tot;
 export const tally = (G, bill, house, deals = {}) => {
   if (house === 'rs' && G.flags.rs_abolished) return { rows: [], ay: 0, no: 0, ab: 0, total: 0, pass: true, need: 0, skip: 1 };
   const seats = house === 'ls' ? G.ls : house === 'rs' ? G.rs : Object.fromEntries(Object.keys({ ...G.ls, ...G.rs }).map(p => [p, (G.ls[p] || 0) + (G.rs[p] || 0)]));
@@ -244,7 +250,7 @@ export const tally = (G, bill, house, deals = {}) => {
     const s = stance(G, bill, p, deals);
     let a = 0, b = 0, c = 0;
     if (p === 'oth') { const fs = clamp(0.45 + s * 0.4 + (deals.oth || 0) * 0.15, 0, 1); a = Math.round(n * fs); b = Math.round((n - a) * 0.7); c = n - a - b; }
-    else if (p === 'jpp') { const rb = Math.min(n, Math.round(rebels(G, bill, deals.whip) * n / G.ls.jpp)); a = n - rb; c = rb; }
+    else if (p === 'jpp') { const rb = Math.min(n, Math.round(rebels(G, bill, deals.whip, deals.fac) * n / G.ls.jpp)); a = n - rb; c = rb; }
     else { const pos = position(s); if (pos === 'for') a = n; else if (pos === 'against') b = n; else c = n; }
     ay += a; no += b; ab += c;
     rows.push({ p, n, s, a, b, c, pos: p === 'oth' ? 'split' : p === 'jpp' ? (c ? 'rebels' : 'for') : position(s) });

@@ -54,6 +54,21 @@ export function pickTopic(G) {
 }
 
 /* ---------- compact game summary for the model ---------- */
+// elections context lives under G.el (polls, state results, the story of the week); G.polls / G.media do not exist
+const elPolls = G => {
+  const el = G.el; if (!el || !Array.isArray(el.polls)) return [];
+  const out = el.polls.filter(p => p && p.kind !== 'state' && p.sh).slice(-2).map(p => `poll t${p.t}: JPP ${Math.round(p.sh.jpp)}%, RDP ${Math.round(p.sh.rdp)}%, JPP seats ${p.seat?.jpp ?? '?'}`);
+  for (const r of (el.sres || []).slice(-2)) out.push(`state election ${STATES[r.st]?.name || r.st} t${r.t}: ${(r.coal || []).map(p => PARTIES[p]?.short || p).join('+')} ${r.gov === r.before ? 'held' : 'won'} it`);
+  return out.slice(-4);
+};
+const elMedia = G => {
+  const el = G.el; if (!el) return [];
+  const out = [];
+  if (el.story?.t === G.turn && el.story.pick) out.push(`answered the story of the week: ${short(el.story.pick, 80)}`);
+  for (const t of (G.terms || [])) out.push(`won the ${t.snap ? 'snap' : 'general'} election (term ${t.term}): government ${t.gov} seats`);
+  if ((el.promises || []).length) out.push(`manifesto promises to keep: ${el.promises.join(', ')}`);
+  return out.slice(-4);
+};
 export function summary(G, topic) {
   const ti = turnInfo(G.turn);
   const rel = Object.entries(G.rel || {}).filter(([k]) => CHARS[k]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 12);
@@ -72,7 +87,7 @@ export function summary(G, topic) {
     relations: Object.fromEntries(rel), states: G.gov, stateStanding: Object.fromEntries(Object.entries(G.stBonus || {}).filter(([, v]) => v)),
     flags: Object.keys(G.flags || {}).slice(-24), laws: G.laws.map(id => E.billById(id)?.t || id).slice(-10), amendments: G.amends.map(id => E.billById(id)?.t || id).slice(-6),
     recent: (G.log || []).slice(-8).map(l => short(l.s, 130)), headlines: heads.slice(0, 6),
-    polls: listTail(G.polls, 4, 110), media: listTail(G.media, 4, 110), avoid: G.ai.titles.slice(-8), extra
+    polls: elPolls(G), media: elMedia(G), avoid: G.ai.titles.slice(-8), extra
   };
   // stay well under the endpoint's body cap
   const order = ['extra', 'flags', 'media', 'polls', 'stateStanding', 'relations', 'headlines'];
@@ -145,6 +160,7 @@ export function fetchArticle(G, p, it, lead) {
     .catch(() => ({ ...localArticle(G, p, it, lead), src: 'local' }))
     .then(a => {
       artInflight.delete(key);
+      if (a.src !== 'ai') { if (!aiDown) return a; }  // keep fallbacks out of the save so a later visit retries the endpoint
       if (!G.ai.art[key]) { G.ai.art[key] = a; G.ai.artKeys.push(key); while (G.ai.artKeys.length > 40) delete G.ai.art[G.ai.artKeys.shift()]; if (G === curG) E.save(G); }
       return G.ai.art[key];
     });

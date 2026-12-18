@@ -13,12 +13,12 @@ async def main():
         pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)[:300])); pg.on('console',lambda m: m.type=='error' and errs.append(m.text[:200]))
         await pg.goto(os.environ.get('URL','http://localhost:8770/')); await pg.wait_for_timeout(1500)
         await pg.get_by_role('button',name='New game').click(); await pg.wait_for_timeout(300)
-        seen=[]; n=0; lastturn=0
+        seen=[]; n=0; lastturn=0; deft=0
         for step in range(900):
             G=await pg.evaluate("()=>window.__G&&{t:__G.turn,ph:__G.phase,pc:__G.m.pc,slots:__G.slots,over:__G.over}")
             if G and G['t']!=lastturn:
                 lastturn=G['t']
-                st=await pg.evaluate("()=>({t:__G.turn,appr:__E.approval(__G),seats:__E.govSeats(__G),treas:__G.m.treas,gdp:__G.m.gdp,inf:__G.m.inf,pc:__G.m.pc,trust:__G.trust,fac:__G.fac,laws:__G.laws.length,am:__G.amends.length,flags:Object.keys(__G.flags).length})")
+                st=await pg.evaluate("()=>({t:__G.turn,appr:__E.approval(__G),seats:__E.govSeats(__G),treas:__G.m.treas,gdp:__G.m.gdp,inf:__G.m.inf,pc:__G.m.pc,trust:__G.trust,fac:__G.fac,laws:__G.laws.length,am:__G.amends.length,flags:Object.keys(__G.flags).length,mil:__G.mil&&{thr:[Math.round(__G.mil.thr.hl),Math.round(__G.mil.thr.mh)],ins:Math.round(__G.mil.ins),civ:Math.round(__G.mil.civ),coup:__G.mil.coup,sv:Object.values(__G.mil.sv).map(s=>Math.round(s.r)+'/'+Math.round(s.m)+'/'+Math.round(s.mo)),q:__G.mil.q,proj:__G.mil.proj.map(p=>p.k+p.left),got:__G.mil.got,kia:__G.mil.kia}})")
                 print('TURN',json.dumps(st))
                 if SHOTS: await pg.screenshot(path=f'{out}/t{G["t"]:02d}.png')
             if await vis(pg,'.epanel'):
@@ -30,7 +30,7 @@ async def main():
                 for c in await pg.locator('.cst').all():
                     if k>=4: break
                     if await c.is_enabled(): await c.click(); k+=1
-                if pol=='emerg' and await pg.get_by_role('button',name='Extend the Emergency. Postpone the election.').count():
+                if pol in ('emerg','coup') and await pg.get_by_role('button',name='Extend the Emergency. Postpone the election.').count():
                     await pg.get_by_role('button',name='Extend the Emergency. Postpone the election.').click(); continue
                 await pg.locator('.dchoices .mchoice').nth(0 if pol!='bad' else 2).click(); await pg.screenshot(path=f'{out}/campaign.png')
                 await pg.get_by_role('button',name='Go to the polls').click(); continue
@@ -43,7 +43,7 @@ async def main():
                     await pg.locator('.choice.cont').click(); await pg.wait_for_timeout(30); continue
                 ch=[c for c in await pg.locator('.choice').all() if await c.is_enabled()]
                 txts=[await c.inner_text() for c in ch]
-                if pol=='emerg' and any('Draft the proclamation' in x for x in txts):
+                if pol in ('emerg','coup') and any('Draft the proclamation' in x for x in txts):
                     i=[j for j,x in enumerate(txts) if 'Draft the proclamation' in x][0]
                 else: i=0 if pol=='good' else (len(ch)-1 if pol=='bad' else rnd.randrange(len(ch)))
                 if t not in seen: seen.append(t)
@@ -60,6 +60,8 @@ async def main():
                     for lbl in ['Infrastructure','Health and Education']:
                         await pg.locator('.brow',has_text=lbl).locator('button').nth(1).click()
                     await pg.locator('.brow',has_text='Income tax').locator('button').nth(1).click()
+                if pol=='coup':
+                    for _ in range(2): await pg.locator('.brow',has_text='Defence').locator('button').nth(0).click()
                 await pg.get_by_role('button',name='Present the budget').click(); continue
             if await vis(pg,'.sheet h2'):
                 h=await pg.locator('.sheet h2').first.inner_text()
@@ -92,6 +94,22 @@ async def main():
             if not await vis(pg,'.desk'): await pg.locator('.nav button',has_text='Desk').click()
             docs=pg.locator('.doc:not(.done)')
             if await docs.count(): await docs.first.click(); continue
+            # defence: one visit per session
+            if G and G['ph']=='desk' and deft!=G['t'] and pol!='coup' and await pg.locator('.nav button',has_text='Defence').count():
+                deft=G['t']
+                await pg.locator('.nav button',has_text='Defence').click(); await pg.wait_for_timeout(50)
+                for k in range(2):
+                    ords=[o for o in await pg.locator('.mord').all() if await o.is_enabled()]
+                    if not ords or (pol=='bad' and k>0): break
+                    o=ords[0] if pol=='good' and G['t']%3!=2 else ords[rnd.randrange(len(ords))]
+                    await o.click(); await pg.wait_for_timeout(50)
+                    if SHOTS and n<6: n+=1; await pg.screenshot(path=f'{out}/def{G["t"]}_{k}.png')
+                    btns=[b for b in await pg.locator('.msheet .mopt .btn, .msheet .mfront .seg button').all() if await b.is_enabled()]
+                    if btns: await btns[rnd.randrange(len(btns))].click()
+                    else: await pg.locator('.msheet .sfoot .btn').click()
+                    await pg.wait_for_timeout(50)
+                if SHOTS and n<7: n+=1; await pg.screenshot(path=f'{out}/deftab{G["t"]}.png')
+                continue
             # parliament: introduce bills when on desk with nothing left
             if G and G['slots']>1 and G['pc']>=3 and G['ph']=='desk':
                 await pg.locator('.nav button',has_text='Parliament').click()

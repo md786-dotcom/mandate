@@ -10,5 +10,6 @@
 //  tabs: [{id, label, Comp, before}] - left-nav tabs, props {G, act, setScene}; same id overrides a built-in tab
 //  phases: {phase: Component}    - full-screen phases (e.g. 'campaign', 'results'), props {G, act}
 //  paper(G, paper)               - may edit the newspaper object after it is made
+//  epilogue(G, lines, res)       - may push lines onto the ending's epilogue
 export const MODS = [];
 export const register = m => { MODS.push(m); return m; };

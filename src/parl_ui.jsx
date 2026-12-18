@@ -157,7 +157,7 @@ const entriesOf = (G, bill, t, house, deals) => {
   for (const r of rest) out.push({ p: r.p, a: r.a, b: r.b, c: r.c, txt: r.p === 'oth' ? `${r.a} Aye, ${r.b} No${r.c ? `, ${r.c} abstain` : ''}` : r.a ? 'Aye' : r.b ? 'No' : 'Abstain' });
   return out;
 };
-function Division({ G, bill, t, house, deals, fast, onDone, children }) {
+export function Division({ G, bill, t, house, deals, fast, onDone, children }) {
   const [ents] = useState(() => entriesOf(G, bill, t, house, deals));
   const [i, setI] = useState(0);
   const [auto, setAuto] = useState(!!fast);

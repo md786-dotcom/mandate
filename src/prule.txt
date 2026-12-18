@@ -1,0 +1,145 @@
+=== prg_rally
+kind: memo
+title: A Rally at the Maidan
+place: Raj Bhavan
+---
+: The $PARTY has called a rally against central rule at the $CAPITAL maidan on Sunday. The police expect two lakh people.
+@$ADV: The Superintendent of Police wants it banned under Section 144. He says he cannot vouch for the crowd. I suspect he cannot vouch for his own men either.
+* Ban the rally. Section 144 across the city. | prx.$ST.calm+6 prx.$ST.mood-6 free-2 st.$ST-1 @$LEAD-6 @zoya-3
+  re: @$ADV: The order goes out tonight, sir. They will hold it somewhere else, and call it the rally you banned.
+  re: @$LEAD: Ban the maidan, Prime Minister. We will speak from every rooftop in $CAPITAL instead.
+  news: Rally banned in $CAPITAL under President's Rule | The $PARTY called the order "the Governor's curfew on democracy".
+* Allow it, on a fixed route, with the police kept back. | prx.$ST.calm-4 prx.$ST.mood+4 free+1
+  re: : Two lakh people walk the agreed route. They burn an effigy of the Governor at the end of it, and go home.
+  re: @$GOV: I have seen my own face burn on television, Prime Minister. It was a poor likeness.
+* Allow it, and send a central minister to receive their memorandum. | pc-1 prx.$ST.calm+2 prx.$ST.mood+6 st.$ST+1 @$LEAD+4 old-1
+  re: @$ADV: A minister on the stage of a rally against us. The crowd will not know whether to cheer or throw things. Possibly both.
+  re: : They do both, in that order. The memorandum is eleven pages long and the minister reads all of it aloud.
+
+=== prg_transfer
+kind: memo
+title: Forty Transfers
+place: Raj Bhavan
+---
+: The Adviser has drafted orders moving forty district collectors and police chiefs appointed by the dismissed government. The list arrived from the Home Ministry, already typed.
+@$ADV: Some of them were the $PARTY's people. Some of them were simply good at their jobs. The list does not distinguish.
+* Sign the whole list. | prx.$ST.calm+3 prx.$ST.mood-4 st.$ST+1 old+2 free-1 @$LEAD-8
+  re: @$ADV: Forty officers will pack tonight. By the end of the week, the whole state will know whose government this is.
+  news: Mass transfers in $STATE under central rule | The $PARTY said the Governor was "preparing the ground for the JPP".
+* Move only the officers under inquiry. Keep the rest. | prx.$ST.mood+3 ref+2 old-1
+  re: @$ADV: Six names, sir, all with files open against them. The other thirty-four will be grateful, and quietly loyal to whoever comes next.
+  re: : Dubey's office calls to ask why the list came back so short. Nobody returns the call.
+* Freeze all transfers until the elections. | prx.$ST.mood+5 free+1 old-2
+  re: : The Home Ministry's list goes back to Indrapur in the same envelope it came in.
+  re: @$ADV: The collectors will stay where they are, sir. Most of them will spend the time deciding which side to be on.
+
+=== prg_scheme
+kind: memo
+title: A Scheme in the Governor's Name
+place: Raj Bhavan
+---
+: For as long as President's Rule lasts, the Centre can spend money in $STATE without asking anyone. The Adviser has a file on $ISSUE.
+@$ADV: People here care about $ISSUE more than anything else this year. We can announce a central package now, with the Governor cutting the ribbon. Or we can leave it for whoever wins the election.
+@$GOV: If I am to cut ribbons, Prime Minister, I would prefer they were attached to something that works.
+* A large package, announced at once, with JPP ministers on the stage. | treas-0.2 st.$ST+2 prx.$ST.mood+4 free-1 @zoya-4 $ISP+0.25 $ISS-6
+  re: @zoya: Raj Bhavan as a campaign office. My reporter in $CAPITAL counted more JPP flags than government ones.
+  re: @$GOV: I cut the ribbon. The minister made the speech. I believe I was in most of the photographs, at the edge.
+  news: Centre unveils package for $STATE under President's Rule | Opposition parties said the money was "an election promise paid for by the treasury".
+* A modest scheme run by the Adviser's office. No politicians. | treas-0.1 prx.$ST.mood+3 st.$ST+1 ref+1 $ISP+0.15 $ISS-3
+  re: @$GOV: Thank you. A scheme without a minister's photograph. The villagers will not know whom to thank, which is as it should be.
+* Leave it for the elected government. | prx.$ST.mood-2 free+1
+  re: @$ADV: Then the file goes back in the cupboard, sir. People here will notice that it did.
+
+=== prg_police
+kind: memo
+title: Firing at the Village
+place: Raj Bhavan
+---
+: Police fired on a crowd in a village outside $CAPITAL after a land dispute turned violent. Three people are dead. Under President's Rule the state police answer to the Governor, and the Governor answers to you.
+@$ADV: The officer in charge says he fired in self-defence. The video says otherwise, if you watch the whole of it.
+* A judicial inquiry. Suspend the officer while it sits. | prx.$ST.calm+4 prx.$ST.mood+5 old-2 min+1 free+1
+  re: @$ADV: The police association will complain. The village will bury its dead with slightly less anger.
+  re: : The officer's suspension order is read out in the village square. Nobody cheers. Nobody throws anything either.
+* Back the police. A state under central rule cannot look weak. | prx.$ST.calm+2 prx.$ST.mood-6 old+2 min-2 free-2 @zoya-5 st.$ST-1
+  re: @zoya: Three dead, and Indrapur backs the gun. I suppose we know now what central rule is for.
+  news: Centre backs police after firing in $STATE | Three villagers were killed; the Governor's office called the firing "unavoidable".
+* Compensation for the families, quietly. No inquiry. | treas-0.03 prx.$ST.calm+2 prx.$ST.mood+1
+  re: : The cheques arrive within the week. The video is still being shared a month later.
+  re: @$ADV: Money closes a file, sir. It does not close a video.
+
+=== prg_files
+kind: memo
+title: The Chief Minister's Files
+place: Raj Bhavan
+---
+: Officials clearing the Chief Minister's office have found files: land allotments, transfers bought and sold, and a road tender awarded to the same three firms every year for a decade.
+@$ADV: It may be corruption. It may be the ordinary way $STATE has done business for thirty years. The $PARTY will call any case a vendetta.
+@home: The Home Ministry would like the files sent to the central investigators. Tonight, ideally.
+* Send the files to the investigators. Let the law decide. | prx.$ST.mood-2 st.$ST+1 old+2 free-1 @$LEAD-10
+  re: @home: The investigators will have them by morning, sir. The $PARTY will have a press conference by noon.
+  re: @$LEAD: A dismissed government, and now its files. Next you will want our families, Prime Minister.
+  news: Investigators take $CMNAME's files | The $PARTY called the move "a vendetta dressed as an audit".
+* Publish the files in full, and let the public judge. | prx.$ST.mood+2 free+2 ref+2 @$LEAD-6 @zoya+4
+  re: @zoya: Every page on the Herald's website by tonight. You may regret the pages about your own party's contractors.
+* Seal them. Central rule is not a weapon. | prx.$ST.mood+3 old-2 @$LEAD+5
+  re: @home: Sealed, sir. Somebody in this building will leak them anyway. I would like it noted that it will not be me.
+
+=== prg_budget
+kind: memo
+title: The State Budget in Parliament
+place: Raj Bhavan
+---
+: Under President's Rule, Parliament passes $STATE's budget. The Finance Ministry drafted it in Indrapur. Nobody in $CAPITAL has seen it.
+@fin: We can balance it, or we can be generous. Generous would help at the next election. Balanced would help the treasury, which is mine to worry about.
+@$ADV: The teachers have not had their arrears for two years, sir. They run the polling booths.
+* A generous budget: salaries paid, new posts, the arrears cleared. | treas-0.15 st.$ST+1 prx.$ST.mood+4 prx.$ST.calm+2
+  re: @fin: Generous, then. I will put the bill in the Centre's column, where it will stay.
+  re: @$ADV: The teachers' union has sent flowers to Raj Bhavan, sir. I am told this has never happened before.
+* A balanced budget: hold the line on spending. | treas+0.05 prx.$ST.mood-3 biz+1
+  re: @$ADV: Balanced. The teachers' union has asked for a meeting. It will not be a pleasant one.
+* Ask the state's MPs of every party to shape it before it goes to the House. | pc-1 prx.$ST.mood+5 free+1 @$LEAD+4
+  re: : MPs from $STATE argue for three hours in Committee Room B. The budget changes in eleven places, all of them small, all of them noticed at home.
+
+=== prg_curfew
+kind: memo
+title: Lifting the Curfew
+place: Raj Bhavan
+---
+: The curfew in the worst-hit districts of $STATE has held for six weeks. Shops open for two hours a day. Schools have been shut since the trouble began.
+@$ADV: The army would like another month. The traders would like it lifted tomorrow. The children would like their examinations.
+* Lift it in stages, district by district. | prx.$ST.calm-2 prx.$ST.mood+5 biz+1 stab-1
+  re: @$ADV: Stages, then. If the first district stays quiet for a week, the second will believe it.
+* Keep it another month. | prx.$ST.calm+6 prx.$ST.mood-5 free-1 min-1
+  re: : A month more of empty streets. In the evenings people stand on their roofs to talk to their neighbours.
+  re: @$GOV: Order is easy to keep in a city where nobody is allowed out, Prime Minister. I would not call it peace.
+* Lift it at once, and keep the army on the highways only. | prx.$ST.calm-6 prx.$ST.mood+7 stab-1
+  re: @home: All at once, sir? If something burns now, it will be our fire, not theirs.
+
+=== prg_talks
+kind: memo
+title: The Peace Committees
+place: Raj Bhavan
+---
+: The Adviser proposes peace committees in every troubled district of $STATE: elders, priests, teachers, and the local leaders of every party, the $PARTY included.
+@$ADV: It means sitting the people you dismissed at the same table as the officers who replaced them. It also means somebody local owns the peace.
+* Set them up, with the $PARTY's local leaders at the table. | prx.$ST.calm+4 prx.$ST.mood+5 old-2 @$LEAD+5
+  re: @$ADV: The first meeting lasted four hours. Nobody walked out. In $STATE that counts as a treaty.
+  re: @$LEAD: My people will sit with your officers, Prime Minister. Do not mistake it for forgiveness.
+* Set them up, without the $PARTY. | prx.$ST.calm+2 prx.$ST.mood-2 old+1 @$LEAD-4
+  re: : The committees meet. The $PARTY holds its own meetings across the road, with better attendance.
+* No committees. The administration is enough. | prx.$ST.calm-2 prx.$ST.mood-3
+  re: @$ADV: As you wish, sir. The administration will be pleased to hear that it is enough.
+
+=== prg_locals
+kind: memo
+title: The Municipal Elections
+place: Raj Bhavan
+---
+: Elections to $STATE's municipalities and village councils fall due this season. The State Election Commission asks whether the Governor's administration will hold them on time.
+@$ADV: Postpone them, and we are accused of running the state without anyone's consent. Hold them, and they become a referendum on central rule.
+* Hold them on time. | prx.$ST.mood+4 free+2 st.$ST-1
+  re: : The $PARTY sweeps the cities. The JPP does better in the villages than anyone expected, which the papers do not mention.
+  re: @$ADV: The Election Commissioner thanked us, sir. In writing. I have framed it.
+* Postpone them until the assembly election. | prx.$ST.mood-4 free-2 st.$ST+1 @zoya-3
+  re: @zoya: No assembly, no councils, no mayors. $STATE is now governed entirely by people nobody elected.
+  news: Civic polls postponed in $STATE | The Governor's administration cited "the prevailing situation". The $PARTY cited the Prime Minister.

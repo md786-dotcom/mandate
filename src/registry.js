@@ -14,6 +14,7 @@
 //  epilogue(G, lines, res)       - may push lines onto the ending's epilogue
 //  election(G, out, campaign)    - may edit the general election result (outcome, note) after it is counted
 //  endingEdit(G, res, e)         - may edit the ending {title, sub, lines}
+//  nationPanel: Component        - a section in the Nation tab's state column, props {G, act, st}
 //  seatPower(G, st) -> number    - seat formula exponent for projectLS (3 = first-past-the-post, ~1 = proportional); 0/undefined = no change
 export const MODS = [];
 export const register = m => { MODS.push(m); return m; };

@@ -1,0 +1,94 @@
+/* ===== President's Rule (prule_ui.jsx): gazette, report, scenes, Parliament, files, Nation panel ===== */
+.prtrack{display:flex;flex-wrap:wrap;gap:.2em;margin:.35em 0 .1em}
+.prtrack span{font-size:.56em;letter-spacing:.1em;text-transform:uppercase;padding:.2em .5em .2em .3em;border:1px solid #2e2d29;color:var(--muted);display:inline-flex;gap:.3em;align-items:center;white-space:nowrap;font-family:var(--sans)}
+.prtrack i{font-style:normal;font-weight:700;color:#6f6a5e}
+.prtrack .did{color:#b9b29f;border-color:#3a3832;background:#16171a}.prtrack .did i{color:#b9b29f}
+.prtrack .now{color:#111;background:#e7e1d3;border-color:#e7e1d3;font-weight:700}.prtrack .now i{color:#111}
+.phead .prtrack{margin:.4em 0 0}
+
+/* the gazette and other official papers: off-white, black ink, ruled */
+.gz{position:relative;background:#f1ede3;color:#141210;font-family:var(--serif);padding:1em 1.4em 1.1em;max-width:34em;width:100%;margin:0 auto;box-shadow:0 2px 0 #c9c1ae,0 10px 26px rgba(0,0,0,.55);border-top:4px double #141210;border-bottom:4px double #141210}
+.gz-top{display:flex;justify-content:space-between;font-family:var(--sans);font-size:.6em;letter-spacing:.08em;text-transform:uppercase;color:#4a453c;border-bottom:1px solid #141210;padding-bottom:.3em;margin-bottom:.45em}
+.gz-name{text-align:center;font-size:1.5em;font-weight:700;letter-spacing:.04em;font-variant:small-caps;line-height:1.1}
+.gz-name.sm{font-size:1.12em;letter-spacing:.02em}
+.gz-kind{text-align:center;font-size:.92em;letter-spacing:.42em;text-transform:uppercase;font-weight:700;margin:.15em 0 .05em}
+.gz-part,.gz-auth{text-align:center;font-size:.68em;letter-spacing:.1em;text-transform:uppercase;color:#3b3730}
+.gz-auth{font-style:italic;text-transform:none;letter-spacing:.04em;font-size:.76em;border-bottom:3px double #141210;padding-bottom:.45em;margin-bottom:.5em}
+.gz-title{text-align:center;font-size:1.25em;letter-spacing:.3em;text-transform:uppercase;margin:.5em 0 .1em}
+.gz-sub{text-align:center;font-size:.8em;font-style:italic;color:#3b3730;margin-bottom:.5em}
+.gz-body{font-size:.86em;line-height:1.5;text-align:justify;hyphens:auto}
+.gz-body p{margin:.45em 0}.gz-body b{font-weight:700;margin-right:.2em}
+.gz-cl{padding-left:1.6em;text-indent:-.4em}
+.gz-sig{text-align:right;margin-top:.8em;font-weight:700;font-variant:small-caps;font-size:.98em;letter-spacing:.04em}
+.gz-sig span{display:block;font-weight:400;font-variant:normal;font-style:italic;font-size:.78em;letter-spacing:0;color:#3b3730}
+.gz-note{margin-top:.6em;padding-top:.35em;border-top:1px solid #8c8577;font-size:.72em;font-style:italic;color:#3b3730}
+.gz-to{font-size:.76em;margin:.4em 0 .2em;color:#2b2823;border-left:2px solid #141210;padding-left:.6em}
+.gz-rep{border-top-style:solid;border-top-width:2px}
+.gz-stamp{position:absolute;right:1em;top:1.6em;border:3px solid #7d2a22;color:#7d2a22;padding:0 .5em;transform:rotate(-9deg);font-family:var(--sans);font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:.78em;opacity:.85}
+.gz-parties{display:grid;grid-template-columns:1fr auto;gap:.05em .8em;font-size:.84em;margin:.5em auto .2em;max-width:26em}
+.gz-parties em{font-size:.86em;color:#3b3730;text-align:right}
+.gz-parties .vs{grid-column:1 / -1;text-align:center;font-style:italic;font-size:.86em;color:#3b3730}
+.gz-court .gz-title{font-size:1em;letter-spacing:.12em;border-top:1px solid #141210;border-bottom:1px solid #141210;padding:.25em 0}
+
+/* scenes: the paper on the left, the room on the right */
+.prdlg .prleft{position:absolute;left:0;top:0;bottom:0;width:58%;overflow:auto;padding:1.2em 1.4em 1.6em;background:rgba(6,6,7,.55)}
+.prdlg .panel .phead span{display:block}
+.prcast{display:flex;gap:.35em;padding:.4em 1.2em .3em;border-bottom:1px solid var(--line);overflow-x:auto}
+.prc{display:flex;flex-direction:column;align-items:center;opacity:.45;transition:opacity .2s}
+.prc .portrait{width:2.2em;height:2.6em;background:#1c1d21;border-bottom:2px solid transparent}
+.prc em{font-style:normal;font-size:.56em;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-top:.1em}
+.prc.on{opacity:1}.prc.on .portrait{border-bottom-color:#e7e1d3}.prc.on em{color:var(--text)}
+.prdos{border:1px solid #2a2925;background:#101113;padding:.3em .6em;margin:0 0 .8em;font-family:var(--sans);font-size:.72em}
+.prdos div{display:flex;justify-content:space-between;gap:.8em;padding:.12em 0;border-bottom:1px solid #1c1c1a}.prdos div:last-child{border-bottom:0}
+.prdos span{color:var(--muted)}.prdos b{font-weight:600;text-align:right}
+.prtally{font-family:var(--sans);margin:.2em 0 .8em}
+.prtl{display:flex;gap:1em;font-size:.74em;margin-bottom:.25em}.prtl b{font-family:var(--serif);font-size:1.3em;margin-left:.2em}.prtl span:last-child{margin-left:auto;font-weight:600}
+.prtally .tbar,.prtally .tbar{position:relative}
+
+/* sheets: proclamation, judgment, Parliament */
+.prdocov{align-items:flex-start;overflow:auto}
+.prdocsheet{max-width:40em;background:#0c0c0e;border-color:#2a2925;padding:1em 1.2em}
+.prsheet-note{font-family:var(--serif);font-size:.84em;color:#c8c1b1;margin:.7em 0 .2em}
+.prhead h2{margin:.05em 0 .1em;font-size:1.2em}.prhead .kicker{margin:0;color:#c8c1b1}
+.prsheet{border-top:3px double #6f6a5e}
+.prparl-g{display:grid;grid-template-columns:1fr minmax(12em,16em);gap:1em;align-items:start}
+.prmeters{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em;margin:.4em 0}
+.prmeter{border:1px solid #2a2925;background:#111214;padding:.35em .5em;display:flex;flex-direction:column;border-top:2px solid #3a3832}
+.prmeter span{font-size:.56em;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.prmeter b{font-family:var(--serif);font-size:1.05em;font-variant-numeric:tabular-nums}
+.prmeter em{font-style:normal;font-size:.64em;color:var(--muted)}
+.prmeter.ok{border-top-color:var(--good)}.prmeter.ok em{color:var(--good)}.prmeter.no{border-top-color:var(--bad)}.prmeter.no em{color:var(--bad)}
+.prparl .ptable td{padding:.15em .2em}.prparl .pbtns{display:flex;gap:.3em;flex-wrap:wrap}
+.prparl-r .mchoice{margin-bottom:.5em}.prparl-r .kicker{margin-top:.3em}
+.prparl .pos.for{color:var(--good)}.prparl .pos.against{color:var(--bad)}.prparl .pos.abstain{color:var(--muted)}
+.sheet.prdiv{display:flex;flex-direction:column;height:min(100%,34em);overflow:hidden}
+.prdiv .prhead{flex:none;margin-bottom:.3em}
+.prparl .mreply{border-left-color:#6f6a5e;background:rgba(255,255,255,.03)}.prparl .mreply .who,.prparl .mreply b{color:var(--accent)}
+.prparl .mreply .mre.narr{color:#bab3a3}
+
+/* the Governor's files */
+.prfile{max-width:36em;border-top:3px double #1d1a15}
+.prfile-h{display:flex;justify-content:space-between;font-family:var(--sans);font-size:.62em;letter-spacing:.12em;text-transform:uppercase;color:#4a453c;border-bottom:1px solid #1d1a15;padding-bottom:.3em}
+.prfile .kicker{color:#4a453c;margin-top:.55em}
+.prfile h2{border-bottom:0;margin-bottom:.15em}
+.prfile-s{display:flex;flex-wrap:wrap;gap:.3em 1.1em;font-family:var(--sans);font-size:.7em;color:#4a453c;border-top:1px solid #b4a88f;border-bottom:1px solid #b4a88f;padding:.25em 0;margin:.1em 0 .5em}
+.prfile-s b{color:#1d1a15}
+.prq{display:flex;gap:.6em;align-items:flex-start}
+.prq .portrait{width:2.6em;height:3.1em;flex:none;background:#d6ccb5}
+.prexp .prtrack span{border-color:#b4a88f;color:#6f6656}.prexp .prtrack .did{background:#e2d8c2;color:#4a453c}.prexp .prtrack .now{background:#1d1a15;color:#f1ede3;border-color:#1d1a15}
+.prexp .mchoice .small{color:#4a453c}
+
+/* the Nation panel */
+.prpanel{margin:.3em 0 .6em}
+.prcase{border-left:2px solid #3a3832;padding:.25em 0 .3em .6em;margin:.3em 0}.prcase.on{border-left-color:#e7e1d3}
+.prct{display:flex;justify-content:space-between;gap:.6em;font-size:.86em}.prct span{font-size:.82em;text-transform:uppercase;letter-spacing:.08em}
+.prmini{display:flex;gap:.45em;align-items:center;font-size:.72em;margin-top:.2em;flex-wrap:wrap}.prmini .bar{width:3.6em}
+.prask{margin:.4em 0}.prask .sfoot{margin-top:.3em;justify-content:flex-start}
+.prhist{margin-top:.4em;border-top:1px solid #24231f;padding-top:.25em}.prhist div{padding:.1em 0}
+
+@media (max-height:480px){
+  .prdlg .prleft{padding:.6em .8em 1em}
+  .gz{padding:.7em 1em .8em}.gz-name{font-size:1.25em}.gz-body{font-size:.8em}
+  .prcast{padding:.25em 1em .2em}.prc .portrait{width:1.8em;height:2.1em}
+  .prparl-g{grid-template-columns:1fr 13em}
+}

@@ -219,20 +219,20 @@ function Result({ G, c, act }) {
   const hd = O.res === 'comfortable' ? (c.self ? `KASHYAP WINS CONFIDENCE, ${T.g}\u2013${T.o}` : `MOTION ROUTED, ${T.o}\u2013${T.g}`) : O.res === 'narrow' ? `SURVIVED, BY ${O.margin}` : 'GOVERNMENT FALLS';
   const rx = win ? [['shekhawat', O.res === 'comfortable' ? 'The government has bought another season. The country will send the bill.' : `By ${O.margin}. The Prime Minister should frame that number. He will not see it again.`], [O.res === 'comfortable' ? 'dubey' : PA(G), O.res === 'comfortable' ? 'The family held, Arvind-ji. Do not take that for granted. Families never do.' : 'We are still here, sir. The list of what we owe is longer than the list of who stood with us.']]
     : [['shekhawat', 'The House has spoken. I would ask the Prime Minister to listen, for once.'], ['dubey', 'Arvind-ji. Whatever you decide tonight, decide it before the television does.']];
+  // a decision's reactions stay on this screen; the button then moves on
   const discipline = how => {
-    const txt = how === 'strip' ? 'Strip the rebels of their party posts.' : 'Let it pass. We need every one of them.';
     const w = reb.sort((a, b) => b[1] - a[1])[0];
     const lead = w && NC.LEAD[w[0]];
-    showReaction(G, txt, how === 'strip' ? [[lead, 'You have made your point, Prime Minister. My people will remember how you made it.'], [null, 'By morning the whips\u2019 office has three new vacancies and no shortage of applicants.']] : [[lead, 'Generous. The ones who stayed away will be generous too, until they are not.']]);
     sfx(how === 'strip' ? 'stamp' : 'page');
-    act(g => NC.discipline(g, how));
+    act(g => { g.nc.cur.decRe = { text: how === 'strip' ? 'Strip the rebels of their party posts.' : 'Let it pass. We need every one of them.', re: how === 'strip' ? [[lead, 'You have made your point, Prime Minister. My people will remember how you made it.'], [null, 'By morning the whips\u2019 office has three new vacancies and no shortage of applicants.']] : [[lead, 'Generous. The ones who stayed away will be generous too, until they are not.'], [null, 'Nobody is punished. Everybody notices.']] }; NC.discipline(g, how); });
   };
   const decide = how => {
-    const txt = how === 'resign' ? 'Drive to Rashtrapati Sadan and resign.' : 'Ask the President to dissolve the House.';
-    showReaction(G, txt, how === 'resign' ? [[PA(G), c.letter ? 'The letter is in the second drawer, sir. I took the liberty of having it typed.' : 'I will have the letter typed, sir. Two lines. The shorter they are, the longer they are quoted.'], [null, 'The car is brought round without anyone being asked.']] : [['dubey', 'An election in forty days. The party has no money and no slogan. Fine. We have had worse.'], [null, 'The car is brought round. The driver takes the long way, past the dome.']]);
     sfx(how === 'resign' ? 'door' : 'steps');
-    act(g => NC.decide(g, how));
+    act(g => { g.nc.cur.decRe = { text: how === 'resign' ? 'Drive to Rashtrapati Sadan and resign.' : 'Ask the President to dissolve the House.', re: how === 'resign' ? [[PA(g), c.letter ? 'The letter is in the second drawer, sir. I took the liberty of having it typed.' : 'I will have the letter typed, sir. Two lines. The shorter they are, the longer they are quoted.'], [null, 'The car is brought round without anyone being asked.']] : [['dubey', 'An election in forty days. The party has no money and no slogan. Fine. We have had worse.'], [null, 'The car is brought round. The driver takes the long way, past the dome.']] }; NC.decide(g, how); });
   };
+  const D = c.decRe;
+  const shown = D ? D.re : rx;
+  const go = () => { sfx('page'); act(g => { const x = g.nc.cur; x.stage = x.end === 'dissolve' ? 'pres' : 'night'; }); };
   return <div class="nc-res pv-done">
     <div class="pv-dleft">
       <div class={'pv-res ' + (win ? 'good' : 'bad')}>{win ? (O.res === 'comfortable' ? 'The government stands' : 'Survived') : 'The government falls'}</div>
@@ -240,11 +240,12 @@ function Result({ G, c, act }) {
       <div class="pv-herald"><span>The Avanti Herald · tomorrow</span><b>{hd}</b></div>
       {(c.paid || []).length > 0 && <p class="small pv-owed">The price of the week: {c.paid.map(x => x.short).join('; ')}.</p>}
     </div>
-    <div class="pv-rx">{rx.map(([w, t]) => <div class="pv-q"><Portrait id={w} /><span><b>{NC.nm(w)}</b><q>{t}</q></span></div>)}
+    <div class="pv-rx">{D && <p class="nc-you"><span>You</span> {D.text}</p>}{shown.map(([w, t]) => w ? <div class="pv-q"><Portrait id={w} /><span><b>{NC.nm(w)}</b><q>{t}</q></span></div> : <p class="nc-narr">{t}</p>)}
       <div class="nc-dec">
-        {win && reb.length > 0 && <><button class="mchoice" onClick={() => discipline('strip')}><b>Strip the rebels of their party posts</b><span class="muted small">The other factions approve. The rebels will not forget.</span></button><button class="mchoice" onClick={() => discipline('let')}><b>Let it pass</b><span class="muted small">You need every one of them next time.</span></button></>}
+        {D ? <button class="btn primary" onClick={go}>{c.end === 'dissolve' ? 'To Rashtrapati Sadan' : 'That night'}</button>
+        : <>{win && reb.length > 0 && <><button class="mchoice" onClick={() => discipline('strip')}><b>Strip the rebels of their party posts</b><span class="muted small">The other factions approve. The rebels will not forget.</span></button><button class="mchoice" onClick={() => discipline('let')}><b>Let it pass</b><span class="muted small">You need every one of them next time.</span></button></>}
         {win && !reb.length && <button class="btn primary" onClick={() => { sfx('page'); act(g => { g.nc.cur.stage = 'night'; }); }}>That night</button>}
-        {!win && <><button class="mchoice" onClick={() => decide('dissolve')}><b>Advise the President to dissolve the House</b><span class="muted small">A snap election in forty days. The President may have his own view.</span></button><button class="mchoice" onClick={() => decide('resign')}><b>Resign</b><span class="muted small">The President will invite Shekhawat. The game ends.</span></button></>}
+        {!win && <><button class="mchoice" onClick={() => decide('dissolve')}><b>Advise the President to dissolve the House</b><span class="muted small">A snap election in forty days. The President may have his own view.</span></button><button class="mchoice" onClick={() => decide('resign')}><b>Resign</b><span class="muted small">The President will invite Shekhawat. The game ends.</span></button></>}</>}
       </div>
     </div>
   </div>;
@@ -313,7 +314,7 @@ function ParlPanel({ G, act }) {
   return <div class="nc-panel">
     <div class="kicker">Confidence of the House</div>
     <p class="small">Whip's count today: <b class="good">{cnt.g}</b> with you, <b class="bad">{cnt.o}</b> against, {cnt.a} undecided.{N.cool > G.turn ? ' The opposition cannot move another motion yet.' : ''}</p>
-    <button class="btn small" disabled={!ok} onClick={() => { sfx('stamp'); setAsked(true); act(g => { g.agendaExtra.push('ncself'); E.applyFx(g, 'pc-1'); E.log(g, 'Gave notice of a motion of confidence in your own government.'); }); }}>Seek a vote of confidence</button>
+    <button class="btn small" disabled={!ok} onClick={() => { sfx('stamp'); setAsked(true); showReaction(G, 'Give notice: "That this House expresses its confidence in the Council of Ministers."', [[PA(G), 'Notice given, sir. Shekhawat will be delighted. He has waited two years to vote against you on your own motion.'], ['dubey', 'Asking the House if it loves you, Arvind-ji. Make sure you already know the answer.']]); act(g => { g.agendaExtra.push('ncself'); E.applyFx(g, 'pc-1'); E.log(g, 'Gave notice of a motion of confidence in your own government.'); }); }}>Seek a vote of confidence</button>
     <p class="muted small">{asked ? 'Notice given. The motion is on your desk.' : why}</p>
     {N.hist.length > 0 && <div class="nc-hist">{[...N.hist].reverse().map(x => <div class="nc-h"><span>{turnInfo(x.t).label}</span><b>{x.self ? 'Your motion of confidence' : 'No-confidence motion'}</b><em class={['comfortable', 'narrow'].includes(x.res) ? 'good' : 'bad'}>{(x.self ? RES_SELF : RES)[x.res]} {x.self ? `${x.g}\u2013${x.o}` : `${x.o}\u2013${x.g}`}</em></div>)}</div>}
   </div>;

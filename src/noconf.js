@@ -483,15 +483,13 @@ export const discipline = (G, how) => {
   c.disc = how;
   if (how === 'strip' && worst) { E.applyFx(G, `${worst[0]}-8 pc+1 @${LEAD[worst[0]]}-10`); for (const f of ['old', 'ref', 'pop']) if (f !== worst[0]) E.applyFx(G, `${f}+2`); E.log(G, `Stripped ${FACTIONS[worst[0]][0]} rebels of their party posts after the vote.`); }
   else if (worst) E.applyFx(G, `${worst[0]}+3`);
-  c.stage = 'night';
 };
 // after a defeat: resign, or ask the President for a dissolution
 export const presDecides = G => { const T = G.nc.cur.tally; return T.o >= MAJ && (G.rel.bose || 0) < 0 ? 'refuse' : 'grant'; };
 export const decide = (G, how) => {
   const c = G.nc.cur;
   c.end = how;
-  if (how === 'dissolve') { c.pres = presDecides(G); c.stage = 'pres'; if (c.pres === 'refuse') E.applyFx(G, '@bose-10'); }
-  else c.stage = 'night';
+  if (how === 'dissolve') { c.pres = presDecides(G); if (c.pres === 'refuse') E.applyFx(G, '@bose-10'); }
 };
 export const nightScene = c => c.out?.res === 'lost' ? (c.end === 'resign' ? 'nc_night_resign' : c.pres === 'refuse' ? 'nc_night_refused' : 'nc_night_fall') : c.out?.res === 'narrow' ? 'nc_night_narrow' : 'nc_night_win';
 // close the file: history, then the consequences that take the game elsewhere

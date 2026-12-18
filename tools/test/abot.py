@@ -490,6 +490,8 @@ async def main():
             # parliament: introduce bills when on desk with nothing left
             if G and G['slots']>1 and G['pc']>=3 and G['ph']=='desk':
                 await pg.locator('.nav button',has_text='Parliament').click()
+                if pol=='mix' and G['t']>=4 and rnd.random()<0.35 and await btn_ok(pg,'Seek a vote of confidence'):
+                    await pg.get_by_role('button',name='Seek a vote of confidence').click(); print('NC seek',G['t']); continue
                 if pol!='bad':
                     for ob in await pg.locator('.obl .btn').all():
                         if await ob.is_enabled() and await pg.evaluate("()=>__G.m.treas")>-2: await ob.click(); await pg.wait_for_timeout(40)

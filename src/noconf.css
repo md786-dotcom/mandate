@@ -57,3 +57,5 @@
   .nc-rule{display:none}.nc-acts{margin-top:.35em;gap:.22em}
   .nc-col .mchoice{padding:.25em .5em;margin-bottom:.2em}
 }
+.nc-you{margin:0;font-family:var(--serif);font-size:.9em;padding:.3em .7em;border-right:2px solid #6f8ea9;background:rgba(111,142,169,.08);text-align:right}.nc-you span{font-family:var(--sans);font-size:.7em;letter-spacing:.12em;text-transform:uppercase;color:#9fb6c9;margin-right:.3em}
+.nc-narr{margin:0;font-family:var(--serif);font-style:italic;font-size:.88em;color:#c8c1b1}

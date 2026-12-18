@@ -2,7 +2,7 @@
 turn: 16
 bg: hall
 title: The Second Oath
-place: Rashtrapati Bhavan, Indrapur
+place: Rashtrapati Sadan, Indrapur
 ---
 : June 2035. The same dome, the same two hundred chairs. Fewer of the faces are new this time. More of them are tired.
 @bose: Arvind Kashyap, do you swear, again, to bear true faith and allegiance to the Constitution of Avanti?
@@ -221,7 +221,7 @@ place: From: Labour Ministry
 === president
 turn: 19
 bg: office
-title: Rashtrapati Bhavan
+title: Rashtrapati Sadan
 place: Prime Minister's Office
 ---
 : President Bose's term ends in July. Whoever the government nominates will win; the arithmetic in the electoral college is yours.
@@ -241,7 +241,7 @@ place: Prime Minister's Office
 * "That is exactly why not." | free+3 old-8 @dubey-25 +pres_cj
   news: Former Chief Justice nominated for President | Kashyap chose a judge over the party's kingmaker. Dubey was not seen in public for a week.
 * "You'll have your night on the hill, Dubey-ji." | old+10 free-3 ref-4 @dubey+30 +pres_dubey
-  news: Dubey nominated for President | The JPP's kingmaker will move to Rashtrapati Bhavan. The opposition called it "the last appointment of a patronage empire".
+  news: Dubey nominated for President | The JPP's kingmaker will move to Rashtrapati Sadan. The opposition called it "the last appointment of a patronage empire".
 * "Savitri Bharti. I'm sorry." | min+5 pop+4 old-6 @savitri+25 @dubey-20 +pres_savitri
   news: Savitri Bharti nominated for President | The BNP leader will be the first President from the oppressed castes. Dubey left the party office without speaking to reporters.
 
@@ -668,7 +668,7 @@ title: The Last Visit
 place: Dubey's house, Kautilya Marg
 ---
 : Dubey is dying in a narrow bed in the house he has lived in since 1979. The doctors have stopped coming. A nephew opens the door; it is Anuj.
-?pres_dubey : He moved out of Rashtrapati Bhavan only last month. He says the house on the hill had bad plumbing and good ghosts.
+?pres_dubey : He moved out of Rashtrapati Sadan only last month. He says the house on the hill had bad plumbing and good ghosts.
 @dubey: Arvind-ji. You came. I made a bet with Goenka that you wouldn't. I've lost money on you before.
 @dubey: I want to tell you why I chose you. The real reason. Not the blank page.
 * "Tell me." | -> why

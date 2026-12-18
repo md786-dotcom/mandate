@@ -130,7 +130,8 @@ export const applyFx = (G, s, mult = 1) => {
     if (o.flag) { if (o.on) G.flags[o.flag] = 1; else delete G.flags[o.flag]; continue; }
     const v = o.v * mult, k = o.k;
     if (k in G.m) G.m[k] = k === 'treas' || k === 'gdp' || k === 'inf' || k === 'unemp' ? r1(G.m[k] * 10 + v * 10) / 10 : clamp(G.m[k] + v, 0, k === 'pc' ? 15 : 100);
-    else if (k in G.blocs) G.blocs[k] = clamp(G.blocs[k] + v, 0, 100);
+    // diminishing returns: a bloc that already likes you is harder to please further (balance: keeps landslides rare)
+    else if (k in G.blocs) G.blocs[k] = clamp(G.blocs[k] + (v > 0 ? v * clamp((85 - G.blocs[k]) / 35, 0.1, 1) : v), 0, 100);
     else if (k in G.fac) G.fac[k] = clamp(G.fac[k] + v, 0, 100);
     else if (k.startsWith('tr.')) { const p = k.slice(3); if (p in G.trust) G.trust[p] = clamp(G.trust[p] + v, 0, 100); }
     else if (k.startsWith('st.')) { const st = k.slice(3); G.stBonus[st] = (G.stBonus[st] || 0) + v; }
@@ -309,7 +310,7 @@ export const endSession = G => {
   // public mood
   const econ = (m.gdp - 5.5) * 0.8 - (m.inf - 5.2) * 0.9 - (m.unemp - 8) * 0.6;
   const W = { farm: .6, work: .9, mid: 1, biz: 1, min: .6, youth: .9 };
-  for (const k of Object.keys(G.blocs)) G.blocs[k] = clamp(G.blocs[k] + econ * W[k] * 0.6 + (47 - (G.term === 2 ? G.turn - 12 : G.turn) * 0.5 - G.blocs[k]) * 0.1 - (m.treas < 0 && (k === 'mid' || k === 'biz') ? Math.min(2, -m.treas * 0.15) : 0), 0, 100);
+  for (const k of Object.keys(G.blocs)) G.blocs[k] = clamp(G.blocs[k] + econ * W[k] * 0.6 + (47 - (G.term === 2 ? G.turn - 9 : G.turn) * 0.5 - G.blocs[k]) * 0.15 - (m.treas < 0 && (k === 'mid' || k === 'biz') ? Math.min(2, -m.treas * 0.15) : 0), 0, 100);
   for (const k of Object.keys(G.fac)) G.fac[k] = clamp(G.fac[k] + (55 - G.fac[k]) * 0.05, 0, 100);
   m.stab = clamp(m.stab + (60 - m.stab) * 0.06 - (m.him > 70 ? 1.5 : 0) - (G.m.treas < -3 ? 1 : 0), 0, 100);
   m.him = clamp(m.him + (G.flags.him_hard ? 1.5 : 0) - (G.flags.him_talks ? 2 : 0) - (G.flags.accord ? 3 : 0) + (50 - m.him) * 0.04, 0, 100);

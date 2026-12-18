@@ -124,8 +124,8 @@ function Memo({ G, sc, act, close }) {
   return <div class="overlay"><div class="memo paperbox">
     <div class="kicker">Memorandum · {sc.place}</div>
     <h2>{sc.title}</h2>
-    {N.lines.map(l => <p><Rich G={G} text={l.text} /></p>)}
-    <div class="mchoices">{N.choices.map(c => <button class="mchoice" onClick={() => choose(c)}><b>{c.text}</b><Hints fx={c.fx} /></button>)}</div>
+    {N.lines.filter(l => E.cond(G, l.cond)).map(l => <p><Rich G={G} text={l.text} /></p>)}
+    <div class="mchoices">{N.choices.filter(c => E.cond(G, c.cond)).map(c => <button class="mchoice" disabled={E.pcCost(c.fx) > G.m.pc} onClick={() => choose(c)}><b>{c.text}</b><Hints fx={c.fx} /></button>)}</div>
   </div></div>;
 }
 
@@ -316,10 +316,10 @@ function Vote({ G, bill, act, close }) {
   const Tally = ({ t, label }) => <div class="tally"><div class="tl"><b>{label}</b><span>Ayes {t.ay} · Noes {t.no} · Abstain {t.ab}</span><span class={t.pass ? 'good' : 'bad'}>{t.pass ? 'Carried' : 'Lost'}</span></div><div class="tbar"><i class="ay" style={{ width: t.ay / t.total * 100 + '%' }} /><i class="no" style={{ width: t.no / t.total * 100 + '%' }} /><span class="need" style={{ left: Math.min(100, t.need / t.total * 100) + '%' }} /></div></div>;
   const rsT = E.tally(G, bill, 'rs', deals);
   return <div class="overlay"><div class="sheet wide vote">
-    <div class="shead"><div><div class="kicker">{bill.amend ? 'Constitutional amendment' : bill.money ? 'Money bill' : 'Bill'} · {bill.min || 'Law'}</div><h2>{bill.t}</h2><p>{bill.d} <Hints fx={bill.fx} /></p></div></div>
+    <div class="shead"><div><div class="kicker">{bill.amend ? 'Constitutional amendment' : bill.money ? 'Money bill' : 'Bill'} · {bill.amend ? 'Constitution of Avanti' : bill.min || 'Law'}</div><h2>{bill.t}</h2><p>{bill.d} <Hints fx={bill.fx} /></p></div></div>
     {stage === 'lobby' && <>
-      <table class="ptable"><thead><tr><th>Party</th><th>Lok Sabha</th><th>Rajya Sabha</th><th>Position</th><th>Persuade</th></tr></thead><tbody>
-        {lsT.rows.filter(r => r.p !== 'nom').map(r => { const rr = rsT.rows.find(x => x.p === r.p); const can = !['jpp', 'nom'].includes(r.p) && r.pos !== 'for'; return <tr><td><span class="sw" style={{ background: PARTIES[r.p].col }} />{PARTIES[r.p].short}</td><td>{r.n}</td><td>{rr?.n || 0}</td><td class={'pos ' + r.pos}>{pos[r.pos]}{r.p === 'jpp' && r.c ? ` (${r.c})` : ''}</td>
+      <table class="ptable"><thead><tr><th>Party</th><th>Lok Sabha</th>{!rsT.skip && <th>Rajya Sabha</th>}<th>Position</th><th>Persuade</th></tr></thead><tbody>
+        {lsT.rows.filter(r => r.p !== 'nom').map(r => { const rr = rsT.rows.find(x => x.p === r.p); const can = !['jpp', 'nom'].includes(r.p) && r.pos !== 'for'; return <tr><td><span class="sw" style={{ background: PARTIES[r.p].col }} />{PARTIES[r.p].short}</td><td>{r.n}</td>{!rsT.skip && <td>{rr?.n || 0}</td>}<td class={'pos ' + r.pos}>{pos[r.pos]}{r.p === 'jpp' && r.c ? ` (${r.c})` : ''}</td>
           <td>{can && <span class="pbtns"><button class="btn small" disabled={G.m.pc < 2} onClick={() => persuade(r.p, 'pc')}>A favour (2)</button>{r.p !== 'rdp' && <button class="btn small" onClick={() => persuade(r.p, 'money')}>{r.p === 'oth' ? 'Funds' : 'State funds'} ₹0.3</button>}</span>}
             {r.p === 'jpp' && <button class="btn small" disabled={deals.whip || G.m.pc < 1} onClick={() => { spendPC(1); setDeals({ ...deals, whip: 1 }); sfx('click'); }}>{deals.whip ? 'Whip issued' : 'Three-line whip (1)'}</button>}</td></tr>; })}
       </tbody></table>

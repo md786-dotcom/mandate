@@ -512,7 +512,7 @@ const perSession = G => {
 };
 // desk item for a stage
 const SPK = { committee: 'neha', draft: null, consult: 'zoya', vote: 'shekhawat', states: 'elango', ref: 'neha', court: 'cj', enacted: 'bose' };
-const PLACE = { committee: 'Cabinet Secretariat', draft: 'From: the Commission', consult: 'The country', vote: 'Parliament House', states: 'Thirteen state assemblies', ref: 'Every polling station in Avanti', court: 'Supreme Court of Avanti', enacted: 'Rashtrapati Bhavan' };
+const PLACE = { committee: 'Cabinet Secretariat', draft: 'From: the Commission', consult: 'The country', vote: 'Parliament House', states: 'Thirteen state assemblies', ref: 'Every polling station in Avanti', court: 'Supreme Court of Avanti', enacted: 'Rashtrapati Sadan' };
 const TITLE = { committee: 'Appoint the commission', draft: 'The draft amendment', consult: 'The country answers', vote: 'The vote in Parliament', states: 'Ratification by the states', ref: 'The referendum', court: 'Judgment day', enacted: 'The new order' };
 export const stageItem = (G, id, stage) => {
   const R = G.rf.act;

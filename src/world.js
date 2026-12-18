@@ -42,7 +42,7 @@ export const CHARS = {
   nandini: { n: 'Nandini Kashyap', r: 'Your wife', p: 'f 2 wave k 0 0 sari #7b3b4a bindi m', bio: 'Classical vocalist and former journalist. She married a lawyer, not a Prime Minister.' },
   kabir: { n: 'Kabir Kashyap', r: 'Your son', p: 'm 2 side k stub 0 tee #3a4a5a 0 y', bio: 'Twenty-eight, startup founder, certain the world owes him a meeting.' },
   dubey: { n: 'Bhagwati Prasad Dubey', r: 'JPP President', p: 'm 3 bald w mou 0 kurta #e8e2d4 cap o', bio: 'Kingmaker of the Old Guard. He chose you. He can unchoose you.' },
-  leela: { n: 'Dr. Leela Rao', r: 'Economist, Reformist', p: 'f 3 bob s 0 rd sari #3c5a6e 0 m', bio: 'Former World Bank economist from Samudratir. Brilliant, impatient.' },
+  leela: { n: 'Dr. Leela Rao', r: 'Economist, Reformist', p: 'f 3 bob s 0 rd sari #3c5a6e 0 m', bio: 'Former development-bank economist from Samudratir. Brilliant, impatient.' },
   goenka: { n: 'Harish Goenka', r: 'JPP Treasurer, Old Guard', p: 'm 2 recede g 0 half jacket #4a4038 0 o', bio: 'Raises the party\u2019s money and remembers who gave it.' },
   pal: { n: 'Sudhir Pal', r: 'MP, Populist', p: 'm 4 curly k mou 0 kurta #c9b48a 0 m', bio: 'Firebrand of welfare from Purvanchal. Loved in the slums, feared by bankers.' },
   thakur: { n: 'Ajay Thakur', r: 'Former police chief, Old Guard', p: 'm 3 short g trim 0 jacket #2b2b2b 0 o', bio: 'Believes order comes first and explanations later.' },

@@ -2,9 +2,9 @@
 turn: 1
 bg: hall
 title: The Oath
-place: Rashtrapati Bhavan, Indrapur
+place: Rashtrapati Sadan, Indrapur
 ---
-: June 2030. Under the great dome of Rashtrapati Bhavan, two hundred guests fall silent.
+: June 2030. Under the great dome of Rashtrapati Sadan, two hundred guests fall silent.
 : Nandini sits in the third row in her mother's silk. She is not watching the cameras. She is watching you.
 @bose: Arvind Kashyap, do you swear to bear true faith and allegiance to the Constitution of Avanti?
 : Your hand is steady. Thirty years ago it shook so badly in a Saagarpur courtroom that the judge asked if you needed water.
@@ -27,7 +27,7 @@ place: Rashtrapati Bhavan, Indrapur
 @neha: Congratulations, sir. You have eleven minutes before the press at the gate. The nation wants a first sentence.
 @neha: Dubey chose you because you have no faction. Every faction will now try to become yours. What do we tell them?
 * "This government belongs to every Avanti." | stab+2 min+4 farm+1
-  news: Kashyap sworn in, promises "a government for every Avanti" | The new Prime Minister struck a note of unity in his first remarks outside Rashtrapati Bhavan.
+  news: Kashyap sworn in, promises "a government for every Avanti" | The new Prime Minister struck a note of unity in his first remarks outside Rashtrapati Sadan.
 * "The age of the middlemen is over." | ref+6 old-6 mid+4 youth+3 +reform_tone
   news: New PM declares war on "middlemen" | Senior JPP leaders were seen exchanging glances as Kashyap promised to clean up Indrapur.
 * "We will finish what our party began." | old+6 ref-3 +continuity
@@ -244,17 +244,17 @@ place: Reserve Bank of Avanti, Saagarpur
 @iyer: The Finance Minister is welcome to scream too. The law gives me the rate. It gives you the right to be unhappy about it.
 * "Is there a version of this that hurts less?" | -> less
 * "Make your decision, Governor. I won't lean on the Bank." | inf-0.3 gdp-0.1 biz-2 @iyer+15 +rbi_free
-  news: RBI raises rates; PM says "the Bank is independent" | Markets dipped, then steadied. Industry bodies called the move "premature".
+  news: Reserve Bank raises rates; PM says "the Bank is independent" | Markets dipped, then steadied. Industry bodies called the move "premature".
 * "Hold the rates this once. I'm asking, not ordering." | gdp+0.1 inf+0.2 biz+3 @iyer-15 +rbi_leaned
-  news: RBI holds rates after meeting with PM | Economists asked whether the Reserve Bank's independence had survived its first test.
+  news: Reserve Bank holds rates after meeting with PM | Economists asked whether the Reserve Bank's independence had survived its first test.
 --- less
 @iyer: A quarter point now, a quarter in June, and a government that stops promising things it cannot pay for.
 : She means the farm waiver talk. Everyone in Saagarpur means the farm waiver talk.
 * "A quarter point, then. And I'll watch the spending." | inf-0.15 gdp-0.05 ref+2 @iyer+8 +rbi_free
 * "Make your decision, Governor. All of it." | inf-0.3 gdp-0.1 biz-2 @iyer+15 +rbi_free
-  news: RBI raises rates; PM says "the Bank is independent" | Markets dipped, then steadied. Industry bodies called the move "premature".
+  news: Reserve Bank raises rates; PM says "the Bank is independent" | Markets dipped, then steadied. Industry bodies called the move "premature".
 * "No. Hold them. I'll answer for it." | gdp+0.1 inf+0.2 biz+3 @iyer-15 +rbi_leaned
-  news: RBI holds rates after meeting with PM | Economists asked whether the Reserve Bank's independence had survived its first test.
+  news: Reserve Bank holds rates after meeting with PM | Economists asked whether the Reserve Bank's independence had survived its first test.
 
 === kabir1
 turn: 3
@@ -1167,7 +1167,7 @@ place: From: Finance Ministry
 : The Finance Ministry wants the Reserve Bank to transfer two lakh crore of its reserves to the government before the election year.
 : Governor Iyer has said she will resign if the government uses its never-used power to direct the Bank.
 * Direct the transfer anyway | treas+2 ref-4 biz-3 inf+0.2 @iyer-40 +rbi_raid
-  news: Government overrules RBI and takes reserves | Governor Iyer resigned within the hour. The rupee fell to a record low.
+  news: Government overrules the Reserve Bank and takes reserves | Governor Iyer resigned within the hour. The rupee fell to a record low.
 * Ask for half, by agreement | treas+0.8 @iyer-5
 * Leave the reserves alone | ref+2 biz+2 @iyer+10
 

@@ -1,4 +1,4 @@
-:root{--bg:#0d0e10;--panel:#141518;--line:#2a2925;--text:#e7e1d3;--muted:#958e7f;--accent:#d4a65a;--term:#8db4d4;--good:#93b27c;--bad:#d17a6c;--paper:#e9e0cb;--ink:#1d1a15;--serif:'Source Serif 4',Georgia,serif;--sans:Inter,system-ui,sans-serif;--news:'Playfair Display',Georgia,serif;font-size:clamp(11px,calc(.55vw + 1.6vh),17px)}
+:root{--bg:#0d0e10;--panel:#141518;--line:#2a2925;--text:#e7e1d3;--muted:#958e7f;--accent:#d4a65a;--term:#8db4d4;--good:#93b27c;--bad:#d17a6c;--paper:#e9e0cb;--ink:#1d1a15;--serif:'Source Serif 4',Georgia,serif;--sans:Inter,system-ui,sans-serif;--news:'Playfair Display',Georgia,serif;font-size:clamp(12px,calc(.55vw + 1.6vh),17px)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 #app{height:100dvh}
@@ -134,7 +134,7 @@ p{line-height:1.45}
 .nation{display:grid;grid-template-columns:1fr 17em;gap:1em;height:100%}
 .map{width:100%;height:100%;max-height:calc(100dvh - 5.2em)}
 .st{cursor:pointer;transition:opacity .15s}
-.mlabel{font-size:16px;fill:#0b0b0b;fill-opacity:.8;font-weight:700;text-anchor:middle;pointer-events:none;font-family:var(--sans)}
+.mlabel{font-size:20px;fill:#0b0b0b;fill-opacity:.8;font-weight:700;text-anchor:middle;pointer-events:none;font-family:var(--sans)}
 .sinfo{overflow:auto}.sinfo h2{margin:0 0 .2em}.sinfo p{font-size:.82em;margin:.2em 0 .6em}
 /* economy */
 .charts{display:grid;grid-template-columns:repeat(4,1fr);gap:.8em}
@@ -180,3 +180,11 @@ p{line-height:1.45}
 /* QA1 fixes: codex links readable on paper; native checkbox in accent colour */
 .paperbox .term,.newspaper .term,.hart .term,.doc .term{color:#2d5b80;border-bottom-color:#2d5b80}
 .toggle input{accent-color:var(--accent)}
+/* ---- integration: compact, scrollable nav (11+ tabs) ---- */
+.nav{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:none;white-space:nowrap}
+@media (max-height:480px){.nav{width:7.4em}.nav button{padding:.5em .9em;font-size:.78em}}
+/* integration: floor for the smallest labels at phone size */
+.hint{font-size:max(8px,.66em)}.metric span{font-size:max(8px,.58em)}.dk{font-size:max(8px,.62em)}.dp{font-size:max(8.5px,.72em)}.tag{font-size:max(8px,.58em)}.ax{font-size:max(8px,.56em)}
+@media (max-height:480px){.dialogue .choices{max-height:48%;overflow:auto}}

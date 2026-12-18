@@ -430,7 +430,7 @@ function PhasePlan({ G, L, act }) {
     <div class="ex-themes">{X.THEMES.map(t => { const v = rem.reduce((a, x) => a + (X.blocShift(x, t.bl(G)) + (t.st?.[x] || 0)) * X.K.theme * STATES[x].ls, 0) / Math.max(1, rem.reduce((a, x) => a + STATES[x].ls, 0)) + (t.nat || 0) * X.K.theme * 2; return <Opt sel={theme === t.id} dis={!!theme && theme !== t.id} onClick={() => setTheme(t)} title={t.t} right={<Eff v={v} />} />; })}</div>
   </Board>;
 }
-const pickLsEvent = (G, L) => { const used = L.evs.filter(Boolean); const ok = X.LEVENTS.filter(e => !used.includes(e.id) && (!e.if || e.if(G, L))); const s = ok.map(e => [X.rnd(G, 'le' + G.term + L.ph + e.id) - (e.id === 'bonds' ? 0.6 : 0), e.id]).sort((a, b) => a[0] - b[0]); return s[0]?.[1] || 'heat'; };
+const pickLsEvent = (G, L) => { const used = L.evs.filter(Boolean); const ok = X.LEVENTS.filter(e => !used.includes(e.id) && (!e.if || e.if(G, L))); const s = ok.map(e => [X.rnd(G, 'le' + G.term + L.ph + e.id) - (e.id === 'bonds' ? 0.6 : 0), e.id]).sort((a, b) => a[0] - b[0]); return s[0]?.[1] || 'quiet'; };
 function PhaseEvent({ G, L, act }) {
   const i = L.ph, ev = X.LEVENTS.find(e => e.id === L.evs[i]);
   let who = ev.who; if (ev.id === 'ally') { const p = Object.keys(G.el.deals).find(q => G.el.deals[q].how === 'counter'); who = X.LEAD[p] || 'neha'; }
@@ -452,7 +452,7 @@ function PhasePolls({ G, L, act }) {
     side={<><MiniMap fill={projFill(G, L, pr.by)} op={x => PH.slice(0, i + 1).flat().includes(x) ? 0.35 : 0.85} txt={x => { const v = L.st[x] || 0; return Math.abs(v) >= 0.5 ? sg(v) : null; }} /><p class="small muted ex-cap">Numbers: your campaign's swing in each state so far.</p></>}
     foot={<button class="btn primary" onClick={next}>{i + 1 >= PH.length ? 'Polls close' : !L.snap && i === 2 && !L.deb ? 'To the television debate' : `On to phase ${i + 2}`}</button>}>
     <table class="ptable"><thead><tr><th>Agency</th><th>Sample</th><th>JPP</th><th>RDP</th><th>LM</th><th>Others</th><th>Seats JPP+ / RDP+</th></tr></thead><tbody>
-      {pp.map(p => <tr><td>{X.FIRMS[p.firm].n}</td><td>{p.n.toLocaleString('en-IN')} ±{p.moe}</td><td>{p.sh.jpp}</td><td>{p.sh.rdp}</td><td>{p.sh.lm}</td><td>{Math.round((p.sh.bnp + p.sh.reg + p.sh.oth) * 10) / 10}</td><td><b>{p.seat.jpp}</b> / {p.seat.rdp}</td></tr>)}
+      {pp.map(p => <tr><td>{X.FIRMS[p.firm].n}</td><td>{p.n.toLocaleString('en-IN')} ±{p.moe}</td><td>{(+p.sh.jpp).toFixed(1)}</td><td>{(+p.sh.rdp).toFixed(1)}</td><td>{(+p.sh.lm).toFixed(1)}</td><td>{(p.sh.bnp + p.sh.reg + p.sh.oth).toFixed(1)}</td><td><b>{p.seat.jpp}</b> / {p.seat.rdp}</td></tr>)}
     </tbody></table>
     <p class="small muted">Polls carry each agency's house effect and margin of error. Your war room projects JPP and allies at {X.allySeats(G, pr.tot)}, RDP and allies at {X.foeSeats(G, pr.tot)}.</p>
   </Board>;
@@ -589,7 +589,7 @@ function PollsTab({ G }) {
       <TrackChart polls={np} keys={['jpp', 'rdp', 'lm']} lo={0} hi={50} t0={t0} t1={Math.max(G.turn, t0 + 2)} />
       <div class="legend"><span><i style={{ background: P('jpp').col }} />JPP</span><span><i style={{ background: P('rdp').col }} />RDP</span><span><i style={{ background: P('lm').col }} />LM</span><span class="muted">Dots: single polls. Lines: average.</span></div>
       <table class="ptable"><thead><tr><th>When</th><th>Agency</th><th>n</th><th>JPP</th><th>RDP</th><th>LM</th><th>Seats JPP+</th></tr></thead><tbody>
-        {np.slice(-7).reverse().map(p => <tr><td>{turnInfo(Math.min(p.t, 30)).start}{p.kind === 'camp' ? ` (ph ${p.ph})` : ''}</td><td>{X.FIRMS[p.firm].n}</td><td>{p.n.toLocaleString('en-IN')}</td><td>{p.sh.jpp}</td><td>{p.sh.rdp}</td><td>{p.sh.lm}</td><td>{p.seat.jpp}</td></tr>)}
+        {np.slice(-7).reverse().map(p => <tr><td>{turnInfo(Math.min(p.t, 30)).start}{p.kind === 'camp' ? ` (ph ${p.ph})` : ''}</td><td>{X.FIRMS[p.firm].n}</td><td>{p.n.toLocaleString('en-IN')}</td><td>{(+p.sh.jpp).toFixed(1)}</td><td>{(+p.sh.rdp).toFixed(1)}</td><td>{(+p.sh.lm).toFixed(1)}</td><td>{p.seat.jpp}</td></tr>)}
       </tbody></table>
     </div>
     <div>

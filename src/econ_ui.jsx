@@ -239,9 +239,9 @@ function EconTab({ G }) {
         <div class="mrow"><span>Ten-year bond yield</span><b>{e.yld.toFixed(2)}%</b></div>
         <div class="mrow"><span>Bad loans</span><b class={e.bank < 45 ? 'bad' : ''}>{r1((100 - e.bank) / 6)}%</b></div>
         <div class="mrow"><span>Crude oil</span><b>${Math.round(e.oil)}</b></div>
-        <div class="mrow"><span>RBI Governor</span><b>{CHARS[gov].n.replace('Dr. ', '')}</b></div>
+        <div class="mrow"><span>Reserve Bank Governor</span><b>{CHARS[gov].n.replace('Dr. ', '')}</b></div>
         <div class="mrow"><span>Her view of you</span><b>{gov === 'iyer' ? relWord(G.rel.iyer || 0) : 'Pliant'}</b></div>
-        <div class="mrow"><span>RBI credibility</span><Bar v={e.cred} /><b>{Math.round(e.cred)}</b></div>
+        <div class="mrow"><span>Bank credibility</span><Bar v={e.cred} /><b>{Math.round(e.cred)}</b></div>
       </div>
       <div><div class="kicker">Public approval</div>
         {Object.entries(BLOCS).map(([k, [n]]) => <div class="mrow"><span>{n}</span><Bar v={G.blocs[k]} /><b>{pct(G.blocs[k])}</b></div>)}

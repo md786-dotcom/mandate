@@ -5,12 +5,13 @@ place: Panchavati, late evening
 ---
 : The proposal is four pages long. By nine o'clock it has been read aloud on every channel in Indrapur.
 @dubey: A President. Directly elected. And whom, Arvind-ji, do you imagine the people will elect? You, I suppose.
-@neha: Elango has called twice. He says a President from Indrapur will never understand Dakshina, and he wants to know what is in it for the states.
+?!neha_gone @neha: Elango has called twice. He says a President from Indrapur will never understand Dakshina, and he wants to know what is in it for the states.
+?neha_gone @desai: Elango has called twice. He says a President from Indrapur will never understand Dakshina, and he wants to know what is in it for the states.
 @shekhawat: The Prime Minister has discovered he cannot win in Parliament, so now he wants to abolish it. We will fight this in every street in Avanti.
 @nandini: You used to say the office should be bigger than the man. Is this the office getting bigger, Arvind, or the man?
 * "A strong office for a weak coalition. That is all this is." | rf.sup+4 old+2 @nandini-5
   news: "A strong office for a fragile country" | Kashyap defended his presidency plan, saying coalitions had made every Prime Minister a hostage.
-* "Tell Elango the states will choose the Vice-President." | tr.dsk+8 rf.sup+2 old-3 -> elango
+* "Tell Elango the states will choose the Vice-President." | tr.dsk+8 rf.sup+2 old-3 | -> elango
 * "Let them march. People are tired of hung Parliaments." | rf.sup+6 rf.calm-10 @shekhawat-10 free-2
   news: "The people are tired of hung Parliaments" | The Prime Minister dismissed opposition threats of street protests as the RDP announced a national campaign.
 --- elango
@@ -26,7 +27,8 @@ place: Central Hall, Parliament House
 : The Rajya Sabha's red benches are half empty when the news arrives. Within the hour they are full.
 @shekhawat: Seventy of my members sit in that House, chosen by the states. The Prime Minister cannot outvote them, so he will abolish them. How very democratic.
 @goenka: Nobody outside these walls loves the upper house, Prime Minister. Nobody inside it will forgive you.
-@neha: The nominated members have asked to see you. All twelve. One of them is the country's most famous playback singer.
+?!neha_gone @neha: The nominated members have asked to see you. All twelve. One of them is the country's most famous playback singer.
+?neha_gone @desai: The nominated members have asked to see you. All twelve. One of them is the country's most famous playback singer.
 * "The House that blocks the people's bills has no right to exist." | rf.sup+5 @shekhawat-10 old+2
   news: Kashyap: upper house "blocks the people's will" | The Prime Minister said the Rajya Sabha had stalled eleven bills passed by the elected House.
 * "Meet the twelve. Promise them the arts will keep a voice." | rf.sup+2 rf.calm+5 free+1
@@ -35,13 +37,14 @@ place: Central Hall, Parliament House
 === rfp_fed
 bg: dinner
 title: The Thirteen Chairs
-place: Hyderabad House, Indrapur
+place: Union House, Indrapur
 ---
 : Dinner for thirteen Chief Ministers. The seating plan alone took the Protocol Department a week.
 @elango: Dakshina pays four rupees to Indrapur for every one it gets back. A new compact, you say? Start there.
 @yadav: And Madhyadesh feeds this country, Prime Minister. If the south keeps its money, who pays for the heartland's schools?
 @savitri: Purvanchal has no taxes to keep. Whatever you sign, sign it for the poor states, or do not expect us at the next dinner.
-@neha: Every one of them will vote on ratification. Every one of them is counting.
+?!neha_gone @neha: Every one of them will vote on ratification. Every one of them is counting.
+?neha_gone @desai: Every one of them will vote on ratification. Every one of them is counting.
 * "Nobody leaves this table poorer than they came." | treas-0.3 rf.sup+3 tr.dsk+4 @savitri+8 @yadav+5
 * "Elango is right. The states that earn should keep more." | tr.dsk+10 @elango+10 @yadav-10 st.mad-1
 * "The Union comes first. Then we talk about money." | @elango-10 tr.dsk-6 old+3 st.mad+1
@@ -50,7 +53,7 @@ place: Hyderabad House, Indrapur
 === rfp_pr
 bg: office
 title: The Arithmetic
-place: JPP Headquarters, Akbar Road
+place: JPP Headquarters, Indrapur
 ---
 : Goenka has the projections on a single sheet of paper. He does not offer it. He reads it to you.
 @goenka: Thirty-one per cent of the vote, two hundred and thirty-eight seats. Under your system, Prime Minister, one hundred and seventy. You are asking our MPs to vote themselves out of a job.
@@ -82,7 +85,8 @@ title: The Last Word
 place: Panchavati, 23:10
 ---
 : Neha has not sat down. She stands by the window with her coat still on.
-@neha: Sir, I have served four Prime Ministers. None of them asked me to draft this. I have drafted it. I would like it noted that I advised against it.
+?!neha_gone @neha: Sir, I have served four Prime Ministers. None of them asked me to draft this. I have drafted it. I would like it noted that I advised against it.
+?neha_gone @desai: Sir, I have served four Prime Ministers. None of them asked me to draft this. I have drafted it. I would like it noted that I advised against it.
 @dubey: The judges have had their century. Parliament is the people. It is very simple, Arvind-ji, and very overdue.
 @zoya: The Herald will run one word on its front page tomorrow, Prime Minister. I am still choosing which one.
 ?emergency @nandini: Under an Emergency, Arvind. Do you know how this will read in twenty years?
@@ -99,7 +103,8 @@ place: Shivaji Chowk, Saagarpur
 : A street theatre troupe is performing outside the metro station: an MP, fat and asleep, carried off on a cot by his voters. The crowd loves it.
 @pal: They are already printing the petitions, Prime Minister. In my constituency they are printing them against me. I told them: good, keep me honest.
 @dubey: Eighty of our MPs have asked to see me this week. Eighty. They want to know whether their own Prime Minister has put a price on their heads.
-@neha: Youth turnout groups have called it the most popular reform in a generation. The JPP parliamentary party has called a meeting.
+?!neha_gone @neha: Youth turnout groups have called it the most popular reform in a generation. The JPP parliamentary party has called a meeting.
+?neha_gone @desai: Youth turnout groups have called it the most popular reform in a generation. The JPP parliamentary party has called a meeting.
 * "An MP who fears the voters is an MP doing his job." | rf.sup+6 pop+3 old-4
   news: "An MP who fears the voters is doing his job" | Kashyap's recall plan is wildly popular outside Parliament and deeply unpopular inside it.
 * Meet the eighty MPs. Promise safeguards against frivolous petitions. | old+6 rf.sup-3 @dubey+5
@@ -123,10 +128,10 @@ place: Central Hall, Parliament House
 === rfx_protest
 bg: street
 title: The Streets Fill
-place: Rajpath, Indrapur
+place: Republic Avenue, Indrapur
 ---
-: The marchers have reached the barricades below North Block. The placards say what the Herald has been saying for months, only shorter.
-?rf_on_pres @shekhawat: No king for Avanti! Not a Mughal, not a British viceroy, and not a Kashyap!
+: The marchers have reached the barricades below the Secretariat. The placards say what the Herald has been saying for months, only shorter.
+?rf_on_pres @shekhawat: No king for Avanti! Not a sultan, not a viceroy, and not a Kashyap!
 ?rf_on_ovr @fatima: They are carrying copies of the Constitution, sir. Thousands of them. Pocket editions.
 ?rf_on_sec @shekhawat: The Prime Minister wants to tear up the Constitution our grandfathers bled for. Let him try it here.
 ?rf_on_fed @yadav: The heartland is on the road, Prime Minister. They think you are selling Madhyadesh to the south.
@@ -149,7 +154,8 @@ place: Chief Justice's chambers
 : The Chief Justice receives you in his chambers, not his court. Tea is served. Nothing is written down.
 @cj: I will not discuss a case that has not reached me. I will only remind you that the basic structure of the Constitution is not a doctrine. It is a promise.
 @cj: Parliament may amend almost anything, Prime Minister. Almost. Your draft walks very close to that word.
-@neha: The Attorney General believes the draft can be defended. She also believes in astrology.
+?!neha_gone @neha: The Attorney General believes the draft can be defended. She also believes in astrology.
+?neha_gone @desai: The Attorney General believes the draft can be defended. She also believes in astrology.
 * "I respect the Court. Tell me what would survive it." | @cj+15 rf.sup+2 ref+2
 * "The Court will rule on the law, not on my intentions." | @cj-5
 * "Parliament is sovereign, My Lord. Remember that when you rule." | @cj-20 old+3 free-2

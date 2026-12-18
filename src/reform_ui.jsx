@@ -149,7 +149,7 @@ function Consult({ G, sc, act, close }) {
     { sp: null, text: `Three months of hearings, rallies and talk shows. Public support for the ${ref.short.toLowerCase()} plan stands at ${Math.round(s)}%. ${hot >= 60 ? 'The streets are angry.' : hot >= 35 ? 'There are marches every weekend.' : 'The streets are quiet, for now.'}` },
     { sp: 'zoya', text: s >= 55 ? 'For once the country is ahead of Parliament, Prime Minister. My readers want this. Their MPs are the ones hesitating.' : s >= 40 ? 'The country has not made up its mind. Half my letters call you a reformer. The other half use words I cannot print.' : 'My readers are frightened, Prime Minister. They think you are rewriting the rules because you are losing the game.' },
     { sp: 'shekhawat', text: w0 ? 'The government has met us halfway. We will see if it stays there.' : 'The RDP will not lend its votes to this. Not unless the Prime Minister learns the meaning of the word compromise.' },
-    { sp: 'neha', text: 'The vote is next session. How do you want to spend the time we have?' }
+    { sp: G.flags.neha_gone ? 'desai' : 'neha', text: 'The vote is next session. How do you want to spend the time we have?' }
   ];
   const done = g => { g.rf.act.next = 'vote'; g.rf.act.consulted = 1; };
   const choices = [
@@ -170,7 +170,7 @@ function Court({ G, sc, act, close }) {
   const lines = [
     { sp: null, text: `Constitution Bench, thirteen judges. The ${ref.amendT} is challenged by ${R.id === 'ovr' ? 'every bar association in Avanti' : 'the opposition and eleven civil-society groups'}.` },
     { sp: 'cj', text: b.basic >= 0.6 ? 'The question before us is not whether Parliament may amend the Constitution. It is whether what remains is still the Constitution.' : 'The Court will examine whether the amendment touches the basic structure. It is a narrow question, and we will answer it narrowly.' },
-    { sp: 'neha', text: `The Attorney General puts our chances at ${pct((1 - risk) * 100)}. She would like to know if there is anything else she should know.` }
+    { sp: G.flags.neha_gone ? 'desai' : 'neha', text: `The Attorney General puts our chances at ${pct((1 - risk) * 100)}. She would like to know if there is anything else she should know.` }
   ];
   const mk = (text, fx, mult, res, extra = {}) => ({ text, fx, res, ...extra, contLabel: 'Hear the judgment', run: g => { g.rf.act.courtMult = mult; (extra.pre || (() => {}))(g); return res; } });
   const choices = [

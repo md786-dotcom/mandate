@@ -86,10 +86,12 @@ export const charName = id => CHARS[id]?.n || id;
 /* ---------- conditions & effects ---------- */
 export const cond = (G, c) => {
   if (!c) return true;
-  return c.split(/\s+/).every(t => {
+  return c.split(/[\s,]+/).filter(Boolean).every(t => {
     const neg = t.startsWith('!'); t = neg ? t.slice(1) : t;
     let v;
-    if (t.includes('=')) { const [k, val] = t.split('='); v = speakerId(G, k) === val; }
+    const rm = /^@(\w+)([<>])(-?\d+)$/.exec(t); // relationship test, e.g. @nandini>30
+    if (rm) { const r = G.rel[rm[1]] || 0; v = rm[2] === '>' ? r > +rm[3] : r < +rm[3]; }
+    else if (t.includes('=')) { const [k, val] = t.split('='); v = speakerId(G, k) === val; }
     else v = !!G.flags[t];
     return neg ? !v : v;
   });

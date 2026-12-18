@@ -77,7 +77,7 @@ function Desk({ G, open, act }) {
 }
 
 /* ---------- dialogue (story scenes) ---------- */
-function Dialogue({ G, sc, act, close }) {
+export function Dialogue({ G, sc, act, close }) {
   const [node, setNode] = useState('start');
   const [shown, setShown] = useState(1);
   const [log, setLog] = useState([]);
@@ -403,10 +403,11 @@ function Econ({ G }) {
 /* ---------- newspaper ---------- */
 function Paper({ p, onClose, label = 'To the desk' }) {
   const censored = false;
+  const SL = MODS.find(m => m.storyLink)?.storyLink;
   return <div class="overlay paperov"><div class="newspaper">
     <div class="mast"><span>{p.date}</span><h1>The Avanti Herald</h1><span>Indrapur · ₹5</span></div>
-    <div class="lead"><h2>{p.lead.h}</h2><p>{p.lead.l}</p></div>
-    <div class="ncols">{p.items.map(it => <div class="story"><h3>{it.h}</h3><p>{it.l}</p></div>)}</div>
+    <div class="lead"><h2>{p.lead.h}</h2><p>{p.lead.l}</p>{SL && h(SL, { p, it: p.lead, lead: 1 })}</div>
+    <div class="ncols">{p.items.map(it => <div class="story"><h3>{it.h}</h3><p>{it.l}</p>{SL && h(SL, { p, it })}</div>)}</div>
     <div class="nfoot"><span>Approval {pct(p.stats.appr)}</span><span>Growth {p.stats.gdp}%</span><span>Inflation {p.stats.inf}%</span><button class="btn primary" onClick={() => { sfx('page'); onClose(); }}>{label}</button></div>
   </div></div>;
 }

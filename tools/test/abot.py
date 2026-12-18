@@ -10,7 +10,22 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':844,'height':390})
         pg=await ctx.new_page(); errs=[]
-        pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)[:300])); pg.on('console',lambda m: m.type=='error' and errs.append(m.text[:200]))
+        pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)[:300])); pg.on('console',lambda m: m.type=='error' and 'status of 50' not in m.text and errs.append(m.text[:200]))
+        aistat={'ev':0,'bad':0,'err':0,'art':0}
+        if os.environ.get('AIMOCK'):
+            async def aihandle(route):
+                body=json.loads(route.request.post_data or '{}'); c=body.get('ctx',{}); t=c.get('turn',0)
+                if body.get('kind')=='article':
+                    aistat['art']+=1
+                    await route.fulfill(status=200,content_type='application/json',body=json.dumps({'ok':True,'data':{'byline':'By Meera Pillai, Indrapur','kicker':'Politics','paras':['INDRAPUR. Mock paragraph one about '+c.get('h','')+', long enough to count as a paragraph.','Mock paragraph two with a quote from Shekhawat, who was unimpressed by any of it.','Mock paragraph three on what happens next in Parliament.']}})); return
+                aistat['ev']+=1
+                await asyncio.sleep(rnd.uniform(0.2,3.0))
+                if t%5==4: aistat['err']+=1; await route.fulfill(status=500,body='{}'); return
+                if t%4==3: aistat['bad']+=1; await route.fulfill(status=200,content_type='application/json',body=json.dumps({'ok':True,'data':{'title':'Broken','lines':[{'sp':'neha','text':'only one line'}],'choices':'nope'}})); return
+                ev={'title':f'Mock situation {t}','place':'Indrapur','bg':['office','street','court','press','night'][t%5],'lines':[{'sp':None,'text':f'Session {c.get("session")}, topic {c.get("topic")}.'},{'sp':'neha','text':'Sir, something has come up.'},{'sp':'xyz','text':'Unknown speaker line.'},{'sp':'fin','text':'The numbers are not good.'},{'sp':'dubey','text':'Be careful, Arvind-ji.'}],
+                    'choices':[{'text':'Option A','fx':'farm+20 old-3 pc-9 +mock_a','h':f'Mock headline A {t}','l':'Lede A.'},{'text':'Option B','fx':'biz+2 treas-5 junk+4','h':f'Mock headline B {t}','l':'Lede B.'},{'text':'Option C','fx':'stab+1','h':'','l':''}]}
+                await route.fulfill(status=200,content_type='application/json',body=json.dumps({'ok':True,'data':ev}))
+            await pg.route('**/api/ai',aihandle)
         await pg.goto(os.environ.get('URL','http://localhost:8770/')); await pg.wait_for_timeout(1500)
         await pg.get_by_role('button',name='New game').click(); await pg.wait_for_timeout(300)
         seen=[]; n=0; lastturn=0
@@ -37,6 +52,8 @@ async def main():
             if await vis(pg,'.newspaper'):
                 if SHOTS and n<3: n+=1; await pg.screenshot(path=f'{out}/paper{G["t"]}.png')
                 await pg.locator('.newspaper .btn').click(); continue
+            if await vis(pg,'.aiwait'):
+                await pg.wait_for_timeout(400); continue
             if await vis(pg,'.dialogue'):
                 t=await pg.locator('.phead b').inner_text()
                 if await vis(pg,'.choice.cont'):
@@ -103,5 +120,6 @@ async def main():
             if await eb.count() and await eb.is_enabled(): await eb.click(); await pg.wait_for_timeout(100); continue
             print('STUCK desk', await pg.evaluate("()=>JSON.stringify({p:__E.pending(__G).map(s=>s.id),d:__G.done,f:Object.keys(__G.flags),docs:document.querySelectorAll('.doc').length,dialog:!!document.querySelector('.dialogue'),ov:[...document.querySelectorAll('.overlay')].map(o=>o.className)})")); await pg.screenshot(path=f'{out}/stuckdesk.png'); break
         print('SCENES',len(seen)); print('LOG',await pg.evaluate("()=>__G&&__G.log.slice(-12).map(l=>l.t+':'+l.s).join(' | ')"))
+        print('AI', json.dumps(aistat), await pg.evaluate("()=>__G&&__G.ai&&Object.entries(__G.ai.ev).map(([t,e])=>t+':'+e.src+':'+e.topic).join(' ')"))
         print('ERRORS',errs[:8]); await b.close()
 asyncio.run(main())

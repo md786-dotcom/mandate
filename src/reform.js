@@ -33,7 +33,7 @@ export const REFORMS = [
     chairs: [
       { id: 'dubey', line: 'A President must be strong, Arvind-ji, or why bother? Give me the pen and I will give you a throne.', note: 'A strong presidency. The Old Guard is delighted.', pos: [0, 0, 0.15], basic: 0.1, fx: 'old+6 ref-3 @dubey+10' },
       { id: 'fatima', line: 'If you want a President, build the cage first. Courts, Parliament, term limits. I will write the bars.', note: 'Checks and balances. Far safer in court.', pos: [0, -0.1, -0.2], basic: -0.2, fx: 'ref+5 free+2 @fatima+10' },
-      { id: 'haider', line: 'Every republic that tried this became either France or a junta. Let me show you the difference.', note: 'A scholar\u2019s draft. The public trusts it.', pos: [0, 0, -0.05], basic: -0.1, sup: 6, fx: '@haider+10' }
+      { id: 'haider', line: 'Every republic that tried this became either a strong republic or a junta. Let me show you the difference.', note: 'A scholar\u2019s draft. The public trusts it.', pos: [0, 0, -0.05], basic: -0.1, sup: 6, fx: '@haider+10' }
     ],
     clauses: [
       { k: 'term', t: 'Term of office', opts: [
@@ -189,7 +189,7 @@ export const REFORMS = [
     chairs: [
       { id: 'dubey', line: 'Judges are not elected, Arvind-ji. I have been elected eleven times. You see the difference.', note: 'Unlimited override. The Old Guard rallies.', pos: [0, 0, 0.1], fx: 'old+5 @dubey+10' },
       { id: 'thakur', line: 'Every week a court frees a man I arrested. Give Parliament the last word and the country will thank you.', note: 'Order first. Freedom pays.', pos: [0, 0.1, 0.1], fx: 'old+4 stab+2 free-2 @thakur+10' },
-      { id: 'haider', line: 'A narrow override, time-limited, debated in daylight. Canada has one. You might even defend it.', note: 'A narrow clause. Much safer in court.', pos: [0, -0.1, -0.15], basic: -0.15, sup: 5, fx: '@haider+10' }
+      { id: 'haider', line: 'A narrow override, time-limited, debated in daylight. Older democracies than ours have one. You might even defend it.', note: 'A narrow clause. Much safer in court.', pos: [0, -0.1, -0.15], basic: -0.15, sup: 5, fx: '@haider+10' }
     ],
     clauses: [
       { k: 'scope', t: 'How Parliament overrides', opts: [
@@ -260,7 +260,7 @@ export const REFORMS = [
       ] }
     ],
     news: ['THE SECOND REPUBLIC IS BORN', 'A new Constitution comes into force at midnight. The old one goes to the National Archives, under glass.'],
-    eff: G => 'Political capital was refilled to 15. ' + (G.flags.sr_civ ? 'Minorities and the south recoil; Himavat unrest rose.' : 'Minorities and the south embraced the new charter; Himavat unrest fell.'),
+    eff: G => 'Political capital was refilled to the maximum. ' + (G.flags.sr_civ ? 'Minorities and the south recoil; Himavat unrest rose.' : 'Minorities and the south embraced the new charter; Himavat unrest fell.'),
     epi: G => G.flags.sr_civ ? 'You founded the Second Republic on faith and heritage. Half the country celebrates its birthday. The other half does not leave the house that day.' : 'You founded the Second Republic as a civic, plural union. Schoolchildren learn your preamble by heart. Some of them even believe it.'
   }
 ];
@@ -416,7 +416,7 @@ const onEnact = {
   jud: G => { if (G.flags.cj_out) { G.rel.cj = 25; setCJ(G); E.addNews(G, 'Chief Justice Venkatachalam retires', `${CJ_NEW.n} is sworn in as Chief Justice. Five senior judges leave with his predecessor.`, 5); } },
   ovr: () => {},
   recall: G => {},
-  sec: G => { G.m.pc = 15; if (G.flags.sr_civ) E.applyFx(G, 'him+10 tr.dsk-15'); else E.applyFx(G, 'him-6 tr.dsk+8'); }
+  sec: G => { G.m.pc = 12; if (G.flags.sr_civ) E.applyFx(G, 'him+10 tr.dsk-15'); else E.applyFx(G, 'him-6 tr.dsk+8'); }
 };
 const setCJ = G => { Object.assign(CHARS.cj, G.flags.cj_out ? CJ_NEW : CJ_OLD); };
 // Council of States: five members per state for its ruling party
@@ -516,7 +516,8 @@ const PLACE = { committee: 'Cabinet Secretariat', draft: 'From: the Commission',
 const TITLE = { committee: 'Appoint the commission', draft: 'The draft amendment', consult: 'The country answers', vote: 'The vote in Parliament', states: 'Ratification by the states', ref: 'The referendum', court: 'Judgment day', enacted: 'The new order' };
 export const stageItem = (G, id, stage) => {
   const R = G.rf.act;
-  const sp = stage === 'draft' ? (R?.chair || 'neha') : SPK[stage];
+  const ps = G.flags.neha_gone ? 'desai' : 'neha';
+  const sp = stage === 'draft' ? (R?.chair || ps) : SPK[stage] === 'neha' ? ps : SPK[stage];
   return { id: 'rf_' + stage, kind: 'rf', stage, rid: id, title: `${REF[id].short}: ${TITLE[stage]}`, place: PLACE[stage], nodes: { start: { lines: [{ sp, text: '' }], choices: [] } } };
 };
 export { MAJ };

@@ -322,7 +322,7 @@ place: From: Sports Ministry
 turn: 20
 bg: night
 title: A General in Mehran
-place: Situation Room, South Block
+place: Situation Room, Ministry of Defence
 ---
 : 02:15. Mehran's army has taken its own capital. The civilian Prime Minister is under house arrest. Television there plays patriotic songs on a loop.
 ?strike : The new ruler is General Rashid Qadri, who commanded the air defences the night your jets struck the camp. He has never forgiven that night.

@@ -160,6 +160,7 @@ place: From: Disaster Management Authority
 
 === bonds
 turn: 18
+if: !eco_iyer_out
 bg: bank
 title: The Bond Market
 place: Reserve Bank of Avanti, Saagarpur

@@ -203,7 +203,7 @@ export const STORIES = [
   { id: 'rift', if: G => Math.min(G.fac.old, G.fac.ref, G.fac.pop) < 40, h: 'Cabinet rift spills into the open', l: 'Two ministers briefed against each other on the same evening. Oberoi called it "a government at war with itself".', dmg: 'mid-1 old-2 ref-2 pop-2', r: [['Summon both ministers and make them appear together', 'pc-1 old+2 ref+2 pop+2', 1], ['Pretend nothing happened', '', 0.2]] },
   { id: 'crime', if: () => true, h: 'Outrage over a custodial death in Indrapur', l: 'A twenty-year-old delivery worker died in a police station. His mother has been sitting outside it for two days.', dmg: 'work-1 youth-2 min-1', r: [['Suspend the officers and order a central inquiry', 'youth+1 work+1 old-1', 1], ['Wait for the police inquiry', 'old+1 youth-1', 0.3], ['Meet the mother', 'pc-1 youth+2 work+1 min+1', 1]] }
 ];
-const pickStory = G => { const ok = STORIES.filter(s => s.if(G)); const bad = ok.filter(s => !s.good); const pool = bad.length > 1 ? ok.filter(s => s.id !== 'crime') : ok; return pick(G, 'story' + G.turn, pool).id; };
+const pickStory = G => { const ok0 = STORIES.filter(s => s.if(G)), ok = ok0.filter(s => s.id !== G.el?.story?.id).length ? ok0.filter(s => s.id !== G.el?.story?.id) : ok0; const bad = ok.filter(s => !s.good); const pool = bad.length > 1 ? ok.filter(s => s.id !== 'crime') : ok; return pick(G, 'story' + G.turn, pool).id; };
 
 /* ---------- state: init, hooks ---------- */
 const initEl = G => {

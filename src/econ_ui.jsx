@@ -115,7 +115,7 @@ function Budget({ G, sc, act, close }) {
   const ok = () => {
     sfx('stamp');
     const ch = [];
-    for (const k of Object.keys(TAX)) if (tx[k] !== e.tax[k]) ch.push(`${TAX[k].n.split(',')[0].toLowerCase()} ${tx[k] > e.tax[k] ? 'raised' : 'cut'} to ${tx[k]}${TAX[k].u}`);
+    for (const k of Object.keys(TAX)) if (tx[k] !== e.tax[k]) ch.push(`${TAX[k].n.split(',')[0].replace(/^(?!GST)\w/, c => c.toLowerCase())} ${tx[k] > e.tax[k] ? 'raised' : 'cut'} to ${tx[k]}${TAX[k].u}`);
     for (const k of Object.keys(SPEND)) if ((b[k] || 0) !== (G.budget[k] || 0)) ch.push(`${SPEND[k].n.toLowerCase()} ${(b[k] || 0) > (G.budget[k] || 0) ? 'up' : 'down'}`);
     const yr = turnInfo(G.turn).start.split(' ')[1];
     act(g => {
@@ -225,7 +225,7 @@ function EconTab({ G }) {
           {Object.entries(TAX).map(([k, d]) => <tr><td>{d.n.split(',')[0]} <i>{e.tax[k]}{d.u}</i></td><td>{L(f.rev[k] * 3)}</td></tr>)}
           <tr><td>Other receipts</td><td>{L(f.rev.non * 3)}</td></tr>
           <tr class="tot"><td>Revenue</td><td>{L(f.revT * 3)}</td></tr>
-          <tr><td>Programmes</td><td>{L(f.spendT * 3)}</td></tr>
+          <tr><td>Programmes <i>defence programmes {L(f.spend.mil * 3)}</i></td><td>{L(f.spendT * 3)}</td></tr>
           <tr><td>Interest <i>{bp} paise per rupee</i></td><td class={bp > 45 ? 'bad' : ''}>{L(f.interest * 3)}</td></tr>
           <tr class="tot"><td>Deficit <i>{r1(f.defPct)}% of GDP</i></td><td class={f.defPct > 5.5 ? 'bad' : ''}>{L(f.deficit * 3)}</td></tr>
           <tr><td>Borrowing <i>{e.borrow}% of GDP</i></td><td>{L(f.borrowAmt * 3)}</td></tr>
@@ -240,7 +240,7 @@ function EconTab({ G }) {
         <div class="mrow"><span>Bad loans</span><b class={e.bank < 45 ? 'bad' : ''}>{r1((100 - e.bank) / 6)}%</b></div>
         <div class="mrow"><span>Crude oil</span><b>${Math.round(e.oil)}</b></div>
         <div class="mrow"><span>Reserve Bank Governor</span><b>{CHARS[gov].n.replace('Dr. ', '')}</b></div>
-        <div class="mrow"><span>Her view of you</span><b>{gov === 'iyer' ? relWord(G.rel.iyer || 0) : 'Pliant'}</b></div>
+        <div class="mrow"><span>{gov === 'iyer' ? 'Her view of you' : 'Stance'}</span><b>{gov === 'iyer' ? relWord(G.rel.iyer || 0) : 'Pliant'}</b></div>
         <div class="mrow"><span>Bank credibility</span><Bar v={e.cred} /><b>{Math.round(e.cred)}</b></div>
       </div>
       <div><div class="kicker">Public approval</div>
@@ -259,6 +259,7 @@ const deskItems = G => {
   const e = G.econ; if (!e) return [];
   const p = e.plan[G.turn]; if (!p) return [];
   const out = [];
+  // the one Union Budget for a Budget session with no story budget scene (term 2); the elections module no longer adds one
   if (G.turn > 15 && turnInfo(G.turn).budget && !Object.values(E.STORY).some(s => s.kind === 'budget' && s.turn === G.turn)) out.push({ id: 'ebudget' + G.turn, kind: 'budget', title: 'The Union Budget', place: 'Lok Sabha', turn: G.turn });
   if (TOPICS[p.topic]) {
     const T = TOPICS[p.topic](G), first = T.lines.find(l => l[0])?.[0];

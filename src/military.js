@@ -127,7 +127,7 @@ export const runTotal = G => Math.round(running(G).reduce((a, [, v]) => a + v, 0
 export const endSession = G => {
   const M = G.mil, def = G.budget?.def || 0, ch = CHIEFS[M.chief].t;
   // treasury
-  G.m.treas = r1(G.m.treas + runTotal(G));
+  if (!G.econ) G.m.treas = r1(G.m.treas + runTotal(G)); // with the economy module, fiscal() carries these costs
   // services
   for (const [s, S] of Object.entries(M.sv)) {
     S.r = clamp(S.r + (50 + def * 8 - S.r) * 0.1 - 0.5 + (S.mo - 55) * 0.04 + (ch === 'pro' ? 0.8 : 0) + (ch === 'loyal' ? -0.4 : 0) - (M.rec === 'big' && s === 'army' ? 0.5 : 0), 5, 100);
@@ -147,14 +147,13 @@ export const endSession = G => {
     if (p.left <= 0) deliver(G, p);
   }
   M.ind = clamp(M.ind + M.proj.filter(p => p.sup === 'dom').length * 1.5 - 0.5, 0, 100);
-  G.m.gdp = r1(G.m.gdp + (M.ind - 20) * 0.004);
   // threats
   const deter = avgEff(G) + (M.mob ? 10 : 0);
   const n1 = (rnd(G, 11) - 0.5) * 4, n2 = (rnd(G, 12) - 0.5) * 4;
-  M.thr.hl = clamp(M.thr.hl + 1.2 + (-(G.foreign.hl || 0)) / 40 - (deter - 55) / 8 - (M.dep.lungpa - 1) * 2.5 - (M.got.includes('roads') ? 1.5 : 0) - (G.flags.border_talks ? 1 : 0) + (45 - M.thr.hl) * 0.08 + n1, 5, 95);
-  M.thr.mh = clamp(M.thr.mh + 0.8 + (-(G.foreign.mh || 0)) / 40 - (deter - 55) / 8 - (M.dep.west - 1) * 2.5 - (M.got.includes('shield') ? 1.5 : 0) + (G.flags.strike ? 1 : 0) + (G.flags.covert ? 0.5 : 0) + (45 - M.thr.mh) * 0.08 + n2, 5, 95);
+  M.thr.hl = clamp(M.thr.hl + 0.6 + (-(G.foreign.hl || 0)) / 40 - (deter - 55) / 8 - (M.dep.lungpa - 1) * 2.5 - (M.got.includes('roads') ? 1.5 : 0) - (G.flags.border_talks ? 1 : 0) + (45 - M.thr.hl) * 0.11 + n1, 5, 95);
+  M.thr.mh = clamp(M.thr.mh + 0.2 + (-(G.foreign.mh || 0)) / 40 - (deter - 55) / 8 - (M.dep.west - 1) * 2.5 - (M.got.includes('shield') ? 1.5 : 0) + (G.flags.strike ? 1 : 0) + (G.flags.covert ? 0.5 : 0) + (45 - M.thr.mh) * 0.11 + n2, 5, 95);
   // insurgency
-  M.ins = clamp(M.ins + 1.2 - (M.dep.dan ? 4 : 0) - (M.got.includes('drones') ? 1 : 0) - (G.budget?.pol || 0) * 1 + (G.m.unemp - 8) * 0.3 - (G.flags.dan_talks ? 1.5 : 0), 5, 95);
+  M.ins = clamp(M.ins + 0.6 + (50 - M.ins) * 0.05 - (M.dep.dan ? 4 : 0) - (M.got.includes('drones') ? 1 : 0) - (G.budget?.pol || 0) * 1 + (G.m.unemp - 8) * 0.3 - (G.flags.dan_talks ? 1.5 : 0), 5, 95);
   if (M.dep.dan) E.applyFx(G, 'free-0.5 st.dan-0.3');
   if (M.dep.him) E.applyFx(G, 'stab+0.5 him+1');
   if (M.ins > 65) E.applyFx(G, 'stab-1 st.dan-0.5');
@@ -165,6 +164,7 @@ export const endSession = G => {
   const raw = (G.flags.emergency ? 20 : 0) + Math.max(0, 45 - M.civ) * 1.3 + Math.max(0, 45 - avgMo(G)) + (def <= -2 ? 8 : def === -1 ? 3 : 0) + (M.mob ? 4 : 0) + Math.max(0, 40 - avgEff(G)) * 0.8 + M.lost * 4
     + (G.m.stab < 35 ? 8 : 0) + (E.approval(G) < 35 ? 6 : 0) + (ch === 'proud' && (G.rel.grewal || 0) < -20 ? 8 : ch === 'pro' ? -10 : ch === 'loyal' ? -20 : 0);
   M.coup = Math.round(clamp(M.coup * 0.5 + raw * 0.5, 0, 100));
+  M.lost = Math.max(0, r1(M.lost - 0.1));
   if (M.mob) { M.mob--; if (!M.mob) E.addNews(G, 'Mobilisation ends; troops return to barracks', 'Reservists were released after the stand-down order.', 1); }
   // headlines when things cross lines
   const H = M.hl || (M.hl = {});
@@ -199,6 +199,7 @@ const CRISES = [
 export const startSession = G => {
   const M = G.mil;
   M.used = 0; M.q = [];
+  if (G.turn > 1) G.m.gdp = r1(G.m.gdp + (M.ind - 20) * 0.004); // after the economy's step, so it is not overwritten
   for (const f of Object.keys(G.flags)) if (f.startsWith('mop_')) delete G.flags[f];
   if (G.turn < 3) { sync(G); return; }
   const last = Math.max(0, ...Object.values(M.seen));
@@ -322,7 +323,7 @@ export const ORD = {
     note(G, `Recruitment changed to ${REC[k].n}.`);
   },
   honour: G => { spend(G, 1, 0); E.applyFx(G, `mil.civ+8 old+3 ${G.mil.chief === 'grewal' ? '@grewal+12' : ''} mil.army.mo+2`); E.addNews(G, `Army Chief ${CHARS[G.mil.chief].n} decorated`, 'The Prime Minister pinned the medal himself at the Republic Day investiture.', 1); note(G, 'Decorated the Army Chief.'); },
-  pay: G => { spend(G, 1, 0.3); E.applyFx(G, 'mil.mo+7 mil.civ+5 old+2 farm+1'); E.addNews(G, 'Arrears of the defence pay commission cleared', 'Fourteen lakh soldiers and veterans will be paid by Diwali.', 2); note(G, 'Cleared defence pay arrears.'); },
+  pay: G => { G.mil.paidT = G.turn; spend(G, 1, 0.3); E.applyFx(G, 'mil.mo+7 mil.civ+5 old+2 farm+1'); E.addNews(G, 'Arrears of the defence pay commission cleared', 'Fourteen lakh soldiers and veterans will be paid by Diwali.', 2); note(G, 'Cleared defence pay arrears.'); },
   replace: (G, id) => { spend(G, 2, 0); replaceChief(G, id, false); },
   mobilise: G => {
     spend(G, 2, 0.4); G.mil.mob = 2;

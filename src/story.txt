@@ -1160,6 +1160,7 @@ place: Kherpa, Himavat
 
 === reserves
 turn: 12
+if: !eco_iyer_out
 kind: memo
 title: The Reserve Bank's Surplus
 place: From: Finance Ministry

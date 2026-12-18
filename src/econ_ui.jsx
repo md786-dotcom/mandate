@@ -262,11 +262,13 @@ const deskItems = G => {
   if (G.turn > 15 && turnInfo(G.turn).budget && !Object.values(E.STORY).some(s => s.kind === 'budget' && s.turn === G.turn)) out.push({ id: 'ebudget' + G.turn, kind: 'budget', title: 'The Union Budget', place: 'Lok Sabha', turn: G.turn });
   if (TOPICS[p.topic]) {
     const T = TOPICS[p.topic](G), first = T.lines.find(l => l[0])?.[0];
-    out.push({ id: `eco${G.turn}_${p.topic}`, kind: 'econpol', topic: p.topic, title: T.title, place: T.place, turn: G.turn, nodes: { start: { lines: first ? [{ sp: first }] : [], choices: [] } } });
+    if (!p.tt) { p.tt = T.title; p.tp = T.place; } // keep the card's title fixed once shown, even after the choice changes the numbers
+    out.push({ id: `eco${G.turn}_${p.topic}`, kind: 'econpol', topic: p.topic, title: p.tt, place: p.tp, turn: G.turn, nodes: { start: { lines: first ? [{ sp: first }] : [], choices: [] } } });
   }
   if (p.event && EVENTS[p.event]) {
     const V = EVENTS[p.event](G);
-    out.push({ id: `eve${G.turn}_${p.event}`, kind: 'ecoevent', ev: p.event, title: V.title, place: 'From: ' + V.from, turn: G.turn, nodes: { start: { lines: V.sp ? [{ sp: V.sp }] : [], choices: [] } } });
+    if (!p.et) p.et = V.title;
+    out.push({ id: `eve${G.turn}_${p.event}`, kind: 'ecoevent', ev: p.event, title: p.et, place: 'From: ' + V.from, turn: G.turn, nodes: { start: { lines: V.sp ? [{ sp: V.sp }] : [], choices: [] } } });
   }
   return out;
 };

@@ -38,6 +38,7 @@ export function pickTopic(G) {
   const w = Object.fromEntries(TOPICS.map(t => [t, recent.includes(t) ? 0 : 1]));
   const m = G.m;
   if (m.inf > 6.5 || m.unemp > 9 || m.treas < 0) w.economy *= 3;
+  if (G.econ?.plan?.[G.turn]?.topic) w.economy *= 0.1; // the economy desk already brings an economic meeting this session
   if (m.him > 62) w.security *= 3;
   if (Math.min(...Object.values(G.trust)) < 45) w.coalition *= 3;
   if (m.free < 55) w.press *= 2.5;

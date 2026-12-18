@@ -316,7 +316,7 @@ export const endSession = G => {
   m.him = clamp(m.him + (G.flags.him_hard ? 1.5 : 0) - (G.flags.him_talks ? 2 : 0) - (G.flags.accord ? 3 : 0) + (50 - m.him) * 0.04, 0, 100);
   for (const p of Object.keys(G.trust)) G.trust[p] = clamp(G.trust[p] - 1, 0, 100);
   const appr = approval(G);
-  m.pc = clamp(m.pc + clamp(3 + Math.round((appr - 45) / 10), 1, 5), 0, 12);
+  m.pc = clamp(m.pc + clamp(3 + Math.round((appr - 45) / 10), 1, 5), 0, 15);
   for (const md of MODS) md.endSession?.(G, { before });
   // newspaper
   const paper = makePaper(G, before);

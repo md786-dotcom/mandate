@@ -330,6 +330,8 @@ async def main():
                         await pg.get_by_role('button',name='Back to Parliament').click()
                     elif await pg.get_by_role('button',name='Let it die').count():
                         await pg.get_by_role('button',name='Let it die').click()
+                    elif await pg.get_by_role('button',name='No capital left to call a vote').count():
+                        await pg.get_by_role('button',name='Withdraw').click()
                     elif await pg.get_by_role('button',name='Call the vote').count():
                         if await pg.get_by_role('button',name='Three-line whip (1)').count() and await pg.get_by_role('button',name='Three-line whip (1)').is_enabled(): await pg.get_by_role('button',name='Three-line whip (1)').click()
                         await pg.get_by_role('button',name='Call the vote').click()

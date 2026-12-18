@@ -1,6 +1,7 @@
 // Elections module: state assembly campaigns, the Lok Sabha campaign, pollsters,
 // media and communications, and the second term. Model and data live here; screens in elections_ui.jsx.
 import * as E from './engine.js';
+import { MODS } from './registry.js';
 import { PARTIES, STATES, SORDER, BLOCS, CHARS, STATE_POLLS, CHAPTERS, MAJ } from './world.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -145,7 +146,7 @@ export const lsModel = (G, c = {}) => {
     for (const p of mine) { const e = deals[p].eff; J += sh[p] * e; blk.rdp = (blk.rdp || 0) + sh[p] * (1 - e) * 0.4; blk.oth = (blk.oth || 0) + sh[p] * (1 - e) * 0.6; delete blk[p]; }
     let R = blk.rdp || 0; delete blk.rdp;
     for (const p of theirs) { R += sh[p] * 0.72; blk.oth = (blk.oth || 0) + sh[p] * 0.28; delete blk[p]; }
-    const seats = E.seatsFrom({ J, R, ...blk }, STATES[st].ls);
+    const seats = E.seatsFrom({ J, R, ...blk }, STATES[st].ls, MODS.reduce((k, md) => md.seatPower?.(G, st) || k, 3));
     const out = {};
     let j = seats.J || 0;
     for (const p of mine) { const f = deals[p].st[st] / STATES[st].ls; const strike = clamp((sh[p] / f) / (sh.jpp / Math.max(0.05, 1 - f)), 0.6, 1.3); const n = Math.min(j, Math.round(j * f * strike)); out[p] = n; j -= n; }

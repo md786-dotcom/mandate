@@ -1,13 +1,11 @@
 import { h, Fragment } from 'preact';
 import { useState } from 'preact/hooks';
-import { register } from './registry.js';
+import { register, MODS } from './registry.js';
 import { PARTIES, PORDER, STATES, SORDER, BLOCS, CHARS, FACTIONS, STATE_POLLS, MAJ, turnInfo } from './world.js';
 import { MAP, COAST, LABEL } from './mapdata.js';
 import { Rich, Bar, Hints, pct, money, Portrait, SceneBg, Hemicycle, E, sfx } from './ui.jsx';
 import * as X from './elections.js';
 import css from './elections.css';
-import ELX from './elections.txt';
-E.loadStory(ELX);
 
 if (typeof document !== 'undefined') { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }
 
@@ -515,6 +513,7 @@ function finishLs(g, l, joined) {
   const A = X.allySeats(g, R.tot) + joined.reduce((a, p) => a + (p === 'oth' ? l.ind || 0 : R.tot[p] || 0), 0);
   const outcome = (R.tot.jpp || 0) >= MAJ ? 'majority' : A >= MAJ ? 'coalition' : 'defeat';
   g.final = { tot: R.tot, by: R.by, gov: A, bloc: X.allySeats(g, R.tot), allies, joined: joined.filter(p => p !== 'oth'), outcome, snap: l.snap, term: g.term };
+  for (const md of MODS) md.election?.(g, g.final, l.st || {}); // e.g. a presidential vote after the reform
   E.log(g, `General election: JPP ${R.tot.jpp} seats, government ${outcome === 'defeat' ? 'defeated' : 'formed with ' + A}.`);
   g.phase = 'results';
 }
@@ -544,11 +543,12 @@ function Results({ G, act }) {
   const win = r.outcome !== 'defeat';
   const next = () => { sfx('bell'); act(g => { const f = g.final; if (f.outcome !== 'defeat' && f.snap && !(g.term === 1 && g.turn >= 13)) X.continueAfterSnap(g, f); else if (f.outcome !== 'defeat' && g.term === 1) X.startTerm2(g, f); else g.phase = 'ending'; }); };
   const label = win && r.snap && !(G.term === 1 && G.turn >= 13) ? 'Return to Panchavati' : win && G.term === 1 ? 'Take the oath' : 'Epilogue';
-  return <Board bg={win ? 'hall' : 'home'} kicker={r.snap ? 'Snap election · Result' : 'Counting day · Result'} title={r.outcome === 'majority' ? 'The JPP wins a majority on its own' : r.outcome === 'coalition' ? `A government of ${r.gov}, with your partners` : 'The JPP is defeated'}
+  return <Board bg={win ? 'hall' : 'home'} kicker={r.snap ? 'Snap election · Result' : 'Counting day · Result'} title={r.pres ? (r.pres.win ? (r.pres.lsWin ? 'Re-elected President, with the House' : 'Re-elected President, without the House') : 'Shekhawat wins the presidency') : r.outcome === 'majority' ? 'The JPP wins a majority on its own' : r.outcome === 'coalition' ? `A government of ${r.gov}, with your partners` : 'The JPP is defeated'}
     sub={win ? (G.term === 1 && !r.snap ? 'A second term begins in June.' : r.snap ? 'The new House will serve out the term.' : 'The country has asked you to stay.') : 'Rudra Pratap Shekhawat will be Prime Minister.'}
     side={<><Hemicycle seats={r.tot} order={ord} total={543} colors={COLS} majority={`${r.gov} / ${MAJ}`} />
       <div class="legend col">{ord.filter(p => r.tot[p]).map(p => <span><i style={{ background: P(p).col }} />{P(p).name} <b>{r.tot[p]}</b>{(G.ls[p] || 0) !== r.tot[p] ? <span class="muted"> ({sg(r.tot[p] - (G.ls[p] || 0)).replace(/\.0$/, '')})</span> : ''}{al.includes(p) && p !== 'jpp' ? ' ally' : jn.includes(p) ? ' joined' : ''}</span>)}</div></>}
     foot={<button class="btn primary resultsgo" onClick={next}>{label}</button>}>
+    {r.note && <p class="lede">{r.note}</p>}
     <div class="ex-res">
       {r.by && <MiniMap fill={s => { const t = r.by[s]; return al.reduce((a, p) => a + (t[p] || 0), 0) > STATES[s].ls / 2 ? PARTIES.jpp.col : P(Object.entries(t).sort((a, b) => b[1] - a[1])[0][0]).col; }} txt={s => { const t = r.by[s]; return al.reduce((a, p) => a + (t[p] || 0), 0) + '/' + STATES[s].ls; }} />}
       <div>

@@ -325,7 +325,7 @@ function Vote({ G, bill, act, close }) {
             {r.p === 'jpp' && <button class="btn small" disabled={deals.whip || G.m.pc < 1} onClick={() => { spendPC(1); setDeals({ ...deals, whip: 1 }); sfx('click'); }}>{deals.whip ? 'Whip issued' : 'Three-line whip (1)'}</button>}</td></tr>; })}
       </tbody></table>
       <Tally t={lsT} label="Lok Sabha forecast" />{!bill.money && !rsT.skip && <Tally t={rsT} label="Rajya Sabha forecast" />}
-      <div class="sfoot"><button class="btn ghost" onClick={close}>Withdraw</button><button class="btn" disabled={deals.amended} onClick={() => { sfx('click'); setDeals({ ...deals, amended: 1 }); }}>{deals.amended ? 'Bill watered down' : 'Water down the bill'}</button><button class="btn primary" onClick={callVote}>Call the vote</button></div>
+      <div class="sfoot"><button class="btn ghost" onClick={close}>Withdraw</button><button class="btn" disabled={deals.amended} onClick={() => { sfx('click'); setDeals({ ...deals, amended: 1 }); }}>{deals.amended ? 'Bill watered down' : 'Water down the bill'}</button><button class="btn primary" disabled={G.m.pc < 1} onClick={callVote}>{G.m.pc < 1 ? 'No capital left to call a vote' : 'Call the vote'}</button></div>
     </>}
     {stage !== 'lobby' && <div class="results">
       {res.ls && <Tally t={res.ls} label="Lok Sabha" />}

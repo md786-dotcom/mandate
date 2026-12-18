@@ -204,6 +204,55 @@ async def try_propose(pg,pol):
                 print('PROPOSED', t.split('\n')[0]); return True
     return False
 
+async def parl_sheet(pg,pol,rnd,out,step):
+    """new bill flow: lobbying meetings, the division, Rajya Sabha, states, court, result"""
+    if await vis(pg,'.pv-meet'):
+        if await btn(pg,'Continue'): return True
+        if await btn(pg,'Leave the room'): return True
+        ch=[c for c in await pg.locator('.pv-meet .choice').all() if await c.is_enabled()]
+        txt=[await c.inner_text() for c in ch]
+        pick=None
+        if pol=='bad': pick=len(ch)-1 if rnd.random()<0.5 else [i for i,t in enumerate(txt) if 'Lean on' in t or 'Threaten' in t][:1] or None
+        elif pol=='mix': pick=rnd.randrange(len(ch))
+        else:
+            for key in ['Accept the trade','Appeal to principle']:
+                ix=[i for i,t in enumerate(txt) if key in t]
+                if ix: pick=ix[0]; break
+        if isinstance(pick,list): pick=pick[0]
+        if pick is None: pick=0
+        if SHOTS: await pg.screenshot(path=f'{out}/pv_meet{step}.png')
+        await ch[pick].click(); return True
+    if await vis(pg,'.pv-lobby'):
+        pc=await pg.evaluate("()=>__G.m.pc")
+        left=int((await pg.locator('.pv-meta b').first.inner_text()).strip())
+        if pol!='bad' and left>1 and pc>=4:
+            ms=[b for b in await pg.locator('.pv-row .btn',has_text='Meet').all() if await b.is_enabled()]
+            und=[]
+            for b in ms:
+                row=b.locator('xpath=../..')
+                t=await row.inner_text()
+                if 'Undecided' in t or 'abstain' in t: und.append(b)
+            pool=und or (ms if pol=='mix' else [])
+            if pool: await pool[0 if pol!='mix' else rnd.randrange(len(pool))].click(); return True
+        if pc>=3 and await btn_ok(pg,'Three-line whip (1)'): await pg.get_by_role('button',name='Three-line whip (1)').click(); return True
+        if SHOTS: await pg.screenshot(path=f'{out}/pv_lobby{step}.png')
+        if await btn(pg,'Call the division'): return True
+        await btn(pg,'Withdraw'); return True
+    if await vis(pg,'.pv-div'):
+        if await btn(pg,'Skip'): return True
+        if await btn(pg,'Continue'): return True
+        await pg.wait_for_timeout(300); return True
+    if await vis(pg,'.pv-jointask'):
+        if pol!='bad' and await btn(pg,'Joint sitting (2 capital)'): return True
+        await btn(pg,'Let it die'); return True
+    if await vis(pg,'.pv-done'):
+        if SHOTS: await pg.screenshot(path=f'{out}/pv_done{step}.png')
+        await btn(pg,'Back to Parliament'); return True
+    if await vis(pg,'.pv-states') and await btn(pg,'Skip'): return True
+    pb=pg.locator('.pv-card .btn.primary')
+    if await pb.count() and await pb.first.is_enabled(): await pb.first.click(); return True
+    await pg.wait_for_timeout(300); return True
+
 async def main():
     os.makedirs(out,exist_ok=True)
     async with async_playwright() as p:
@@ -319,6 +368,8 @@ async def main():
             if await vis(pg,'.rfsheet'):
                 if await rf_sheet(pg,pol,rnd,out,step): continue
                 stuck=True; break
+            if await vis(pg,'.sheet.pv'):
+                await parl_sheet(pg,pol,rnd,out,step); continue
             if await vis(pg,'.sheet h2'):
                 h=await pg.locator('.sheet h2').first.inner_text()
                 for name in ['Back to the desk','To the campaign','Announce the alliance','Face the vote']:
@@ -374,6 +425,9 @@ async def main():
             # parliament: introduce bills when on desk with nothing left
             if G and G['slots']>1 and G['pc']>=3 and G['ph']=='desk':
                 await pg.locator('.nav button',has_text='Parliament').click()
+                if pol!='bad':
+                    for ob in await pg.locator('.obl .btn').all():
+                        if await ob.is_enabled() and await pg.evaluate("()=>__G.m.treas")>-2: await ob.click(); await pg.wait_for_timeout(40)
                 bills=[x for x in await pg.locator('.bill .btn').all() if await x.is_enabled()]
                 if bills:
                     await bills[rnd.randrange(min(len(bills),6))].click(); continue

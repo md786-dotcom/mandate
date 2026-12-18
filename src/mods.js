@@ -5,3 +5,4 @@ import './story2.js';
 import './econ_ui.jsx';
 import './reform_ui.jsx';
 import './elections_ui.jsx';
+import './parl_ui.jsx';

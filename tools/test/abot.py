@@ -1,10 +1,87 @@
 import asyncio, os, sys, json, random
 from playwright.async_api import async_playwright
-# abot.py outdir seed policy(good|bad|mix|emerg) [shots]
+# abot.py outdir seed policy(good|bad|mix|emerg|reform) [shots]
 out=sys.argv[1]; seed=int(sys.argv[2]); pol=sys.argv[3]; SHOTS=len(sys.argv)>4
 rnd=random.Random(seed)
 async def vis(pg,sel):
     l=pg.locator(sel); return await l.count()>0 and await l.first.is_visible()
+
+REFORM_ORDER=['pr','recall','fed','rs','jud','pres','ovr','sec']
+async def btn_ok(pg,name):
+    b=pg.get_by_role('button',name=name)
+    return await b.count() and await b.first.is_visible() and await b.first.is_enabled()
+async def rf_sheet(pg,pol,rnd,out,step):
+    S=pg.locator('.rfsheet').first
+    for name in ['Back to the desk']:
+        if await btn_ok(pg,name): await pg.get_by_role('button',name=name).first.click(); return True
+    if await btn_ok(pg,'Back to the drafting table'):
+        fails=await pg.evaluate("()=>__G.rf.act?__G.rf.act.fails||0:0")
+        await pg.get_by_role('button',name='Let it die' if fails>=2 else 'Back to the drafting table').first.click(); return True
+    prim=pg.locator('.rffoot .btn.primary')
+    if await vis(pg,'.rfchairs'):
+        cs=pg.locator('.rfchair'); n=await cs.count()
+        await cs.nth(rnd.randrange(n) if pol=='mix' else 2 if pol=='reform' else 0).click(); await prim.click(); return True
+    if await vis(pg,'.rfdraft'):
+        cls=pg.locator('.rfclause'); n=await cls.count()
+        for i in range(n):
+            o=cls.nth(i).locator('.mchoice'); k=await o.count()
+            j=rnd.randrange(k) if pol=='mix' else 0
+            await o.nth(j).click()
+        if SHOTS: await pg.screenshot(path=f'{out}/rf_draft{step}.png')
+        await prim.click(); return True
+    if await vis(pg,'.rfstates'):
+        for _ in range(8):
+            ok=await pg.evaluate("()=>document.querySelector('.rfcount .good')!==null")
+            if ok: break
+            bs=[b for b in await pg.locator('.rfst .btn').all() if await b.is_enabled()]
+            tr=await pg.evaluate("()=>__G.m.treas")
+            bs=[b for b in bs if tr>0.5 or 'Favour' in (await b.inner_text())]
+            if not bs: break
+            await bs[0].click(); await pg.wait_for_timeout(40)
+        if SHOTS: await pg.screenshot(path=f'{out}/rf_states{step}.png')
+        await prim.click(); return True
+    if await vis(pg,'.rfsheet.vote'):
+        if not await prim.is_enabled():
+            await pg.get_by_role('button',name='Let it rest a session').click(); return True
+        if await btn_ok(pg,'Three-line whip (1)') and await pg.evaluate("()=>__G.m.pc")>=2: await pg.get_by_role('button',name='Three-line whip (1)').click()
+        for _ in range(10):
+            txt=await pg.locator('.rfsheet .tally').all_inner_texts()
+            if all('Carried' in t or 'Abolished' in t for t in txt): break
+            pc=await pg.evaluate("()=>__G.m.pc"); tr=await pg.evaluate("()=>__G.m.treas")
+            rows=pg.locator('.rfsheet tbody tr'); done=False
+            for i in range(await rows.count()):
+                r=rows.nth(i); t=await r.inner_text()
+                if 'For' in t.split('\t')[3:4] or 'JPP' in t: continue
+                bs=r.locator('.btn')
+                if await bs.count()>1 and tr>1.0: await bs.nth(1).click(); done=True; break
+                if await bs.count() and pc>=4 and await bs.first.is_enabled(): await bs.first.click(); done=True; break
+            if not done: break
+            await pg.wait_for_timeout(40)
+        if SHOTS: await pg.screenshot(path=f'{out}/rf_vote{step}.png')
+        if not await prim.is_enabled(): await pg.get_by_role('button',name='Let it rest a session').click(); return True
+        await prim.click(); return True
+    if await vis(pg,'.rfsheet .mchoices') and await btn_ok(pg,'Hold the referendum'):
+        for mc in await pg.locator('.rfsheet .mchoice').all():
+            if await mc.is_enabled(): await mc.click(); await pg.wait_for_timeout(30)
+        await prim.click(); return True
+    if await btn_ok(pg,'Announce it'):
+        await pg.get_by_role('button',name='Announce it').click(); return True
+    print('STUCK rfsheet', (await S.inner_text())[:200]); await pg.screenshot(path=f'{out}/stuckrf{step}.png'); return False
+
+async def try_propose(pg,pol):
+    st=await pg.evaluate("""()=>{const R=__G.rf;if(!R||R.act)return null;return {pc:__G.m.pc,t:__G.turn,passed:R.passed.map(p=>p.id)}}""")
+    if not st or st['pc']<6 or st['t']>13: return False
+    await pg.locator('.nav button',has_text='Constitution').click(); await pg.wait_for_timeout(60)
+    items=pg.locator('.rfitem')
+    for i in range(await items.count()):
+        it=items.nth(i); t=await it.inner_text()
+        if 'AVAILABLE' in t.upper():
+            await it.click(); await pg.wait_for_timeout(40)
+            if await btn_ok(pg,'Propose'):
+                await pg.get_by_role('button',name='Propose').click(); await pg.wait_for_timeout(40)
+                await pg.get_by_role('button',name='Announce it').click(); await pg.wait_for_timeout(40)
+                print('PROPOSED', t.split('\n')[0]); return True
+    return False
 async def main():
     os.makedirs(out,exist_ok=True)
     async with async_playwright() as p:
@@ -35,6 +112,8 @@ async def main():
             if G and G['t']!=lastturn:
                 lastturn=G['t']
                 st=await pg.evaluate("()=>({t:__G.turn,appr:__E.approval(__G),seats:__E.govSeats(__G),treas:__G.m.treas,gdp:__G.m.gdp,inf:__G.m.inf,pc:__G.m.pc,trust:__G.trust,fac:__G.fac,laws:__G.laws.length,am:__G.amends.length,flags:Object.keys(__G.flags).length,mil:__G.mil&&{thr:[Math.round(__G.mil.thr.hl),Math.round(__G.mil.thr.mh)],ins:Math.round(__G.mil.ins),civ:Math.round(__G.mil.civ),coup:__G.mil.coup,sv:Object.values(__G.mil.sv).map(s=>Math.round(s.r)+'/'+Math.round(s.m)+'/'+Math.round(s.mo)),q:__G.mil.q,proj:__G.mil.proj.map(p=>p.k+p.left),got:__G.mil.got,kia:__G.mil.kia}})")
+                st=await pg.evaluate("()=>({t:__G.turn,appr:__E.approval(__G),seats:__E.govSeats(__G),treas:__G.m.treas,gdp:__G.m.gdp,inf:__G.m.inf,pc:__G.m.pc,trust:__G.trust,fac:__G.fac,laws:__G.laws.length,am:__G.amends.length,flags:Object.keys(__G.flags).length})")
+                st['rf']=await pg.evaluate("()=>__G.rf&&{act:__G.rf.act&&(__G.rf.act.id+':'+__G.rf.act.stage+' sup'+Math.round(__G.rf.act.sup)+' heat'+Math.round(__G.rf.act.heat)),passed:__G.rf.passed.map(p=>p.id),failed:__G.rf.failed.map(p=>p.id+':'+p.why)}")
                 print('TURN',json.dumps(st))
                 ec=await pg.evaluate("()=>{const e=__G.econ;if(!e)return null;const h=e.hist[e.hist.length-1];return {gdp:e.gdp,g:__G.m.gdp,inf:__G.m.inf,u:__G.m.unemp,repo:e.repo,debt:h.debt,def:h.def,rating:['BB','BB+','BBB-','BBB','A','AA','AAA'][e.rating],outlook:e.outlook,rupee:e.rupee,res:e.res,pov:e.pov,treas:__G.m.treas,plan:e.plan[__G.turn]}}")
                 if ec: print('ECON',json.dumps(ec))
@@ -66,19 +145,20 @@ async def main():
                 txts=[await c.inner_text() for c in ch]
                 if pol in ('emerg','coup') and any('Draft the proclamation' in x for x in txts):
                     i=[j for j,x in enumerate(txts) if 'Draft the proclamation' in x][0]
-                else: i=0 if pol=='good' else (len(ch)-1 if pol=='bad' else rnd.randrange(len(ch)))
+                else: i=0 if pol in ('good','reform') else (len(ch)-1 if pol=='bad' else rnd.randrange(len(ch)))
                 if t not in seen: seen.append(t)
                 await ch[i].click(); continue
             if await vis(pg,'.memo'):
-                ch=pg.locator('.memo .mchoice'); c=await ch.count(); await ch.nth(0 if pol=='good' else rnd.randrange(c)).click(); continue
+                ch=pg.locator('.memo .mchoice'); c=await ch.count(); await ch.nth(0 if pol in ('good','reform') else rnd.randrange(c)).click(); continue
             if await vis(pg,'.cabgrid'):
                 for mn in await pg.locator('.ministry').all():
                     cs=mn.locator('.cand')
-                    if await cs.count(): await cs.nth(0 if pol=='good' else rnd.randrange(await cs.count())).click()
+                    if await cs.count(): await cs.nth(0 if pol in ('good','reform') else rnd.randrange(await cs.count())).click()
                 await pg.get_by_role('button',name='Swear in the cabinet').click(); continue
             if await vis(pg,'.budget'):
                 if SHOTS: await pg.screenshot(path=f'{out}/budget{G["t"]:02d}.png')
                 if pol=='good':
+                if pol in ('good','reform'):
                     for lbl in ['Infrastructure','Health and Education']:
                         await pg.locator('.brow',has_text=lbl).locator('button').nth(1).click()
                     await pg.locator('.brow',has_text='Income tax').locator('button').nth(1).click()
@@ -93,6 +173,8 @@ async def main():
                         if nb: await bs.nth(rnd.randrange(nb)).click()
                 if await pg.locator('.eledger').count(): print('BUDGET', (await pg.locator('.bsum').inner_text()).replace('\n',' '))
                 await pg.get_by_role('button',name='Present the budget').click(); continue
+            if await vis(pg,'.rfsheet'):
+                if await rf_sheet(pg,pol,rnd,out,step): continue
             if await vis(pg,'.sheet h2'):
                 h=await pg.locator('.sheet h2').first.inner_text()
                 for name in ['Back to the desk','To the campaign','Announce the alliance','Face the vote']:
@@ -142,6 +224,7 @@ async def main():
                     await pg.wait_for_timeout(50)
                 if SHOTS and n<7: n+=1; await pg.screenshot(path=f'{out}/deftab{G["t"]}.png')
                 continue
+            if pol in ('reform','mix') and G and G['ph']=='desk' and await try_propose(pg,pol): continue
             # parliament: introduce bills when on desk with nothing left
             if G and G['slots']>1 and G['pc']>=3 and G['ph']=='desk':
                 await pg.locator('.nav button',has_text='Parliament').click()

@@ -269,7 +269,7 @@ function Parliament({ G, act, openVote }) {
   const govN = (house === 'ls' ? G.coalition : [...G.coalition, 'nom']).reduce((a, p) => a + (seats[p] || 0), 0);
   return <div class="parl">
     <div class="pleft">
-      <div class="seg"><button class={house === 'ls' ? 'on' : ''} onClick={() => setHouse('ls')}>Lok Sabha</button><button class={house === 'rs' ? 'on' : ''} onClick={() => setHouse('rs')}>Rajya Sabha</button></div>
+      <div class="seg"><button class={house === 'ls' ? 'on' : ''} onClick={() => setHouse('ls')}>Lok Sabha</button>{!G.flags.rs_abolished && <button class={house === 'rs' ? 'on' : ''} onClick={() => setHouse('rs')}>Rajya Sabha</button>}</div>
       <Hemicycle seats={seats} order={ord} total={total} colors={Object.fromEntries(Object.entries(PARTIES).map(([k, v]) => [k, v.col]))} majority={`${govN} / ${Math.floor(total / 2) + 1}`} />
       <div class="legend">{ord.filter(p => seats[p]).map(p => <span><i style={{ background: PARTIES[p].col }} />{PARTIES[p].short} {seats[p]}{G.coalition.includes(p) ? '*' : ''}</span>)}</div>
       <p class="muted small">* Governing coalition. {house === 'rs' ? 'The Rajya Sabha can block ordinary bills, but not money bills.' : 'A simple majority passes a bill. Amendments need two-thirds.'}</p>
@@ -323,12 +323,12 @@ function Vote({ G, bill, act, close }) {
           <td>{can && <span class="pbtns"><button class="btn small" disabled={G.m.pc < 2} onClick={() => persuade(r.p, 'pc')}>A favour (2)</button>{r.p !== 'rdp' && <button class="btn small" onClick={() => persuade(r.p, 'money')}>{r.p === 'oth' ? 'Funds' : 'State funds'} ₹0.3</button>}</span>}
             {r.p === 'jpp' && <button class="btn small" disabled={deals.whip || G.m.pc < 1} onClick={() => { spendPC(1); setDeals({ ...deals, whip: 1 }); sfx('click'); }}>{deals.whip ? 'Whip issued' : 'Three-line whip (1)'}</button>}</td></tr>; })}
       </tbody></table>
-      <Tally t={lsT} label="Lok Sabha forecast" />{!bill.money && <Tally t={rsT} label="Rajya Sabha forecast" />}
+      <Tally t={lsT} label="Lok Sabha forecast" />{!bill.money && !rsT.skip && <Tally t={rsT} label="Rajya Sabha forecast" />}
       <div class="sfoot"><button class="btn ghost" onClick={close}>Withdraw</button><button class="btn" disabled={deals.amended} onClick={() => { sfx('click'); setDeals({ ...deals, amended: 1 }); }}>{deals.amended ? 'Bill watered down' : 'Water down the bill'}</button><button class="btn primary" onClick={callVote}>Call the vote</button></div>
     </>}
     {stage !== 'lobby' && <div class="results">
       {res.ls && <Tally t={res.ls} label="Lok Sabha" />}
-      {res.rs && <Tally t={res.rs} label="Rajya Sabha" />}
+      {res.rs && !res.rs.skip && <Tally t={res.rs} label="Rajya Sabha" />}
       {res.joint && <Tally t={res.joint} label="Joint sitting" />}
       {res.rat && <p><b>States:</b> {res.rat.yes.length} of 13 ratified{res.rat.ok ? '.' : ', not enough.'}</p>}
       {res.court && <p><b>Supreme Court:</b> {res.court === 'upheld' ? 'The amendment is upheld.' : 'Struck down. It violates the basic structure.'}</p>}
@@ -450,7 +450,7 @@ function Results({ G, act }) {
   const r = G.final;
   const ord = ['jpp', ...r.allies.filter(p => p !== 'jpp'), ...r.joined, ...PORDER.filter(p => p !== 'jpp' && !r.allies.includes(p) && !r.joined.includes(p) && p !== 'nom')];
   return <div class="overlay"><div class="sheet wide resultsheet">
-    <div class="kicker">Counting day</div><h2>{r.outcome === 'majority' ? 'The JPP wins a majority' : r.outcome === 'coalition' ? 'A hung House, and you have the numbers' : 'The JPP is defeated'}</h2>
+    <div class="kicker">Counting day</div><h2>{r.outcome === 'majority' ? 'The JPP wins a majority' : r.outcome === 'coalition' ? 'A hung House, and you have the numbers' : 'The JPP is defeated'}</h2>{r.note && <p class="lede">{r.note}</p>}
     <div class="row"><Hemicycle seats={r.tot} order={ord} total={543} colors={Object.fromEntries(Object.entries(PARTIES).map(([k, v]) => [k, v.col]))} majority={`${r.gov} / ${MAJ}`} w={320} />
       <div class="legend col">{ord.filter(p => r.tot[p]).map(p => <span><i style={{ background: PARTIES[p].col }} />{PARTIES[p].name} <b>{r.tot[p]}</b></span>)}{r.joined.length > 0 && <p class="muted small">Joined after the count: {r.joined.map(p => PARTIES[p].short).join(', ')}</p>}</div></div>
     <div class="sfoot"><button class="btn primary" onClick={() => { sfx('bell'); act(g => { g.phase = 'ending'; }); }}>Epilogue</button></div>

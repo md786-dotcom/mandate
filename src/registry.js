@@ -12,5 +12,8 @@
 //  paper(G, paper)               - may edit the newspaper object after it is made
 //  storyLink: Component          - rendered under each newspaper story, props {p, it, lead}
 //  epilogue(G, lines, res)       - may push lines onto the ending's epilogue
+//  election(G, out, campaign)    - may edit the general election result (outcome, note) after it is counted
+//  endingEdit(G, res, e)         - may edit the ending {title, sub, lines}
+//  seatPower(G, st) -> number    - seat formula exponent for projectLS (3 = first-past-the-post, ~1 = proportional); 0/undefined = no change
 export const MODS = [];
 export const register = m => { MODS.push(m); return m; };

@@ -1,0 +1,83 @@
+/* ===== radical constitutional reform (reform_ui.jsx) ===== */
+.rfserif{font-family:var(--serif);font-size:.92em;line-height:1.45}
+.rfintro{font-family:var(--serif);font-size:.86em;color:#c8c1b1;margin:.1em 0 .3em;max-width:40em}
+.rftrack{display:flex;flex-wrap:wrap;gap:.25em;margin:.45em 0 .6em}
+.rftrack span{font-size:.62em;letter-spacing:.08em;text-transform:uppercase;padding:.25em .55em .25em .3em;border:1px solid #2e2d29;color:var(--muted);display:inline-flex;gap:.35em;align-items:center;white-space:nowrap}
+.rftrack i{font-style:normal;font-weight:700;color:#6f6a5e;min-width:1.1em;text-align:center}
+.rftrack .did{color:#b9b29f;border-color:#3d4433;background:#161a13}.rftrack .did i{color:var(--good)}
+.rftrack .now{color:#17130c;background:var(--accent);border-color:var(--accent);font-weight:700}.rftrack .now i{color:#17130c}
+.rftrack .did.now{background:#2a2418;color:var(--accent)}
+.rfproj{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;margin:.2em 0 .6em}
+.rfmeter{border:1px solid #2a2925;background:#111214;padding:.4em .55em;display:flex;flex-direction:column;gap:.05em;border-top:2px solid #3a3832}
+.rfmeter span{font-size:.58em;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.rfmeter b{font-family:var(--serif);font-size:1.12em;font-variant-numeric:tabular-nums}
+.rfmeter em{font-style:normal;font-size:.66em;color:var(--muted)}
+.rfmeter.ok{border-top-color:var(--good)}.rfmeter.ok em{color:var(--good)}
+.rfmeter.no{border-top-color:var(--bad)}.rfmeter.no em{color:var(--bad)}
+.rfhead h2{margin-bottom:.2em}.rfhead .kicker{margin-top:0}
+.rfhead .rftrack{margin:.35em 0 .3em}
+.rfsheet .mrow b.rfw,.rfw{min-width:0;text-align:right;font-weight:500}
+.rfpc{color:var(--accent)}
+.rffoot{align-items:center}.rffoot .muted{margin-right:auto}
+/* commission */
+.rfchairs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em;margin-top:.4em}
+.rfchair{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:.6em;padding:.55em;border:1px solid #2e2d29;background:#16171a;align-items:flex-start}
+.rfchair:hover{border-color:#5b4c32}.rfchair.sel{border-color:var(--accent);background:#2a2418}
+.rfchair .portrait{width:3.6em;height:4.3em;flex:none;background:#202126}
+.rfci{display:flex;flex-direction:column;gap:.2em;min-width:0}.rfci>b{font-size:.86em}
+.rfci q{font-family:var(--serif);font-size:.82em;color:#e4c68f;line-height:1.35;quotes:'\201C' '\201D'}
+.rfnote{font-size:.72em;color:#c8c1b1}
+.rftags{display:flex;flex-wrap:wrap;gap:.25em}.rftags .hint{margin:0}
+.hint.neutral{color:var(--muted);border-color:#3a3832}
+.rfci .hints{margin-left:0}
+/* drafting */
+.rfdraft{display:grid;grid-template-columns:1.5fr 1fr;gap:1em;align-items:start;margin-top:.3em}
+.rfdoc{padding:.7em 1em .8em;font-family:var(--serif)}
+.rfby{font-size:.8em;margin:.1em 0 .5em;color:#5a5244;font-style:italic}
+.rfclause{margin:.2em 0 .7em}.rfclause>b{font-size:.92em;display:block;border-bottom:1px solid #c5b99f;padding-bottom:.15em;margin-bottom:.35em}
+.rfopts{display:grid;gap:.3em}
+.rfopts .mchoice{padding:.4em .65em;font-size:.84em}
+.rfopts .mchoice .small{color:#5a5244}
+.rfopts .rftags{margin-top:.15em}.rfopts .rftags .hints{margin-left:0}
+.paperbox .hint.neutral{color:#5a5244;border-color:#b8ac92}
+.paperbox .mchoice.sel{background:#e2d4b2;border-color:#8a2f25;box-shadow:inset 3px 0 #8a2f25}
+.rfside .rfproj{grid-template-columns:1fr 1fr}
+.rfwho{display:flex;gap:.6em;align-items:flex-start;margin-bottom:.4em}.rfwho .portrait{width:3em;height:3.6em;flex:none;background:#202126}.rfwho p{font-family:var(--serif);font-size:.8em;color:#e4c68f;margin:0}
+/* scene stages */
+.rfscene{z-index:30}
+.rfmini{padding:0 1.2em}.rfmini .rftrack{margin:.4em 0 0}.rfmini .rftrack span{font-size:.56em}
+.rfbars{font-family:var(--sans);margin-bottom:.6em}.rfbars .mrow{font-size:.74em}
+.rfverdict .portrait{width:5em;height:6em;flex:none;background:#202126}
+/* states */
+.rfstates{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:.35em}
+.rfst{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:.1em .45em;align-items:center;font-size:.8em;padding:.35em .5em;background:#111214;border:1px solid #24231f;border-left:3px solid #3a3832;align-content:start;min-height:3.9em}
+.rfst.yes{border-left-color:var(--good)}
+.rfst .muted{grid-column:3;grid-row:1}.rfst .pos{grid-column:2;grid-row:2;font-size:.92em}
+.rfst .pbtns{grid-column:3;grid-row:2;justify-content:flex-end}
+.rfst.yes b{color:var(--text)}.rfst.no b{color:#bdb6a6}
+.rfcount{font-size:.86em}
+/* constitution tab */
+.view:has(.consttab){padding:0}
+.consttab{display:grid;grid-template-columns:minmax(11em,16em) 1fr;min-height:100%}
+.rflist{border-right:1px solid var(--line);padding:.8em .7em;background:#0f1012}
+.rflist .kicker{margin-top:0}.rflist p{margin:.1em 0 .6em}
+.rfitem{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;width:100%;padding:.42em .6em;border-left:3px solid transparent;margin-bottom:.1em}
+.rfitem b{font-family:var(--serif);font-size:.86em;font-weight:600;line-height:1.2}
+.rfitem span{font-size:.62em;text-transform:uppercase;letter-spacing:.1em;color:var(--text)}
+.rfitem span.now{color:var(--accent)}.rfitem span.muted{color:var(--muted)}.rfitem span.good{color:var(--good)}
+.rfitem:hover{background:#16171b}.rfitem.on{background:#1b1c20;border-left-color:var(--accent)}
+.rfdetail{padding:.8em 1.2em 1em;min-width:0}
+.rfdetail h2{margin:0 0 .2em;font-size:1.5em}.rfdetail>.kicker{margin-top:0}
+.rfdetail>.rfserif{color:#cfc8b8;margin:.2em 0 .3em;max-width:46em}
+.rfstate,.rfreq{max-width:46em}
+.rfreq{margin-top:.5em}
+.rfact{display:flex;gap:1em;align-items:center;margin-top:.7em;padding-top:.6em;border-top:1px solid var(--line);max-width:46em}
+.rfnext{flex:1;font-family:var(--serif);font-size:.88em;color:#e4c68f}.rfnext.muted{color:var(--muted)}
+.rfdone ul{margin:.3em 0;padding-left:1.2em;font-size:.84em}.rfdone li{margin:.2em 0}
+@media (max-height:480px){
+  .rfproj{grid-template-columns:repeat(4,1fr)}
+  .rfside .rfproj{grid-template-columns:1fr 1fr}
+  .rfchair .portrait{width:2.8em;height:3.4em}
+  .rfci q{font-size:.76em}
+  .consttab{grid-template-columns:12.5em 1fr}
+}

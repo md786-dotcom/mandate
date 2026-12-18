@@ -107,10 +107,12 @@ function StateCampaign({ G, sc, act, close }) {
   const head = `${S.name} assembly election`;
   if (!c) {
     const sh = X.elShares(G, st), polls = lastStatePolls(G, st), a = stateAlly(G, st);
+    // one state campaign at a time: another state's campaign this session must be finished first
+    const busy = !!(G.el.sc && G.el.sc.t === G.turn && G.el.sc.st !== st && !G.done.includes('poll_' + G.el.sc.st));
     const begin = () => { sfx('page'); act(g => { const cands = X.localCands(g, st); const rival = Object.entries(X.elShares(g, st)).filter(([p]) => p !== 'jpp' && p !== 'oth').sort((a, b) => b[1] - a[1])[0][0]; g.el.sc = { st, t: g.turn, step: 'face', cands, face: null, ally: null, issues: [], days: 0, money: 0, evs: [], evd: {}, rival, reg: X.REG[st], before: g.gov[st] }; }); };
     return <Scene bg="street" who="neha" kicker={head} title={`${S.name} goes to the polls`} sub={`${X.ASM[st]} seats · ${Math.floor(X.ASM[st] / 2) + 1} for a majority · ${X.rsSeats(st)} Rajya Sabha seats ride on it`}
       line={G.gov[st] === 'jpp' ? `We run ${S.name}, and five years of running it has made us enemies. If we lose here, the Rajya Sabha gets harder and Dubey's people start talking.` : `The ${P(G.gov[st]).name} has held ${S.name} for five years. A win here puts ${X.rsSeats(st)} more of our people in the Rajya Sabha, and tells the country the wind is ours.`}
-      foot={<><button class="btn ghost" onClick={close}>Later</button><button class="btn primary" onClick={begin}>Open the campaign file</button></>}>
+      foot={<><button class="btn ghost" onClick={close}>Later</button><button class="btn primary" disabled={busy} onClick={begin}>{busy ? `Finish ${STATES[G.el.sc.st].name} first` : 'Open the campaign file'}</button></>}>
       <p class="small muted">{S.note}</p>
       <div class="ex-cols2"><div><div class="kicker">Our estimate today</div><Shares sh={sh} /></div>
         <div><div class="kicker">Published polls</div>{polls.length ? polls.map(p => <div class="ex-pl"><b>{X.FIRMS[p.firm].n}</b><span>{Object.entries(p.sh).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([q, v]) => `${P(q).short} ${Math.round(v)}`).join(' · ')}</span><span class="muted">n={p.n}, ±{p.moe}</span></div>) : <p class="small muted">No published polls yet.</p>}
@@ -143,7 +145,7 @@ function StateCampaign({ G, sc, act, close }) {
       { k: 'counter', t: `Offer them ${Math.round(ask * 0.7)} seats`, d: X.counterOk(G, p) ? 'They will grumble, and probably accept.' : 'They will likely walk out.', ok: w > -10, fx: X.counterOk(G, p) ? (p in G.trust ? `tr.${p}-3` : `@${X.LEAD[p]}-3`) : (p in G.trust ? `tr.${p}-10` : `@${X.LEAD[p]}-10`), eff: X.efficiency(G, p, 'counter'), frac: ask * 0.7 / X.ASM[st] },
       { k: 'alone', t: 'Go it alone', d: G.coalition.includes(p) ? `Fighting a partner on its own ground will cost trust in Indrapur.` : 'Keep every seat. Split the vote.', ok: true, fx: G.coalition.includes(p) ? `tr.${p}-8 @${X.LEAD[p]}-6 old+2` : 'old+2' }
     ];
-    const go = o => { sfx('stamp'); act(g => { const s = g.el.sc; E.applyFx(g, o.fx); s.ally = o.k === 'alone' || (o.k === 'counter' && !X.counterOk(G, p)) ? { p, how: o.k === 'alone' ? 'alone' : 'walked' } : { p, how: o.k, eff: o.eff, frac: o.frac }; s.step = 'issues'; }); };
+    const go = o => { sfx('stamp'); act(g => { const s = g.el.sc; E.applyFx(g, o.fx); s.ally = o.k === 'alone' || (o.k === 'counter' && !X.counterOk(G, p)) ? { p, how: o.k === 'alone' ? 'alone' : 'walked' } : { p, how: o.k, eff: o.eff, frac: o.frac }; if ((s.ally.how === 'full' || s.ally.how === 'counter') && s.rival === p) { const sh = X.elShares(g, st); s.rival = Object.keys(sh).filter(q => q !== 'jpp' && q !== 'oth' && q !== p).sort((x, y) => sh[y] - sh[x])[0] || 'rdp'; } s.step = 'issues'; }); };
     return <Scene bg="dinner" who={X.LEAD[p]} kicker={head} title={`Seat-sharing with the ${P(p).short}`} sub={`${P(p).name} polls ${Math.round(a.sh)}% here; the JPP ${Math.round(a.jsh)}%. Relations: ${warmLabel(w)}.`}
       line={lead ? `This is our state, Prime Minister. We will take ${ask} seats and the Chief Minister's chair. You may have the rest, and our gratitude.` : `${ask} seats. Not one less. Without our votes you lose half the districts you are dreaming about.`}>
       <div class="ex-opts">{opts.map(o => <Opt dis={!o.ok} onClick={() => go(o)} title={o.t}><span class="small">{o.d}</span>{o.eff && <span class="small muted">Vote transfer about {Math.round(o.eff * 100)}%</span>}<Hints fx={o.fx} /></Opt>)}</div>
@@ -477,7 +479,7 @@ function Debate({ G, L, act }) {
 }
 function ExitPolls({ G, L, act }) {
   const real = L.res.tot, a = X.allySeats(G, real), f = X.foeSeats(G, real);
-  const ex = ['janmat', 'pulse', 'ces', 'pollmitra'].map(k => { const hs = X.FIRMS[k].house; const hj = typeof hs === 'object' ? (hs.jpp || 0) - (hs.rdp || 0) : (G.rel.mehra || 0) / 10; const e = Math.round(X.nrm(G, 'xp' + k + G.term + G.turn) * 24 + hj * 9); const ja = Math.max(100, a + e), ra = Math.max(80, f - Math.round(e * 0.8)); return { k, ja, ra, ot: 543 - ja - ra }; });
+  const ex = ['janmat', 'pulse', 'ces', 'pollmitra'].map(k => { const hs = X.FIRMS[k].house; const hj = typeof hs === 'object' ? (hs.jpp || 0) - (hs.rdp || 0) : (G.rel.mehra || 0) / 10; const e = Math.round(X.nrm(G, 'xp' + k + G.term + G.turn) * 24 + hj * 9); const ra = Math.max(80, f - Math.round(e * 0.8)), ja = Math.min(543 - ra, Math.max(100, a + e)); return { k, ja, ra, ot: Math.max(0, 543 - ja - ra) }; });
   return <Board bg="night" kicker="Exit polls · 6:30 pm" title="The channels call it" sub="Four agencies, four answers. The counting starts tomorrow at eight."
     foot={<button class="btn primary" onClick={() => { sfx('bell'); act(g => { g.el.lsc.step = 'count'; g.el.lsc.rev = 0; }); }}>Counting day</button>}>
     <table class="ptable"><thead><tr><th>Agency</th><th>JPP and allies</th><th>RDP and allies</th><th>Others</th><th>Call</th></tr></thead><tbody>
@@ -540,8 +542,8 @@ function Results({ G, act }) {
   const al = r.allies || ['jpp'], jn = r.joined || [];
   const ord = [...al, ...jn, ...PORDER.filter(p => !al.includes(p) && !jn.includes(p) && p !== 'nom')];
   const win = r.outcome !== 'defeat';
-  const next = () => { sfx('bell'); act(g => { const f = g.final; if (f.outcome !== 'defeat' && f.snap) X.continueAfterSnap(g, f); else if (f.outcome !== 'defeat' && g.term === 1) X.startTerm2(g, f); else g.phase = 'ending'; }); };
-  const label = win && r.snap ? 'Return to Panchavati' : win && G.term === 1 ? 'Take the oath' : 'Epilogue';
+  const next = () => { sfx('bell'); act(g => { const f = g.final; if (f.outcome !== 'defeat' && f.snap && !(g.term === 1 && g.turn >= 13)) X.continueAfterSnap(g, f); else if (f.outcome !== 'defeat' && g.term === 1) X.startTerm2(g, f); else g.phase = 'ending'; }); };
+  const label = win && r.snap && !(G.term === 1 && G.turn >= 13) ? 'Return to Panchavati' : win && G.term === 1 ? 'Take the oath' : 'Epilogue';
   return <Board bg={win ? 'hall' : 'home'} kicker={r.snap ? 'Snap election · Result' : 'Counting day · Result'} title={r.outcome === 'majority' ? 'The JPP wins a majority on its own' : r.outcome === 'coalition' ? `A government of ${r.gov}, with your partners` : 'The JPP is defeated'}
     sub={win ? (G.term === 1 && !r.snap ? 'A second term begins in June.' : r.snap ? 'The new House will serve out the term.' : 'The country has asked you to stay.') : 'Rudra Pratap Shekhawat will be Prime Minister.'}
     side={<><Hemicycle seats={r.tot} order={ord} total={543} colors={COLS} majority={`${r.gov} / ${MAJ}`} />

@@ -118,7 +118,12 @@ const store = (G, t, ev) => {
   if (G.ai.topics.length > 30) G.ai.topics.splice(0, G.ai.topics.length - 30);
   return true;
 };
-export const fallbackNow = G => { const t = G.turn; if (G.ai.ev[t]) return; const topic = pickTopic(G); store(G, t, { ...localEvent(G, topic), src: 'local', topic }); };
+// a locally written situation, avoiding one the player has already seen (the local pool is one scene per topic)
+const freshLocal = (G, topic) => {
+  for (const tp of [topic, ...TOPICS.filter(x => x !== topic && x !== 'economy')]) { const ev = localEvent(G, tp); if (!G.ai.titles.includes(ev.title)) return { ...ev, src: 'local', topic: tp }; }
+  return { ...localEvent(G, topic), src: 'local', topic };
+};
+export const fallbackNow = G => { const t = G.turn; if (G.ai.ev[t]) return; const topic = pickTopic(G); store(G, t, freshLocal(G, topic)); };
 // Start (or join) the request for this session's situation. Returns a promise, or null when already stored.
 export function ensure(G) {
   const t = G.turn, key = G.seed + ':' + t;
@@ -126,7 +131,7 @@ export function ensure(G) {
   if (cache.has(key)) { store(G, t, cache.get(key)); return null; }
   if (inflight.has(key)) return inflight.get(key);
   const topic = pickTopic(G);
-  const local = () => ({ ...localEvent(G, topic), src: 'local', topic });
+  const local = () => freshLocal(G, topic);
   if (aiDown) { const ev = local(); cache.set(key, ev); store(G, t, ev); return null; }
   const pr = callApi('event', summary(G, topic), 50_000)
     .then(d => { const v = d && validateEvent(d, CHARS); return v ? { ...v, src: 'ai', topic } : local(); })

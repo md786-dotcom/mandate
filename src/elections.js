@@ -176,7 +176,8 @@ export const takePoll = (G, firm, key, c = {}, kind = 'nat') => {
   sh.oth = 100 - sh.jpp - sh.rdp - sh.lm - sh.bnp - sh.reg;
   const swing = sh.jpp - truth.jpp;
   const proj = lsModel(G, { ...c, nat: (c.nat || 0) + swing });
-  const seat = { jpp: allySeats(G, proj.tot), rdp: foeSeats(G, proj.tot) };
+  const hasDeals = Object.values(G.el.deals || {}).some(d => d.how === 'full' || d.how === 'counter');
+  const seat = { jpp: allySeats(G, proj.tot) + (hasDeals ? 0 : G.coalition.filter(p => p !== 'jpp').reduce((a, p) => a + (proj.tot[p] || 0), 0)), rdp: foeSeats(G, proj.tot) };
   seat.oth = 543 - seat.jpp - seat.rdp;
   return { t: G.turn, firm, kind, n: F.n0 + Math.round(nrm(G, key + 'n') * 400), moe: F.moe, sh: Object.fromEntries(Object.entries(sh).map(([k, v]) => [k, r1(v)])), seat, ph: c.phase };
 };
@@ -223,8 +224,10 @@ const initEl = G => {
 const sessionPolls = G => {
   const fs = Object.keys(FIRMS);
   const f1 = fs[G.turn % fs.length], f2 = fs[(G.turn * 3 + 2) % fs.length];
-  pushPoll(G, takePoll(G, f1, 's' + G.turn));
-  if (f2 !== f1 && G.turn % 2) pushPoll(G, takePoll(G, f2, 's2' + G.turn));
+  // between elections the pollsters measure against the same baseline as the war room (the opposition campaigns too)
+  const c = { nat: OPP_PUSH };
+  pushPoll(G, takePoll(G, f1, 's' + G.turn, c));
+  if (f2 !== f1 && G.turn % 2) pushPoll(G, takePoll(G, f2, 's2' + G.turn, c));
   for (const st of STATE_POLLS[G.turn + 1] || []) for (const f of [f1, f2]) pushPoll(G, statePoll(G, f, st, 'sp' + G.turn));
   const p = G.el.polls[G.el.polls.length - 1];
   return p;
@@ -246,6 +249,7 @@ export const startTerm2 = (G, res) => {
   G.m.pc = Math.max(G.m.pc, 7);
   G.el.mor.jpp = 70; G.el.mor.rdp = 40;
   G.turn = 16; G.done = []; G.slots = 3; G.ag = null; G.agendaExtra = [];
+  G.el.story = { id: pickStory(G), t: 16, done: 0 };
   G.papers.push({ turn: 16, date: 'June 2035', lead: { h: 'KASHYAP SWORN IN AGAIN', l: `The Jan Pragati Party returns with ${res.tot.jpp} seats${G.coalition.length > 1 ? `; the government counts ${E.govSeats(G)} with its partners` : ''}. A second five-year term begins under the dome of Rashtrapati Sadan.` }, items: [{ h: 'Shekhawat concedes, "for now"', l: `The RDP won ${res.tot.rdp || 0} seats. Its leader promised to "hold every promise to account".` }, { h: 'A new cabinet within the week', l: 'Every faction of the JPP has sent the Prime Minister a list. The lists do not agree.' }, ...(G.el.promises.length ? [{ h: 'The bill for the manifesto arrives', l: 'Economists estimate the campaign promises will cost the exchequer every session from now on.' }] : [])], stats: { appr: E.approval(G), gdp: G.m.gdp, inf: G.m.inf } });
   E.log(G, `Sworn in for a second term with ${E.govSeats(G)} seats.`);
   G.hist.push({ t: 16, appr: E.approval(G), gdp: G.m.gdp, inf: G.m.inf, unemp: G.m.unemp, treas: G.m.treas, seats: E.govSeats(G) });
@@ -466,7 +470,7 @@ export const mod = {
     el.mor.jpp += (55 - el.mor.jpp) * 0.15; el.mor.rdp += (55 - el.mor.rdp) * 0.15;
     // promises cost money in the term after they were made
     let cost = 0; for (const id of el.promises || []) cost += PLANKS.find(p => p.id === id)?.cost || 0;
-    if (cost) G.m.treas = r1(G.m.treas - cost);
+    if (cost) G.m.treas = r1(G.m.treas - cost * 0.4);
     const p = sessionPolls(G);
     if (p?.kind === 'nat') E.addNews(G, `${FIRMS[p.firm].n} poll: JPP ${Math.round(p.sh.jpp)}%, RDP ${Math.round(p.sh.rdp)}%`, `Seat projection: JPP and allies ${p.seat.jpp}, RDP and allies ${p.seat.rdp}. Sample ${p.n.toLocaleString('en-IN')}, margin of error ${p.moe} points.`, 0.5);
   },

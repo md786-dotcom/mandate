@@ -230,6 +230,7 @@ function NoConf({ G, sc, act, close }) {
     sfx(win ? 'pass' : 'fail');
     act(g => { E.applyFx(g, `treas-${inds * 0.05}`); g.done.push(sc.id); if (win) { E.addNews(g, 'Government survives no-confidence vote', `The motion was defeated. The government counted ${gs} votes.`, 5); E.applyFx(g, 'pc+1'); } else { g.flags.fell = 1; E.addNews(g, 'GOVERNMENT FALLS', `Kashyap loses the vote with ${gs} supporters. Avanti goes to early elections.`, 9); g.phase = 'campaign'; } });
     setRes(win);
+    if (!win) close(); // the campaign takes over; do not leave a stale motion open behind it
   };
   return <div class="overlay"><div class="sheet">
     <div class="kicker">Lok Sabha · Urgent</div><h2>Motion of No-Confidence</h2>

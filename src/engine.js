@@ -383,6 +383,7 @@ export const ending = (G, res) => {
   if (G.flags.msp_law) lines.push('The price guarantee kept millions of farmers afloat, and the budget underwater.');
   lines.push(G.flags.kabir_trial ? 'Kabir stood trial like any other citizen. He has not spoken to you since. Perhaps one day.' : G.flags.saved_kabir ? 'The case against Kabir disappeared. The whispers did not.' : 'Kabir found his own way, mostly out of your shadow.');
   lines.push(G.flags.promised_home && res.outcome === 'defeat' ? 'You went home to Saagarpur with Nandini. In the evenings, she sings.' : (G.rel.nandini || 0) < 0 ? 'Nandini moved back to Saagarpur alone.' : 'Nandini stood beside you on the last day, as on the first.');
+  for (const md of MODS) md.epilogue?.(G, lines, res);
   const nl = G.laws.length, na = G.amends.length;
   lines.push(`${nl} law${nl === 1 ? '' : 's'} and ${na} constitutional amendment${na === 1 ? '' : 's'} passed under your government.`);
   return { title, sub, lines, appr };

@@ -11,13 +11,21 @@ place: South Block, Indrapur
 @def: Every chief says this to every new Prime Minister. The difference is that this time it happens to be true.
 @coas: [Hanlong] is building roads up to [Lungpa Pass] faster than we build them to our own posts. That is the fact I would keep you awake with.
 * "Then the roads come first. Show me a plan by Diwali." | mil.army.mo+4 mil.civ+4 old+2 @grewal+6 +mil_p_roads | -> close
+  re: @coas: Roads first. I have waited a long time to hear a Prime Minister say that. You will have the plan before Diwali, sir.
+  re: : Rathore and Kuruvilla exchange a glance. Nobody has said the word budget yet.
 * "The air force gets its jets. Deterrence starts in the sky." | mil.air.mo+6 mil.civ+2 old+2 @grewal-2 +mil_p_jets | -> close
+  re: @rathore: My pilots will hear about this before they sleep tonight, Prime Minister. Thank you.
+  re: : General Grewal writes something in his notebook and underlines it twice.
 * "I hear you. But every rupee for guns is a rupee not spent on schools." | mil.civ-5 ref+4 old-3 @grewal-6 +mil_p_frugal | -> close
+  re: : For a moment nobody in the map room moves.
+  re: @coas: Schools do not stop tanks, Prime Minister. But I have heard you, and so has everyone in this room.
 --- close
 @neha: The service files will come to your desk from now on, sir, under [Defence]. South Block can digest two of your orders a session, no more.
 @coas: One more thing, Prime Minister. Soldiers notice who visits them. They do not read what is said in Indrapur.
 * "Then I will visit. Put Lungpa on my calendar." | mil.army.mo+3 old+1 pc-1
+  re: @coas: Then I will tell Northern Command to expect you. They will not believe me until the helicopter lands.
 * "Noted, General."
+  re: : The General salutes, a fraction slower than when you came in. The chiefs file out in order of seniority.
 
 === mil_lungpa
 bg: border
@@ -35,7 +43,9 @@ place: Northern Command, Himavat
 @def: Ambassador Wei has already called. He says our patrol provoked them, and he wants a flag meeting by noon.
 @coas: Give me the word and we take the ridge back before they can reinforce. Wait a week, and it is theirs forever.
 * "Take the ridge back. Tonight." | old+3 mid+2 youth+2 mil.op.lungpa+0.03 | -> after
+  re: @coas: Yes, Prime Minister. The first company will be on the move within the hour.
 * "Hold every inch we still have. Return fire, nothing more." | stab+1 old+1 hl+2 mil.op.lungpa+0.02 | -> after
+  re: @coas: Understood. We hold, and we answer only when they shoot. My men will not like it, but they will do it.
 * "Agree to the flag meeting. No shooting until we talk." | hl+8 old-5 mid-4 youth-3 mil.civ-6 mil.nb+4 @grewal-8 +lungpa_talks | -> talks
 --- after
 ?mop_ok : By dawn the firing has stopped. The Hanlong company has gone back over the ridge, leaving its tents and its flag in the snow.
@@ -44,12 +54,17 @@ place: Northern Command, Himavat
 ?mop_bad @coas: We went up with what we had. It was not enough. I take responsibility. But someone in Indrapur should ask why we had so little.
 @def: The television channels will have this by breakfast, sir. They will want you, not me.
 * "Tell them the truth. All of it, the dead included." | free+2 mid+1 @zoya+5 mil.civ+2
+  re: @def: The names too, sir? Then I will call the families myself, before the cameras do.
 * "Tell them our soldiers did their duty. Nothing more." | stab+1 free-1 old+2
+  re: @def: Short and true, sir. The channels will fill in the rest, but not from us.
 --- talks
 @ext: The flag meeting is set for noon at the border post. Hanlong will call it a victory. Our generals will call it something worse.
 @coas: With respect, sir, my men will hold their fire. They will not forget who told them to.
 * "They will understand, in time." | mil.army.mo-3
+  re: @coas: My men are measuring time up there in degrees below zero, sir.
+  re: : He salutes, and leaves without another word.
 * "Tell the men I will come to Lungpa myself, before the snow." | mil.army.mo+3 mil.civ+3 pc-1
+  re: @coas: Then I will tell them tonight. It will travel up that mountain faster than any order I could send.
 
 === mil_missile
 bg: night
@@ -65,7 +80,9 @@ place: National Security Council, Indrapur
 @ext: Their foreign office calls it a routine test. Their generals' television channels call it a warning.
 @def: We have a missile of our own on the pad at Chandipur. It can fly in twenty-four hours.
 * "Test ours. Tomorrow. Same range, splashing down on their side of the sea." | old+3 mid+2 cc-4 mh-6 mil.op.missile+0.03 | -> after
+  re: @def: Chandipur will have it fuelled by midnight, sir. Their radars will see it too. That is the point.
 * "Put the air defences on alert and brief the Concord." | cc+5 stab+1 mil.wb+3 mil.op.missile+0.02 | -> after
+  re: @rathore: The squadrons are scrambling now, sir. They have been waiting for that order since six.
 * "Say nothing in public. Warn them in private." | mh+3 old-3 mid-2 mil.civ-2 | -> quiet
 --- after
 ?mop_ok3 : Our missile flies eighteen hundred kilometres and lands within a hundred metres of its mark. By evening Mehran is asking, quietly, for talks.
@@ -74,12 +91,17 @@ place: National Security Council, Indrapur
 ?mop_bad2 : Mehran fires a second missile four days later. The western radars lose it for nine minutes. Everyone in the room knows what nine minutes means.
 @rathore: Whatever happens next, Prime Minister, it will be decided by what we can see coming.
 * "Then make sure we see it. Get me a plan for air defence." | mil.air.mo+3 old+1 mil.civ+2
+  re: @rathore: You will have it in a week, Prime Minister. I wrote it three years ago. It only needs a new date on the cover.
 * "Thank you, Air Chief. That will be all."
+  re: @rathore: Sir.
+  re: : She gathers her papers. At the door she stops, as if to add something, and then thinks better of it.
 --- quiet
 @ext: Their ambassador received the message. He said he would pass it on. He was smiling, the note-taker tells me.
 @rathore: My pilots will read the newspapers tomorrow, sir, and see nothing. They will draw their own conclusions.
 * "Let them conclude that I do not panic." | mil.air.mo-3
+  re: @rathore: They will conclude something, sir. I am not sure it will be that.
 * "I will speak to the squadrons myself." | mil.air.mo+3 pc-1
+  re: @rathore: Then I will have the crews on the apron at dawn. They will stand straighter for it.
 
 === mil_naval
 bg: office
@@ -93,7 +115,9 @@ place: Naval Headquarters, Indrapur
 @elango: Prime Minister, my fishermen cannot put to sea. If Indrapur will not protect our waters, Dakshina will remember who did not.
 @ext: The [Concord] has offered to send a carrier group "for an exercise". Hanlong would read that as an answer.
 * "Shadow them. Bow to bow, if it comes to that." | tr.dsk+5 old+2 hl-4 mil.op.naval+0.03 | -> after
+  re: @kuruvilla: Bow to bow. I have waited forty years for a Prime Minister to say that to me, sir.
 * "Invite the Concord carrier. Let both navies watch them together." | cc+8 hl-8 tr.dsk+3 mil.op.naval+0.02 | -> after
+  re: @kuruvilla: Their carrier, our waters. I will try to look pleased in the photographs, sir.
 * "Protest through diplomatic channels. Keep the fleet in port." | hl+4 tr.dsk-8 old-3 mil.navy.mo-4 @elango-6 | -> port
 --- after
 ?mop_ok : On the sixth morning the survey ship weighs anchor and sails north, with an Avanti frigate a cable's length off her stern the whole way.
@@ -102,11 +126,17 @@ place: Naval Headquarters, Indrapur
 ?mop_bad @kuruvilla: The ship can be repaired, sir. I am less sure about what the fishermen of Dakshina will say.
 @elango: I will be watching the next one, Prime Minister. So will my voters.
 * "So will I, Elango-ji." | tr.dsk+2
+  re: @elango: Good. Then we understand each other, for once.
 * "The navy did what it could with what it has." | mil.navy.mo+2 tr.dsk-2
+  re: @kuruvilla: Thank you, sir. Every crew in the fleet will hear that you said it.
+  re: @elango: The fishermen cannot eat what the navy could do, Prime Minister.
 --- port
 @kuruvilla: Aye, sir. The fleet stays in port. I will tell the crews it was a political decision. They will understand that, at least.
 * "Tell them it was mine." | mil.navy.mo+2 mil.civ+1
+  re: @kuruvilla: Aye, sir. They will respect that more than you might think.
 * "Tell them whatever keeps them sailing."
+  re: @kuruvilla: That is what I have been telling them for forty years, Prime Minister.
+  re: : He does not quite smile.
 
 === mil_heli
 bg: press
@@ -119,13 +149,21 @@ place: Ministry of Defence, Indrapur
 ?mil_kh : The contract for your Kharovian order went through the very same office.
 @coas: My aviators are asking whether they should fly tomorrow. I need an answer I can give them by tonight.
 * "Ground the old fleet. Nothing flies until it is safe." | mil.army.r-8 mil.air.r-5 mil.mo+5 mil.civ+4 treas-0.3 | -> home
+  re: @coas: Thank you, sir. My aviators will be angry to be grounded, and alive to be angry.
 * "A judicial inquiry. Every signature, including the minister's." | free+3 ref+5 old-5 mid+3 @zoya+10 mil.civ+2 +heli_inquiry | -> home
+  re: @zoya: Every signature. I will hold you to that word, Prime Minister. I wrote it down.
+  re: : The Defence Minister studies the table very carefully.
 * "These are the last government's contracts. Say so, and move on." | old+3 mid-4 free-2 @zoya-10 mil.mo-5 | -> home
+  re: @zoya: The Herald will print the invoices with the dates on them. Our readers can do the arithmetic.
+  re: @coas: And my aviators, sir? Do they fly tomorrow?
 --- home
 : That night at home, Nandini has the newspaper folded open to the list of names.
 @nandini: Arvind. One of the pilots was Meera Desai's son. She sang beside me at the Saagarpur festival, years ago. He was twenty-four.
 * "I'll call her tonight. Myself." | @nandini+6 mil.mo+2 mid+1
+  re: @nandini: Say his name to her, Arvind. Mothers listen for that.
 * "I can't call every mother, Nandini. There will be others." | @nandini-6
+  re: @nandini: No. Only the ones whose sons you send up in those machines.
+  re: : She folds the newspaper and takes it with her into the other room.
 
 === mil_ambush
 bg: field
@@ -139,7 +177,9 @@ place: Dandakaranya
 ?mil_dan_army : Your own brigades have been in the forest for months. The rebels struck anyway, forty kilometres from the nearest camp.
 @ghosh: Kashyap, every operation in that forest burns a village and recruits a hundred boys. Talk to the gram sabhas before you send the tanks.
 * "Send the army in. Clear the forest." | stab+2 old+3 min-3 free-2 mil.op.ambush+0.03 | -> after
+  re: @ghosh: Then I will start counting the villages, Kashyap.
 * "A police operation, with army helicopters and drones behind it." | stab+1 old+1 mil.dan+3 mil.op.ambush+0.02 | -> after
+  re: @home: The state police will be glad of the helicopters, Prime Minister. They will be gladder of the credit.
 * "Open talks through the tribal councils, and fund the district." | min+4 old-4 treas-0.3 mil.dan+6 @ghosh+8 mil.civ-2 +dan_talks | -> talks
 --- after
 ?mop_ok : Three weeks later a column walks out of the forest with the stolen rifles and the rebel commander's diaries. The Sonhat road reopens.
@@ -147,12 +187,17 @@ place: Dandakaranya
 ?mop_bad : Three weeks later the news from Sonhat is of a burned village and a second ambush. The commander's diaries remain in the forest, and so does he.
 ?mop_bad @ghosh: I told you, Kashyap. Now every boy in that district has a reason.
 * "Build the roads and schools behind the soldiers. Now." | treas-0.3 min+2 mil.dan+3
+  re: @ghosh: Schools behind the soldiers. It is a start, Kashyap. Schools before them would have been a policy.
 * "Keep the pressure on. No pause." | old+2 free-1 mil.dan+2
+  re: @coas: Yes, sir. The men will ask how long. I will tell them until it is done.
 --- talks
 @ghosh: The councils will talk if they believe you. They have not believed a Prime Minister in forty years.
 @coas: My men will stay in their camps, sir. I hope the rebels do the same.
 * "Then let us be the first worth believing." | min+2 @ghosh+4
+  re: @ghosh: Careful, Kashyap. That almost sounded like poetry.
 * "If talks fail, General, you will have your operation." | old+2 mil.civ+2
+  re: @coas: Understood, sir.
+  re: @ghosh: You see? Even your peace comes with a deadline.
 
 === mil_funeral
 bg: night
@@ -165,8 +210,13 @@ place: Palam Air Base, Indrapur
 : A man in a Panchnad turban steps over the rope. His son's name was the fourth one read.
 : "Was it worth it, Prime Minister?" he asks. He is not angry. He wants to know.
 * "Your son held a line that millions sleep behind. Yes, it was." | old+2 farm+1 st.pan+1 mil.army.mo+3
+  re: : He nods once. He does not let go of your hand until the colonel reads the next name.
 * "I don't know. I promise you I will keep asking that question." | ref+2 free+1 @nandini+8 mil.army.mo+1
+  re: : He looks at you for a long time. Then he steps back behind the rope and stands beside his wife.
+  re: @nandini: That was the first true thing anyone has said on this tarmac.
 * Say nothing. Take his hands, and stay until the last coffin. | farm+2 @nandini+5 mil.army.mo+4
+  re: : The colonel reads eleven more names. You stay for every one of them, and so does he.
+  re: : On the way back to the car, Nandini puts her hand in yours. She does not say anything either.
 
 === mil_warn1
 kind: memo
@@ -176,8 +226,11 @@ place: Intelligence Bureau, eyes only
 : Two armoured regiments have moved to Kunjpur cantonment, two hours from Indrapur, for an exercise the Defence Ministry did not order.
 : Several senior officers have met privately with retired generals close to the opposition. The Bureau rates the risk of "unconstitutional activity" as low but rising.
 * Clear the defence pay arrears at once. Keep the barracks content. | treas-0.4 mil.mo+6 mil.civ+6 old+2
+  re: @def: The arrears go out on Friday, sir. The canteens will be noisier this week, in the good way.
 * Order the regiments back to base, through the Defence Minister. | mil.civ-4 mil.loyal+15 stab-1
+  re: @def: The order went out at noon. The regiments were back in barracks by dusk, and very correct about it.
 * Have the Bureau watch the officers. Quietly. | free-2 mil.loyal+8 mil.civ-2
+  re: : The Bureau acknowledges in one line. By the end of the week there is a thin file on your desk with no name on the cover.
 
 === mil_warn2
 bg: office
@@ -192,9 +245,15 @@ place: Prime Minister's Residence
 ?mil_p_grewal_out : You retired his predecessor without a farewell parade. This man watched it from the second row.
 : He holds your eye while he says it. You cannot tell whether it is a warning or an offer.
 * "Then let me fix what they are angry about. Tell me what it costs." | treas-0.5 mil.civ+10 mil.mo+6 old+3 mil.loyal+10
+  re: @coas: I will send you the figures tomorrow, Prime Minister. And I will tell the messes that you asked.
 ?emergency * "The army goes back to barracks. The police can hold the streets." | mil.civ+8 mil.loyal+20 stab-3 old-2
+  re: @coas: Thank you, sir. You have made my job a great deal easier tonight.
+  re: : For the first time, he picks up his tea.
 * "Thank you, General. Your retirement takes effect tomorrow." | mil.fire-1 stab-2 old-3
+  re: : He sets the untouched cup down on its saucer, very precisely, then stands and salutes.
+  re: : At the door he says, without turning, "I hope my successor tells you the truth as plainly."
 * "Your officers will remember their oath, General. Make sure of it." | mil.civ-6 mil.loyal-4 ref+2
+  re: @coas: I will remind them, sir. It would be easier if they had reasons to remember it on their own.
 
 === mil_coup
 bg: night
@@ -206,12 +265,21 @@ place: Prime Minister's Residence, Indrapur
 @nandini: Arvind. Kabir is in Saagarpur. Tell me he is safe. Tell me what to do.
 @def: Some commanders are with them. Most are waiting to see which way it goes. Waiting is the whole game tonight, sir.
 * "Get me every regimental commander on the phone. By name. Now." | stab-5 free-3 old-2 mil.op.coup+0.03 | -> after
+  re: ?!neha_gone @neha: Dialling, sir. I have the list. I have had it since the Bureau's memo.
+  re: ?neha_gone @desai: Dialling, sir. The list is in the safe. I made sure of that my first week.
 * "Get me a camera. The people need to see their Prime Minister." | stab-5 mid+3 youth+3 mil.op.coup+0.02 | -> after
+  re: @nandini: Then go. I will stay by the phone in case Kabir calls.
 --- after
 ?mop_ok : By four in the morning the tanks are turning back. One by one the commanders take your calls, and then the President's.
 ?mop_ok @def: It is over, sir. The ringleaders are under arrest. The country will wake up and read about a night it slept through.
 ?mop_bad : By four in the morning the radio is playing martial music. The commanders who took your calls stopped taking them at three.
 ?mop_bad @neha: Sir, they are at the gate. They say no one will be harmed if you come quietly.
 ?mop_ok * "Arrest them all. Courts martial, in public." | stab+4 old-4 free-1 mil.civ+5 mil.loyal+60
+  re: @def: It will be done, sir. The trials will be long, and every channel will carry them.
+  re: @nandini: Kabir called. He is safe. He watched all of it on his phone.
 ?mop_ok * "Arrest the ringleaders. Pardon the rest." | stab+2 mil.civ+10 mil.loyal+50
+  re: @def: The barracks will breathe again by morning, sir. They will remember who let them.
+  re: @nandini: Kabir is safe. He called from Saagarpur. He asked whether you were.
 ?mop_bad * Walk out to meet them. | mil.fall-1
+  re: @nandini: Arvind.
+  re: : She does not say anything else. She does not need to.

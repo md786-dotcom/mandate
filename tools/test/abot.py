@@ -263,6 +263,7 @@ async def parl_sheet(pg,pol,rnd,out,step):
 
 TAXL=('Income tax','Corporate tax','GST','Fuel excise','Market borrowing')
 BUDSEEN=set()
+BUDFAST={}
 async def bud(pg,pol,rnd,out,G):
     """the Union Budget session (budget_ui.jsx): survey, consultations, draft, cabinet, speech, markets, Finance Bill"""
     if not await vis(pg,'.bsx'): return False
@@ -285,7 +286,9 @@ async def bud(pg,pol,rnd,out,G):
             await c.first.click(); await pg.wait_for_timeout(30); return True
         await pg.wait_for_timeout(200); return True
     if st=='open':
-        if pol=='bad' or (pol=='mix' and rnd.random()<0.3):
+        t0=G['t'] if G else 0
+        if t0 not in BUDFAST: BUDFAST[t0]=pol=='bad' or (pol=='mix' and rnd.random()<0.3)  # decide once per budget, not once per poll
+        if BUDFAST[t0]:
             await btn(pg,"Fast track: accept the Finance Ministry's draft"); return True
         await btn(pg,'Begin: the Economic Survey'); return True
     if st=='survey':

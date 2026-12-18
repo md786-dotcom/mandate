@@ -33,6 +33,15 @@ export const loadStory = txt => {
       const raw = lines[i];
       if (!raw.trim()) continue;
       if (raw.startsWith('--- ')) { node = { lines: [], choices: [] }; sc.nodes[raw.slice(4).trim()] = node; continue; }
+      if (/^\s+re:/.test(raw)) { // reaction to the choice above: `re: [?cond] @sp: text` or `re: [?cond] : text`
+        const ch = node.choices[node.choices.length - 1];
+        const [c, body] = parseCond(raw.replace(/^\s+re:\s*/, ''));
+        const k = body.indexOf(':');
+        if (!ch || k < 0) continue;
+        const sp = body.slice(0, k).trim().replace(/^@/, '');
+        (ch.re = ch.re || []).push({ sp: sp || null, text: body.slice(k + 1).trim(), cond: c });
+        continue;
+      }
       if (/^\s+news:/.test(raw)) {
         const [h, l] = raw.replace(/^\s+news:\s*/, '').split('|').map(x => x.trim());
         node.choices[node.choices.length - 1].news = { h, l };
@@ -334,7 +343,7 @@ export const endSession = G => {
   const facAvg = (G.fac.old + G.fac.ref + G.fac.pop) / 3;
   if ((facAvg < 32 || Math.min(G.fac.old, G.fac.ref, G.fac.pop) < 18) && !G.flags.challenged) G.agendaExtra.push('challenge');
   G.hist.push(snap(G));
-  G.turn++; G.done = []; G.slots = 3; G.ag = startAgenda(G);
+  G.turn++; G.done = []; delete G.scn; G.slots = 3; G.ag = startAgenda(G);
   for (const md of MODS) md.startSession?.(G);
   G.phase = 'paper';
   if (G.turn > LAST_TURN * (G.term === 2 ? 2 : 1)) G.phase = 'campaign';

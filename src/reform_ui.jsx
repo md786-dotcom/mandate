@@ -2,7 +2,7 @@ import { h, Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { register } from './registry.js';
 import { PARTIES, STATES, SORDER, CHARS, turnInfo } from './world.js';
-import { Rich, Hints, Bar, pct, money, showTerm, Portrait, SceneBg, E, sfx } from './ui.jsx';
+import { Rich, Hints, Bar, pct, money, showTerm, Portrait, SceneBg, E, sfx, reLines, useReveal, Line, Typing } from './ui.jsx';
 import { REFORMS, REF, STAGES, RF_MOD, billOf, stagesOf, project, canPropose, costOf, propose, appoint, publishDraft, rest, abandon, enactReform, withPressure, ratifyWith, refProj, frac, passedIds, pressure } from './reform.js';
 import css from './reform.css';
 
@@ -120,8 +120,9 @@ function Draft({ G, sc, act, close }) {
 /* ---------- scene-style stages (consultation, court) ---------- */
 function SceneStage({ G, sc, act, close, bg, speaker, title, place, lines, choices, after, side }) {
   const [out, setOut] = useState(null);
+  const RV = useReveal();
   const R = G.rf.act;
-  const pick = c => { sfx('choice'); let res; act(g => { if (c.fx) E.applyFx(g, c.fx); res = c.run?.(g); }); setOut({ c, res }); };
+  const pick = c => { sfx('choice'); const re = reLines(G, c.re).map(l => ({ ...l, re: 1 })); let res; act(g => { if (c.fx) E.applyFx(g, c.fx); res = c.run?.(g); }); setOut({ c, res }); RV.start(re); };
   const fin = () => { act(g => { if (!g.done.includes(sc.id)) g.done.push(sc.id); after?.(g, out); }); close(); };
   return <div class="dialogue rfscene">
     <SceneBg bg={bg} />
@@ -132,10 +133,10 @@ function SceneStage({ G, sc, act, close, bg, speaker, title, place, lines, choic
       <div class="log">
         {side}
         {lines.map(l => <p class={l.sp ? 'said' : 'narr'}>{l.sp ? <><span class="who">{nm(l.sp).toUpperCase()}</span> <Rich G={G} text={l.text} /></> : <Rich G={G} text={l.text} />}</p>)}
-        {out && <><p class="you"><span class="who">You</span> {out.c.text}</p>{(out.res || out.c.res) && <p class="narr">{out.res || out.c.res}</p>}</>}
+        {out && <><Line G={G} x={{ you: 1, text: out.c.text }} />{(out.res || out.c.res) && <p class="narr">{out.res || out.c.res}</p>}{RV.shown.map(x => <Line G={G} x={x} />)}{RV.typing && <Typing x={RV.next} />}</>}
       </div>
       <div class="choices">
-        {out ? <button class="choice cont" onClick={fin}>{out.c.contLabel || 'Continue'}</button>
+        {out ? (RV.left ? <button class="choice cont" onClick={() => RV.step()}>Continue</button> : <button class="choice cont" onClick={fin}>{out.c.contLabel || 'Continue'}</button>)
           : choices.filter(c => !c.hide).map((c, i) => { const cost = E.pcCost(c.fx || ''); const dis = cost > G.m.pc || c.dis; return <button class="choice" disabled={dis} onClick={() => pick(c)}><span class="num">{i + 1}.</span><span>{c.text}{cost ? <span class="cost"> [{cost} political capital]</span> : null}{c.note && <span class="cost"> [{c.note}]</span>}<Hints fx={c.fx || ''} /></span></button>; })}
       </div>
     </aside>

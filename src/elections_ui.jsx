@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import { register, MODS } from './registry.js';
 import { PARTIES, PORDER, STATES, SORDER, BLOCS, CHARS, FACTIONS, STATE_POLLS, MAJ, turnInfo } from './world.js';
 import { MAP, COAST, LABEL } from './mapdata.js';
-import { Rich, Bar, Hints, pct, money, Portrait, SceneBg, Hemicycle, E, sfx } from './ui.jsx';
+import { Rich, Bar, Hints, pct, money, Portrait, SceneBg, Hemicycle, E, sfx, reLines, showReaction } from './ui.jsx';
 import * as X from './elections.js';
 import css from './elections.css';
 
@@ -179,7 +179,7 @@ function StateCampaign({ G, sc, act, close }) {
     const i = +step[2], ev = X.SEVENTS.find(e => e.id === c.evs[i]);
     if (!ev) return <Scene kicker={head} title="A quiet fortnight" foot={<button class="btn primary" onClick={() => act(g => { g.el.sc.step = 'poll'; })}>Polling day</button>} />;
     const ctx = { ...c, money: MONEY[c.money].f };
-    const go = ch => { sfx('choice'); act(g => { const s = g.el.sc; s.evd[ev.id] = ch[1]; if (ch[2]) E.applyFx(g, ch[2]); if (ch[3] === 'pc') E.applyFx(g, `pc-${ch[4]}`); if (ch[3] === 'f') g.el.funds -= ch[4]; s.evc = { ...(s.evc || {}), [ev.id]: ch[0] }; s.step = i === 0 && s.evs[1] ? 'ev1' : 'poll'; }); };
+    const go = ch => { sfx('choice'); showReaction(G, ch[0], ch[6]); act(g => { const s = g.el.sc; s.evd[ev.id] = ch[1]; if (ch[2]) E.applyFx(g, ch[2]); if (ch[3] === 'pc') E.applyFx(g, `pc-${ch[4]}`); if (ch[3] === 'f') g.el.funds -= ch[4]; s.evc = { ...(s.evc || {}), [ev.id]: ch[0] }; s.step = i === 0 && s.evs[1] ? 'ev1' : 'poll'; }); };
     return <Scene bg={ev.id === 'riot' || ev.id === 'star' ? 'street' : ev.id === 'flood' ? 'field' : 'press'} who={ev.who} kicker={`${head} · Day ${i ? 11 : 4} of the campaign`} title={ev.t}>
       <p class="ex-narr">{ev.l(G, ctx, S)}</p>
       <div class="ex-opts">{ev.ch.map((ch, k) => { const dis = (ch[3] === 'pc' && G.m.pc < ch[4]) || (ch[3] === 'f' && G.el.funds < ch[4]); return <button class="choice" disabled={dis} onClick={() => go(ch)}><span class="num">{k + 1}.</span><span>{ch[0]}{ch[3] ? <span class="cost"> [{ch[3] === 'pc' ? `${ch[4]} political capital` : cr(ch[4])}]</span> : null}<Hints fx={ch[2]} /></span></button>; })}</div>
@@ -389,7 +389,7 @@ function Manifesto({ G, L, act }) {
 }
 function Controversy({ G, L, act }) {
   const c = X.CONTROVERSIES.find(x => x.id === L.cands[L.ci]);
-  const go = ch => { sfx('choice'); act(g => { const l = g.el.lsc; X.addNat(l, ch[1] * X.K.ev, 0); X.addSt(l, Object.fromEntries(Object.entries(ch[5] || {}).map(([s, v]) => [s, v * X.K.ev]))); if (ch[2]) E.applyFx(g, ch[2]); E.log(g, `Ticket row: ${c.t}. ${ch[0]}.`); l.ci++; if (l.ci >= l.cands.length) l.step = 'funds'; }); };
+  const go = ch => { sfx('choice'); showReaction(G, ch[0], ch[6]); act(g => { const l = g.el.lsc; X.addNat(l, ch[1] * X.K.ev, 0); X.addSt(l, Object.fromEntries(Object.entries(ch[5] || {}).map(([s, v]) => [s, v * X.K.ev]))); if (ch[2]) E.applyFx(g, ch[2]); E.log(g, `Ticket row: ${c.t}. ${ch[0]}.`); l.ci++; if (l.ci >= l.cands.length) l.step = 'funds'; }); };
   return <Scene bg="office" who={c.who} kicker={`Candidate selection · ${L.ci + 1} of ${L.cands.length}`} title={c.t}>
     <p class="ex-narr">{c.l}</p>
     <div class="ex-opts">{c.ch.map((ch, k) => <button class="choice" onClick={() => go(ch)}><span class="num">{k + 1}.</span><span>{ch[0]}<Hints fx={ch[2]} />{Object.entries(ch[5] || {}).map(([s, v]) => <span class={'hint ' + (v > 0 ? 'up' : 'down')}>{STATES[s].name} {v > 0 ? '+' : '−'}</span>)}</span></button>)}</div>
@@ -435,7 +435,7 @@ function PhaseEvent({ G, L, act }) {
   const i = L.ph, ev = X.LEVENTS.find(e => e.id === L.evs[i]);
   let who = ev.who; if (ev.id === 'ally') { const p = Object.keys(G.el.deals).find(q => G.el.deals[q].how === 'counter'); who = X.LEAD[p] || 'neha'; }
   if (!CHARS[who]) who = 'neha';
-  const go = ch => { sfx('choice'); act(g => { const l = g.el.lsc; X.addNat(l, ch[1] * X.K.ev, i); X.addSt(l, Object.fromEntries(Object.entries(ch[5] || {}).map(([s, v]) => [s, v * X.K.ev]))); if (ch[2]) E.applyFx(g, ch[2]); if (ch[3] === 'pc') E.applyFx(g, `pc-${ch[4]}`); if (ch[3] === 'f') g.el.funds = Math.max(0, g.el.funds - ch[4]); l.sub = 'polls'; const fs = Object.keys(X.FIRMS); for (const k of [0, 1]) { const f = fs[(i * 2 + k + g.turn) % fs.length]; const p = X.takePoll(g, f, 'cp' + g.term + i + k, { st: l.st, nat: X.OPP_PUSH, phase: i + 1 }, 'camp'); p.ph = i + 1; g.el.polls.push(p); (l.pp[i] ||= []).push(p); } }); };
+  const go = ch => { sfx('choice'); showReaction(G, ch[0], ch[6]); act(g => { const l = g.el.lsc; X.addNat(l, ch[1] * X.K.ev, i); X.addSt(l, Object.fromEntries(Object.entries(ch[5] || {}).map(([s, v]) => [s, v * X.K.ev]))); if (ch[2]) E.applyFx(g, ch[2]); if (ch[3] === 'pc') E.applyFx(g, `pc-${ch[4]}`); if (ch[3] === 'f') g.el.funds = Math.max(0, g.el.funds - ch[4]); l.sub = 'polls'; const fs = Object.keys(X.FIRMS); for (const k of [0, 1]) { const f = fs[(i * 2 + k + g.turn) % fs.length]; const p = X.takePoll(g, f, 'cp' + g.term + i + k, { st: l.st, nat: X.OPP_PUSH, phase: i + 1 }, 'camp'); p.ph = i + 1; g.el.polls.push(p); (l.pp[i] ||= []).push(p); } }); };
   return <Scene bg={ev.id === 'border' ? 'border' : ev.id === 'rally' || ev.id === 'unity' ? 'street' : 'press'} who={who} kicker={`Phase ${i + 1} · The campaign trail`} title={ev.t}>
     <p class="ex-narr">{ev.l(G, L)}</p>
     <div class="ex-opts">{ev.ch.map((ch, k) => { const dis = (ch[3] === 'pc' && G.m.pc < ch[4]) || (ch[3] === 'f' && G.el.funds < ch[4]); return <button class="choice" disabled={dis} onClick={() => go(ch)}><span class="num">{k + 1}.</span><span>{ch[0]}{ch[3] ? <span class="cost"> [{ch[3] === 'pc' ? `${ch[4]} political capital` : cr(ch[4])}]</span> : null}<Hints fx={ch[2]} /></span></button>; })}</div>
@@ -631,7 +631,7 @@ function MediaTab({ G, act }) {
     <div>
       <div class="kicker">The story of the week</div>
       {live ? <div class="paperbox ex-story"><h3>{S.h}</h3><p>{S.l}</p>
-        {G.el.story.done ? <p class="small"><b>Your answer:</b> {G.el.story.pick}.</p> : <><p class="small muted">{S.good ? 'A chance, if you take it.' : 'Unanswered, it will do damage when the session closes.'}</p><div class="mchoices">{S.r.map(r => <button class="mchoice" disabled={X.pcOf(r[1]) > G.m.pc} onClick={() => respond(r)}><b>{r[0]}</b><Hints fx={r[1]} /></button>)}</div></>}
+        {G.el.story.done ? <><p class="small"><b>Your answer:</b> {G.el.story.pick}.</p>{reLines(G, S.r.find(r => r[0] === G.el.story.pick)?.[3]).map(l => <p class="small ex-re">{l.sp ? <><b>{E.charName(l.sp)}:</b> <Rich G={G} text={l.text} /></> : <i><Rich G={G} text={l.text} /></i>}</p>)}</> : <><p class="small muted">{S.good ? 'A chance, if you take it.' : 'Unanswered, it will do damage when the session closes.'}</p><div class="mchoices">{S.r.map(r => <button class="mchoice" disabled={X.pcOf(r[1]) > G.m.pc} onClick={() => respond(r)}><b>{r[0]}</b><Hints fx={r[1]} /></button>)}</div></>}
       </div> : <p class="small muted">A quiet week. Enjoy it.</p>}
     </div>
     <div>

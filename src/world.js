@@ -66,7 +66,12 @@ export const CHARS = {
   iyer: { n: 'Dr. Meenakshi Iyer', r: 'Governor, Reserve Bank', p: 'f 3 bun g 0 rect sari #2c3e50 bindi o', bio: 'Guards the rupee and her independence, in that order.' },
   grewal: { n: 'Gen. Harpreet Grewal', r: 'Chief of Army Staff', p: 'm 3 short k full 0 uniform #4a5238 peak m', bio: 'The serving Army Chief. Loyal to the Constitution, he says.' },
   wei: { n: 'Ambassador Wei Lun', r: 'Envoy of Hanlong', p: 'm 1 side k 0 rect suit #222 0 m', bio: 'Hanlong\u2019s man in Indrapur. Smiles while he measures.' },
-  oberoi: { n: 'Vikrant Oberoi', r: 'Anchor, Nation First TV', p: 'm 2 wave k stub 0 suit #3a1f1f 0 m', bio: 'Prime-time shouter. Owned by Mehra, loyal to ratings.' }
+  oberoi: { n: 'Vikrant Oberoi', r: 'Anchor, Nation First TV', p: 'm 2 wave k stub 0 suit #3a1f1f 0 m', bio: 'Prime-time shouter. Owned by Mehra, loyal to ratings.' },
+  // story agent additions
+  amma: { n: 'Sharada Deshpande', r: 'Nandini\u2019s mother', p: 'f 2 bun w 0 rd sari #6b4e3d 0 o', bio: 'Retired schoolteacher in Saagarpur. Asks whether you are eating before she asks anything else.' },
+  tara: { n: 'Tara Joseph', r: 'Correspondent, The Avanti Herald', p: 'f 2 long k 0 0 shirt #b8a27a earrings y', bio: 'Covers the Home Ministry for Zoya Mirza. Kabir\u2019s choice, and nobody else\u2019s.' },
+  desai: { n: 'Vikram Desai', r: 'Principal Secretary', p: 'm 2 short s 0 rect suit #2a3340 0 m', bio: 'Neha\u2019s successor. Correct, careful, and not yet sure what you are.' },
+  kalai: { n: 'Kalaivani Selvam', r: 'DSK, Finance Minister of Dakshina', p: 'f 3 braid k 0 0 sari #8a6aa8 bindi m', bio: 'Elango\u2019s chosen heir. Forty-one, clean, and better at Hindavi than most northerners.' }
 };
 
 // Ministries and candidates: faction, competence (1-10), loyalty (1-10)

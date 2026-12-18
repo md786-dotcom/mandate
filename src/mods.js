@@ -6,3 +6,4 @@ import './econ_ui.jsx';
 import './reform_ui.jsx';
 import './elections_ui.jsx';
 import './parl_ui.jsx';
+import './noconf_ui.jsx';

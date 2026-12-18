@@ -1,6 +1,6 @@
 import { h, Fragment } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { register } from './registry.js';
+import { register, MODS } from './registry.js';
 import { PARTIES, PORDER, CHARS, STATES, SORDER, turnInfo } from './world.js';
 import { Hints, Portrait, Hemicycle, E, sfx, showTerm } from './ui.jsx';
 import * as P from './parl.js';
@@ -33,15 +33,17 @@ const points = total => {
   return (PTS[total] = { pts, dot: 0.62 / rows / 2.2 });
 };
 // rv: {party: {a, b, c}} revealed votes; null = show projection for every seat
-function Seats({ G, t, rv, label }) {
+// flip: Ayes drawn red and Noes green (a motion against the government)
+export function Seats({ G, t, rv, label, flip }) {
   const { pts, dot } = points(t.total);
   const cols = [];
+  const [CA, CN] = flip ? [NO, AY] : [AY, NO];
   for (const p of seatOrder(G)) {
     const r = t.rows.find(x => x.p === p); if (!r) continue;
     const v = rv ? rv[p] || { a: 0, b: 0, c: 0 } : r;
-    for (let i = 0; i < v.a; i++) cols.push([AY, 1]);
+    for (let i = 0; i < v.a; i++) cols.push([CA, 1]);
     for (let i = 0; i < v.c; i++) cols.push([AB, 1]);
-    for (let i = 0; i < v.b; i++) cols.push([NO, 1]);
+    for (let i = 0; i < v.b; i++) cols.push([CN, 1]);
     for (let i = v.a + v.b + v.c; i < r.n; i++) cols.push([pcols[p], 0]);
   }
   return <svg viewBox="-1.05 -1.05 2.1 1.1" class="pv-hemi">
@@ -49,7 +51,7 @@ function Seats({ G, t, rv, label }) {
     {label && <text x="0" y="-0.05" text-anchor="middle" font-size=".13" fill="#ece6d8" font-family="var(--serif)">{label}</text>}
   </svg>;
 }
-function Bar({ t, ay = t.ay, no = t.no, ab = t.ab }) {
+export function Bar({ t, ay = t.ay, no = t.no, ab = t.ab }) {
   return <div class="tbar pv-bar"><i class="ay" style={{ width: ay / t.total * 100 + '%' }} /><i class="ab" style={{ width: ab / t.total * 100 + '%' }} /><i class="no" style={{ width: no / t.total * 100 + '%' }} /><span class="need" style={{ left: Math.min(100, t.need / t.total * 100) + '%' }} /></div>;
 }
 // Rajya Sabha status for this bill: null = a normal vote
@@ -92,6 +94,7 @@ function ParlTab({ G, act }) {
         {!open.length && <p class="muted small">None outstanding.</p>}
         {past.map(o => <div class="obl past"><span><b>{P.nameOf(o.k)} · {o.short}</b><em class={o.st === 'kept' ? 'good' : 'bad'}>{o.st === 'kept' ? 'Kept' : 'Broken'}</em></span></div>)}
       </div>}
+      {MODS.map(m => m.parlPanel ? h(m.parlPanel, { G, act }) : null)}
     </div>
     <div class="pright">
       <div class="kicker">On the table · {G.slots} slot{G.slots === 1 ? '' : 's'} left this session</div>
@@ -158,8 +161,10 @@ const entriesOf = (G, bill, t, house, deals) => {
   for (const r of rest) out.push({ p: r.p, a: r.a, b: r.b, c: r.c, txt: r.p === 'oth' ? `${r.a} Aye, ${r.b} No${r.c ? `, ${r.c} abstain` : ''}` : r.a ? 'Aye' : r.b ? 'No' : 'Abstain' });
   return out;
 };
-function Division({ G, bill, t, house, deals, fast, onDone, children }) {
-  const [ents] = useState(() => entriesOf(G, bill, t, house, deals));
+// optional overrides for other motions (e.g. no-confidence): ents (roll-call entries, may carry `name`), q (opening lines),
+// verdict (the Speaker's ruling), good (government won: picks the sounds), needText
+export function Division({ G, bill, t, house, deals, fast, onDone, children, ents: given, q, verdict: vtext, good, needText, flip }) {
+  const [ents] = useState(() => given || entriesOf(G, bill, t, house, deals));
   const [i, setI] = useState(0);
   const [auto, setAuto] = useState(!!fast);
   const [ph, setPh] = useState('call'); // call -> roll -> count -> verdict
@@ -175,37 +180,37 @@ function Division({ G, bill, t, house, deals, fast, onDone, children }) {
     if (i < ents.length) { sfx('tally'); setI(i + 1); if (i + 1 >= ents.length) setPh('count'); }
   };
   const skip = () => { setI(ents.length); setPh('count'); };
-  useEffect(() => { if (ph === 'count') { const k = setTimeout(() => { sfx(t.pass ? 'pass' : 'fail'); sfx('gavel'); sfx(numbers ? 'cheer' : 'murmur'); setPh('verdict'); }, 1100); return () => clearTimeout(k); } }, [ph]);
+  useEffect(() => { if (ph === 'count') { const ok = good ?? t.pass; const k = setTimeout(() => { sfx(ok ? 'pass' : 'fail'); sfx('gavel'); sfx((good ?? numbers) ? 'cheer' : 'murmur'); setPh('verdict'); }, 1100); return () => clearTimeout(k); } }, [ph]);
   useEffect(() => { if (auto && (ph === 'roll' || ph === 'call')) { const k = setTimeout(step, ph === 'call' ? 900 : fast ? 420 : 750); return () => clearTimeout(k); } }, [auto, ph, i]);
   useEffect(() => { if (ref.current) ref.current.scrollTop = 1e6; }, [i, ph]);
   const motion = bill.amend ? 'Amendment' : 'Bill';
   const spk = SPK[house];
-  const verdict = numbers
+  const verdict = vtext || (numbers
     ? `Ayes ${t.ay}, Noes ${t.no}. The Ayes have it, the Ayes have it.${bill.amend ? ' The Amendment is passed by the special majority.' : ` The ${motion} is passed.`}`
     : t.pass ? `Ayes ${t.ay}, Noes ${t.no}. The Noes have it. Under the new rules this House may only delay: the ${motion} will pass after the delay.`
       : bill.amend && t.ay > t.no ? `Ayes ${t.ay}, Noes ${t.no}. The Ayes are more, but short of two-thirds. The Amendment is lost.`
-        : `Ayes ${t.ay}, Noes ${t.no}. The Noes have it. The ${motion} is negatived.`;
-  return <div class="pv-div">
+        : `Ayes ${t.ay}, Noes ${t.no}. The Noes have it. The ${motion} is negatived.`);
+  return <div class={'pv-div' + (flip ? ' flip' : '')}>
     <div class="pv-dl">
       <div class="pv-house">{HNAME[house]} · Division</div>
-      <Seats G={G} t={t} rv={rv} />
-      <div class="pv-count"><span class="good"><b>{ay}</b>Ayes</span><span class="bad"><b>{no}</b>Noes</span><span><b>{ab}</b>Abstain</span></div>
+      <Seats G={G} t={t} rv={rv} flip={flip} />
+      <div class="pv-count"><span class={flip ? 'bad' : 'good'}><b>{ay}</b>Ayes</span><span class={flip ? 'good' : 'bad'}><b>{no}</b>Noes</span><span><b>{ab}</b>Abstain</span></div>
       <Bar t={t} ay={ay} no={no} ab={ab} />
-      <div class="pv-need muted small">{bill.amend ? `Needs two-thirds of those voting and ${Math.floor(t.total / 2) + 1} of ${t.total}` : `More Ayes than Noes. ${t.total} members.`}</div>
+      <div class="pv-need muted small">{needText || (bill.amend ? `Needs two-thirds of those voting and ${Math.floor(t.total / 2) + 1} of ${t.total}` : `More Ayes than Noes. ${t.total} members.`)}</div>
     </div>
     <div class="pv-dr">
       <div class="log pv-roll" ref={ref}>
-        <p><span class="who">{spk}</span> The question is that the {bill.t} be passed. As many as are of that opinion will say Aye.</p>
-        <p class="narr">Aye! (The government benches.) Those against will say No. No! (The opposition benches, louder.)</p>
+        {q || <><p><span class="who">{spk}</span> The question is that the {bill.t} be passed. As many as are of that opinion will say Aye.</p>
+        <p class="narr">Aye! (The government benches.) Those against will say No. No! (The opposition benches, louder.)</p></>}
         {ph !== 'call' && <p><span class="who">{spk}</span> Division. Ayes to the right, Noes to the lobby.</p>}
-        {ents.slice(0, i).map(e => <p class="pv-ent"><span class="sw" style={{ background: PARTIES[e.p].col }} /><b>{e.reb ? 'JPP rebels' : PARTIES[e.p].short}</b> <span class="muted">{e.a + e.b + e.c}</span> <span class={e.b > e.a ? 'bad' : e.a ? 'good' : 'muted'}>{e.txt}</span>{e.sub && <span class="muted small"> ({e.sub})</span>}</p>)}
+        {ents.slice(0, i).map(e => <p class="pv-ent"><span class="sw" style={{ background: PARTIES[e.p].col }} /><b>{e.name || (e.reb ? 'JPP rebels' : PARTIES[e.p].short)}</b> <span class="muted">{e.a + e.b + e.c}</span> <span class={(e.b > e.a) !== !!flip ? (e.a || e.b ? 'bad' : 'muted') : e.a || e.b ? 'good' : 'muted'}>{e.txt}</span>{e.sub && <span class="muted small"> ({e.sub})</span>}</p>)}
         {(ph === 'count' || ph === 'verdict') && <p class="narr">The tellers hand the slip to the {house === 'rs' ? 'Chairman' : 'Speaker'}. The House goes quiet.</p>}
         {ph === 'verdict' && <p class="pv-verdict"><span class="who">{spk}</span> {verdict}</p>}
       </div>
       <div class="pv-ctl">
         {ph === 'verdict' ? children || <button class="btn primary" onClick={onDone}>Continue</button>
           : ph === 'count' ? <span class="muted small">Counting...</span>
-            : <><button class="btn ghost small" onClick={skip}>Skip</button><button class={'btn small' + (auto ? ' on' : '')} onClick={() => setAuto(!auto)}>{auto ? 'Pause' : 'Auto'}</button><button class="btn primary" onClick={step}>{ph === 'call' ? 'Call the division' : `Next: ${ents[i].reb ? 'JPP rebels' : PARTIES[ents[i].p].short}`}</button></>}
+            : <><button class="btn ghost small" onClick={skip}>Skip</button><button class={'btn small' + (auto ? ' on' : '')} onClick={() => setAuto(!auto)}>{auto ? 'Pause' : 'Auto'}</button><button class="btn primary" onClick={step}>{ph === 'call' ? 'Call the division' : `Next: ${ents[i].name || (ents[i].reb ? 'JPP rebels' : PARTIES[ents[i].p].short)}`}</button></>}
       </div>
     </div>
   </div>;

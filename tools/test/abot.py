@@ -258,6 +258,63 @@ async def parl_sheet(pg,pol,rnd,out,step):
     if await pb.count() and await pb.first.is_enabled(): await pb.first.click(); return True
     await pg.wait_for_timeout(300); return True
 
+NCSEEN=[]
+async def nc_sheet(pg,pol,rnd,out,step):
+    """no-confidence motion: notice, whip's count, meetings, debate, reply, division, verdict"""
+    S='.sheet.nc'
+    if SHOTS:
+        st=await pg.evaluate("()=>__G.nc&&__G.nc.cur&&__G.nc.cur.stage")
+        if st and st not in NCSEEN: NCSEEN.append(st); await pg.screenshot(path=f'{out}/nc_{st}.png')
+    if await vis(pg,S+' .pv-meet'):
+        if await btn(pg,'Skip'): return True
+        c=pg.locator(S+' .choice.cont')
+        if await c.count() and await c.first.is_visible(): await c.first.click(); return True
+        ch=[x for x in await pg.locator(S+' .choice').all() if await x.is_enabled()]
+        if not ch: return False
+        txt=[await x.inner_text() for x in ch]
+        if pol=='bad': i=len(ch)-1
+        elif pol=='mix': i=rnd.randrange(len(ch))
+        else:
+            ix=[j for j,t in enumerate(txt) if 'Agreed' in t or 'Admit it' in t] or [j for j,t in enumerate(txt) if 'Likely to help' in t] or [0]
+            i=ix[0]
+        await ch[i].click(); return True
+    if await vis(pg,S+' .nc-board'):
+        pc=await pg.evaluate("()=>__G.m.pc"); left=await pg.evaluate("()=>__G.nc.cur.moves")
+        if await vis(pg,S+' .nc-flash'): await pg.locator(S+' .nc-flash .btn').click(); return True
+        if pol!='bad' and left>0:
+            rows=await pg.locator(S+' .nc-row').all()
+            for r in rows:
+                t=await r.inner_text()
+                if ('Wavering' in t or 'Leans against' in t or (pol=='mix' and rnd.random()<0.3)):
+                    b=[x for x in await r.locator('.btn').all() if await x.is_enabled()]
+                    if b and (pc>=2 or 'Grants' in await b[0].inner_text()): await b[0].click(); return True
+            if pol=='mix' and rnd.random()<0.5:
+                b=[x for x in await pg.locator(S+' .nc-acts .btn').all() if await x.is_enabled()]
+                if b: await b[rnd.randrange(len(b))].click(); return True
+        await btn(pg,'To the debate'); return True
+    if await vis(pg,S+' .nc-reply'):
+        ts=pg.locator(S+' .nc-reply .nc-col').nth(0).locator('.mchoice'); ps=pg.locator(S+' .nc-pts .mchoice')
+        await ts.nth(rnd.randrange(await ts.count()) if pol=='mix' else 2 if pol=='good' else 0).click()
+        n=await ps.count(); pick=rnd.sample(range(n),2+(rnd.random()<0.5)) if pol=='mix' else [2,5] if pol=='good' else [0,4]
+        for j in pick: await ps.nth(j).click()
+        await btn(pg,'Deliver the reply'); return True
+    if await vis(pg,S+' .nc-swing'):
+        if await btn(pg,'Continue'): return True
+        await btn(pg,'Call the division'); return True
+    if await vis(pg,S+' .pv-div'):
+        if await btn(pg,'Skip'): return True
+        if await btn(pg,'The verdict'): return True
+        await pg.wait_for_timeout(300); return True
+    if await vis(pg,S+' .nc-res'):
+        ms=[x for x in await pg.locator(S+' .nc-dec .mchoice').all() if await x.is_enabled()]
+        print('NC', await pg.evaluate("()=>JSON.stringify({t:__G.turn,cause:__G.nc.cur.cause,self:__G.nc.cur.self,tally:[__G.nc.cur.tally.g,__G.nc.cur.tally.o,__G.nc.cur.tally.a],out:__G.nc.cur.out.res})"))
+        if ms: await ms[0 if pol!='bad' else len(ms)-1 if pol=='bad' and rnd.random()<0.3 else 0].click(); return True
+        await pg.locator(S+' .nc-dec .btn').first.click(); return True
+    if await vis(pg,S+' .nc-pres'):
+        await pg.locator(S+' .nc-pres .btn').first.click(); return True
+    b=pg.locator(S+' .btn.primary')
+    if await b.count() and await b.first.is_enabled(): await b.first.click(); return True
+    return False
 async def main():
     os.makedirs(out,exist_ok=True)
     async with async_playwright() as p:
@@ -373,6 +430,9 @@ async def main():
             if await vis(pg,'.rfsheet'):
                 if await rf_sheet(pg,pol,rnd,out,step): continue
                 stuck=True; break
+            if await vis(pg,'.sheet.nc'):
+                if await nc_sheet(pg,pol,rnd,out,step): continue
+                print('STUCK nc'); await pg.screenshot(path=f'{out}/stucknc{step}.png'); stuck=True; break
             if await vis(pg,'.sheet.pv'):
                 await parl_sheet(pg,pol,rnd,out,step); continue
             if await vis(pg,'.sheet h2'):

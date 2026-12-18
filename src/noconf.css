@@ -1,0 +1,59 @@
+/* ===== motions of no confidence (noconf_ui.jsx); reuses the parliament module's pv-* pieces ===== */
+.sheet.nc{display:flex;flex-direction:column;padding:.7em 1.1em .5em;max-width:62em}
+.nc.nc-notice,.nc.nc-meet,.nc.nc-debate,.nc.nc-division,.nc.nc-swing{height:min(100%,34em)}
+.nc.nc-notice,.nc.nc-meet,.nc.nc-debate{overflow:hidden}
+.nc-head p{margin:0 0 .35em;font-size:.82em;color:#c8c1b1}
+.nc-talk .choices{position:relative}
+.nc-row2{display:flex;gap:.5em;align-items:stretch}.nc-row2 .choice.cont{flex:1;margin-top:0}
+.nc-mv{font-family:var(--sans);font-size:.82em;color:var(--accent)}
+/* the count */
+.nc-board{grid-template-columns:minmax(13em,17em) 1fr}
+.nc-num .pv-hemi{max-width:17em;margin:0 auto}
+.nc-fore{text-align:center;font-family:var(--serif);font-size:1.05em;margin-top:.1em}
+.nc-rule{text-align:center;margin-top:.2em}
+.nc-rows{font-size:.8em}
+.nc-gh{font-size:.72em;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:.45em 0 .1em}
+.nc-row{display:grid;grid-template-columns:minmax(6em,1fr) 2.4em 7.4em 5.2em minmax(7.8em,auto);gap:.4em;align-items:center;padding:.16em 0;border-bottom:1px solid #222120;min-height:2em}
+.nc-pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nc-pn em{font-style:normal;color:var(--muted);font-size:.88em}
+.nc-pn .sw{display:inline-block;width:.6em;height:.6em;margin-right:.4em}
+.nc-cat{white-space:nowrap;font-weight:600;font-size:.94em}.nc-cat.warn{color:var(--accent)}
+.nc-split{font-variant-numeric:tabular-nums;font-size:.9em;white-space:nowrap}.nc-split i{font-style:normal;opacity:.5;margin:0 .15em}
+.nc-row .pv-act{gap:.3em}
+.nc-flash{border-left:2px solid var(--accent);background:#121316;padding:.35em .7em;margin:.5em 0 0;font-family:var(--serif);font-size:.86em;position:relative}
+.nc-flash p{margin:0 0 .3em}.nc-flash b{font-family:var(--sans);font-size:.78em;color:var(--accent);margin-right:.3em}
+.nc-flash .btn{position:absolute;right:.4em;bottom:.3em}
+.nc-acts{display:flex;flex-direction:column;gap:.3em;margin-top:.6em}
+.nc-acts .btn{width:100%;text-align:left}
+.nc-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:1em}
+/* reply */
+.nc-reply{display:grid;grid-template-columns:1fr 1.25fr;gap:1em}
+.nc-col .mchoice{padding:.35em .6em;margin-bottom:.3em;width:100%}
+.nc-col .mchoice b{font-size:.9em}.nc-col .hint{margin-left:.35em;font-size:.72em}
+.nc-pts{display:grid;grid-template-columns:1fr 1fr;gap:.3em}.nc-pts .mchoice{margin:0}
+.mchoice.sel{border-color:var(--accent);background:#1b1913}
+/* the swing */
+.nc-swing{min-height:0;flex:1}
+.nc-sr{display:flex;flex-direction:column;min-height:0;height:100%;border-left:1px solid #24231f}
+.nc-sr .log{padding:.3em .9em;font-size:.94em}.nc-sr .log p{margin:0 0 .5em}
+.nc-sr .choices{padding:.35em .9em .3em}
+/* result */
+.nc-dec{display:flex;flex-direction:column;gap:.35em;margin-top:.3em}
+.nc-dec .mchoice{padding:.4em .7em}
+.nc-pres{max-width:40em}
+.nc-pres .portrait{width:6em;height:7.2em}
+/* division colours: the Ayes are against you */
+.pv-div.flip .tbar .ay{background:var(--bad)}.pv-div.flip .tbar .no{background:var(--good)}
+/* parliament tab */
+.nc-panel{margin-top:.8em;border-top:1px solid #24231f;padding-top:.3em}
+.nc-panel p{margin:.3em 0}
+.nc-hist{margin-top:.3em}
+.nc-h{display:grid;grid-template-columns:auto 1fr;gap:0 .6em;font-size:.74em;padding:.25em 0;border-bottom:1px solid #1f1f1d}
+.nc-h span{color:var(--muted);grid-row:span 2}.nc-h em{font-style:normal}
+@media (max-height:480px){
+  .sheet.nc{padding:.45em .8em .35em}
+  .nc-head h2{font-size:1.1em}.nc-head p{margin-bottom:.2em}
+  .nc-board{grid-template-columns:13em 1fr;gap:.8em}
+  .nc-row{min-height:1.85em;padding:.08em 0;grid-template-columns:minmax(5em,1fr) 2.2em 6.6em 4.6em minmax(7em,auto)}
+  .nc-rule{display:none}.nc-acts{margin-top:.35em;gap:.22em}
+  .nc-col .mchoice{padding:.25em .5em;margin-bottom:.2em}
+}

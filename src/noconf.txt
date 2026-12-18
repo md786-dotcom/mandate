@@ -1,0 +1,96 @@
+=== nc_night_win
+bg: home
+title: The Night of the Vote
+place: Panchavati, Indrapur
+---
+: Past midnight. The television in the hall is still replaying the moment the Speaker said "negatived". Somebody has turned the sound off.
+: Nandini is in the kitchen in her shawl, warming milk she will not drink.
+@nandini: They kept cutting to your face during the count. You did not move once. I thought, he has finally learned to lie with his whole body.
+?nc_bought @nandini: Goenka's man rang the house at nine. He asked for you by a first name nobody uses. I told him you were asleep.
+* "I wasn't lying. I knew we had the numbers." | @nandini-2
+  re: @nandini: You knew at four o'clock. At two you were walking up and down the corridor counting on your fingers. I watched you.
+  re: : She pours the milk into two cups anyway.
+* "I was terrified. Every name they called." | @nandini+6
+  re: : She looks at you for a long moment, the way she used to in Saagarpur when you lost a case you should have won.
+  re: @nandini: Good. Stay terrified. The day you stop is the day they get you.
+* Ring Shekhawat to thank him for a clean fight. | @shekhawat+4 @nandini+2
+  re: : The line rings eleven times. His aide answers and says the Leader of the Opposition has retired for the night.
+  re: @nandini: He will tell everyone you called. He will not tell them he did not pick up.
+
+=== nc_night_narrow
+bg: night
+title: The Night of the Vote
+place: Panchavati, Indrapur
+---
+: One in the morning. The garden lights are off, but the office light is on. Every name in the division list has a tick or a cross beside it in your handwriting.
+?!neha_gone @neha: Sir. The whip's office has the final list. Some of ours were in the canteen during the division. The canteen was empty.
+?neha_gone @desai: Sir. The whip's office has the final list. Some of ours were in the canteen during the division. The canteen staff say it was empty.
+?!neha_gone @neha: You won. Nobody in this building will say it the way it sounds on the news. Tonight it sounds like a defeat with better manners.
+?neha_gone @desai: You won, sir. I would not use that word at the press briefing. I would use "survived".
+?nc_paid : On the desk, in Dubey's looping hand, a list of what was promised this week. It runs to the second page.
+* "Get me the names. Every one." | pc+1 @dubey-3
+  re: ?!neha_gone @neha: I have had them since the bell, sir. I was waiting to see whether you would ask.
+  re: ?neha_gone @desai: They are in the second folder, sir. Alphabetical, and by faction.
+* "Burn the list. We need them more than they need us." | old+2 ref+2 pop+2
+  re: : The list goes into the drawer, not the fire. You both pretend not to notice.
+  re: ?!neha_gone @neha: Mercy is cheaper than revenge, sir. It is also harder to account for.
+* Go upstairs. Nandini left the lamp on. | @nandini+5
+  re: : She is awake, reading the same page she was reading at nine.
+  re: @nandini: Sixty votes would have been a victory. You won by a handful. Come to bed. Count them again tomorrow.
+
+=== nc_night_fall
+bg: night
+title: The Night the House Fell
+place: Panchavati, Indrapur
+---
+: The President signed the order at 11:40. The Lok Sabha no longer exists. For forty days, neither does anyone's certainty.
+: Nandini has packed nothing. She is sitting on the stairs in her good sari, the one she wore to the oath.
+@nandini: The television says you are a caretaker now. I said, he always was. They did not put that on television.
+?nc_threat @nandini: You told them you would go to the people. Now you have to. That is the trouble with threats, Arvind. Somebody always remembers.
+* "We go to the country. The country is not the House." | pc+1 @nandini+2
+  re: @nandini: Then go and tell them that. Start with your own mother's village. She will want to see you lose with dignity, and win without it.
+  re: : She stands up and straightens your collar, which did not need straightening.
+* "Maybe the House was right." | @nandini+4 mid+1
+  re: : She sits back down beside you on the stairs. The house is very quiet without the phones.
+  re: @nandini: Maybe. Then let the country tell you. That is the one vote you have never lost.
+* Ring Dubey. | old+4 @dubey+3
+  re: : Dubey answers on the first ring, as if he had been holding the receiver.
+  re: @dubey: Forty days, Arvind-ji. The tickets are already printed in my head. Come and see me at six. Bring tea, not speeches.
+
+=== nc_night_resign
+bg: home
+title: The Last Night
+place: Panchavati, Indrapur
+---
+: You signed the letter at Rashtrapati Sadan at 11:52. Bose read it twice, folded it once, and did not say anything for a long time.
+?nc_letter : It was the letter you drafted on Tuesday, in case. You did not change a word. That, more than the vote, is what you keep thinking about.
+: Panchavati is already being counted. A man from the Estate Office is listing the furniture by torchlight with great courtesy.
+@nandini: Saagarpur is warm in June. The house has a leak in the back room. I have been meaning to tell you for four years.
+?!neha_gone @neha: Sir. Shekhawat takes the oath at noon. Protocol says you should attend. Nothing says you have to smile.
+?neha_gone @desai: Sir. Shekhawat takes the oath at noon. You are expected in the second row.
+* "I will be there. In the front row, if they let me." | @shekhawat+5 stab+2
+  re: ?!neha_gone @neha: Then I will find you a clean kurta and a seat with a view. It has been an honour, sir. I mean the whole of it.
+  re: ?neha_gone @desai: I will arrange it, sir. For what it is worth, you were not the Prime Minister I expected.
+* "Tell them I am unwell." | @shekhawat-5
+  re: : Nobody believes it. Nobody is meant to.
+  re: @nandini: Then be unwell somewhere I can see you. Come and help me find the leak.
+* Help Nandini with the boxes. | @nandini+8
+  re: : The first box is your law books, the ones you carried here from Saagarpur and never opened.
+  re: @nandini: Leave those. You will need them. Somebody in this country will always need a lawyer.
+
+=== nc_night_refused
+bg: night
+title: The Last Night
+place: Panchavati, Indrapur
+---
+: Bose did not grant the dissolution. He sent for Shekhawat at midnight, and Shekhawat had the letters ready.
+@bose: I am sorry, Arvind. The Constitution asks me whether a government can be formed in this House. This House says it can. Without you.
+: Nandini is waiting in the car outside Rashtrapati Sadan. She has turned the radio off.
+@nandini: Bose looked old on the television. You look older. Let us go home before they take the car too.
+* "He did his duty. I would have done the same." | @bose+6 stab+2
+  re: @nandini: You would not. You would have argued with yourself for a week. That is why they chose you, and why they let you go.
+* "He was waiting for this." | @bose-6
+  re: : The driver looks very carefully at the road.
+  re: @nandini: Maybe. Maybe you gave him the chance. Both can be true, Arvind. Most things are.
+* Say nothing. Hold her hand. | @nandini+8
+  re: : The car turns past the dome. Neither of you looks back at it.

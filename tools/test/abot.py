@@ -1,12 +1,15 @@
 import asyncio, os, sys, json, random
 from playwright.async_api import async_playwright
-# Unified bot: abot.py outdir seed policy(good|bad|mix|emerg|reform) [shots]
+# Unified bot: abot.py outdir seed policy(good|bad|mix|emerg|reform|hawk) [shots]
+# env FORCEWAR=<turn>[:hl|mh] starts a war at that turn (via __act) so the war screens get driven
 # env AIMOCK=1 (default) routes /api/ai to a mock; AIMOCK=0 leaves it to the static server (no endpoint -> local fallback)
 out=sys.argv[1]; seed=int(sys.argv[2]); pol=sys.argv[3]; SHOTS=len(sys.argv)>4
 rnd=random.Random(seed)
 REACT=[0,0]  # memo reply notes, dialogue clicks with reactions on screen
 GOOD=pol in ('good','reform')
-XP={'reform':'good'}.get(pol,pol)  # election screens: reform plays like good
+XP={'reform':'good','hawk':'mix'}.get(pol,pol)
+HAWK=('Strike first','Strike','Mobilise','Take the ridge','Shoot down','Raze','Return fire','next shell','We stay','No arbitration','Tell him Avanti','Not while','Avanti will decide','Demand him back','censors','Every inch','Escort')
+WARS={'councils':0,'reports':0,'dip':0}  # election screens: reform plays like good
 async def vis(pg,sel):
     l=pg.locator(sel); return await l.count()>0 and await l.first.is_visible()
 
@@ -326,6 +329,7 @@ async def main():
                 txts=[await c.inner_text() for c in ch]
                 if pol=='emerg' and any('Draft the proclamation' in x for x in txts):
                     i=[j for j,x in enumerate(txts) if 'Draft the proclamation' in x][0]
+                elif pol=='hawk' and any(any(k in x for k in HAWK) for x in txts): i=[j for j,x in enumerate(txts) if any(k in x for k in HAWK)][0]
                 elif GOOD: i=await best(ch,txts)
                 else: i=len(ch)-1 if pol=='bad' else rnd.randrange(len(ch))
                 if t not in seen: seen.append(t)
@@ -365,6 +369,26 @@ async def main():
                         if nb: await bs.nth(rnd.randrange(nb)).click()
                 if await pg.locator('.bsum').count(): print('BUDGET', G['t'], (await pg.locator('.bsum').first.inner_text()).replace('\n',' ')[:160])
                 await pg.get_by_role('button',name='Present the budget').click(); continue
+            if await vis(pg,'.wcouncil'):
+                if await vis(pg,'.wres'):
+                    if SHOTS and WARS['reports']<2: await pg.screenshot(path=f'{out}/war_report{step}.png')
+                    WARS['reports']+=1; await pg.locator('.wnext').first.click(); await pg.wait_for_timeout(30); continue
+                WARS['councils']+=1
+                fr=pg.locator('.wfront')
+                for i in range(await fr.count()):
+                    bs=fr.nth(i).locator('.seg button')
+                    j=1 if GOOD else 2 if pol in ('bad','hawk') else rnd.randrange(3)
+                    await bs.nth(j).click()
+                st=pg.locator('.wstrike button'); await st.nth(0 if GOOD else 2 if pol=='hawk' else 1 if pol=='bad' else rnd.randrange(3)).click()
+                pr=pg.locator('.wpress button'); await pr.nth(1 if GOOD or pol!='hawk' else 2).click()
+                dp=pg.locator('.wdip button'); nd=await dp.count()
+                if await vis(pg,'.woffer'):
+                    t=(await pg.locator('.woffer').inner_text())
+                    k=0 if GOOD or (pol=='hawk' and 'terms' in t and 'falling back' in t) or (pol=='bad' and 'Concord' in t) else (1 if pol in ('bad','hawk') else rnd.randrange(nd))
+                    await dp.nth(min(k,nd-1)).click()
+                elif GOOD and nd>1: await dp.nth(1).click()
+                if SHOTS and WARS['councils']<3: await pg.screenshot(path=f'{out}/war_council{step}.png')
+                await pg.locator('.wgo').click(); continue
             if await vis(pg,'.rfsheet'):
                 if await rf_sheet(pg,pol,rnd,out,step): continue
                 stuck=True; break
@@ -412,6 +436,24 @@ async def main():
             if G and G['ph']=='desk' and deft!=G['t'] and pol!='bad' and await pg.locator('.nav button',has_text='Defence').count():
                 deft=G['t']
                 await pg.locator('.nav button',has_text='Defence').click(); await pg.wait_for_timeout(40)
+                fw=os.environ.get('FORCEWAR','')
+                if fw and G['t']>=int(fw.split(':')[0]) and not await pg.evaluate("()=>__G.war.at||__G.war.hist.length>0"):
+                    foe=(fw.split(':')+['mh'])[1]; await pg.evaluate(f"()=>__act(g=>__E.applyFx(g,'war.start.{foe}+1'))"); print('FORCED WAR',foe,G['t']); continue
+                if pol in ('hawk','good') and await pg.locator('.wopts').count():
+                    rk=await pg.evaluate("()=>[__G.war.risk.hl,__G.war.risk.mh]")
+                    for wi,r in enumerate(rk):
+                        if (pol=='hawk' and r>=25) or (pol=='good' and r>=40):
+                            ob=pg.locator('.wrisk').nth(wi).locator('.wopts')
+                            if not await ob.count(): continue
+                            await ob.click(); await pg.wait_for_timeout(40)
+                            bs=[x for x in await pg.locator('.wdipsheet .mopt .btn').all() if await x.is_enabled()]
+                            if bs:
+                                tx=[await x.inner_text() for x in bs]
+                                k=0 if pol=='good' else (tx.index('Go to war') if 'Go to war' in tx and rnd.random()<0.3 else len(bs)-1 if 'Go to war' not in tx else len(bs)-2)
+                                await bs[k].click(); WARS['dip']+=1
+                            else: await pg.locator('.wdipsheet .sfoot .btn').first.click()
+                            await pg.wait_for_timeout(40)
+                            while await vis(pg,'.reactpop'): await pg.locator('.reactpop .choice.cont').first.click(); await pg.wait_for_timeout(20)
                 for k in range(2):
                     ords=[o for o in await pg.locator('.mord').all() if await o.is_enabled()]
                     if not ords: break
@@ -446,6 +488,7 @@ async def main():
         print('TERMS',await pg.evaluate("()=>__G&&JSON.stringify(__G.terms)"))
         print('FINAL',await pg.evaluate("()=>__G&&JSON.stringify({over:__G.over,turn:__G.turn,term:__G.term,final:__G.final&&{out:__G.final.outcome,gov:__G.final.gov,jpp:__G.final.tot&&__G.final.tot.jpp}})"))
         print('REACTIONS memo notes',REACT[0],'dialogue steps with reactions',REACT[1])
+        print('WAR',json.dumps(WARS),await pg.evaluate("()=>__G&&__G.war&&JSON.stringify({hist:__G.war.hist,at:__G.war.at&&{foe:__G.war.at.foe,s:__G.war.at.s,score:__G.war.at.score},risk:__G.war.risk,lad:__G.war.lad,delay:__G.delay||0})"))
         print('AI', json.dumps(aistat), await pg.evaluate("()=>__G&&__G.ai&&Object.entries(__G.ai.ev).map(([t,e])=>t+':'+e.src).join(' ')"))
         print('SCENES',len(seen)); print('LOG',await pg.evaluate("()=>__G&&__G.log.slice(-10).map(l=>l.t+':'+l.s).join(' | ')"))
         print('STUCK' if stuck else 'OK','ERRORS',len(errs),errs[:8]); await b.close()

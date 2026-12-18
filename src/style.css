@@ -177,3 +177,6 @@ p{line-height:1.45}
 /* === story agent: tighter dialogue choices on short landscape screens === */
 @media (max-height:480px){.choice{padding:.32em .3em;line-height:1.3}.choices{padding:.4em 1em .6em;max-height:60%}.choice .hints{margin-top:.1em}}
 /* === end story agent === */
+/* QA1 fixes: codex links readable on paper; native checkbox in accent colour */
+.paperbox .term,.newspaper .term,.hart .term,.doc .term{color:#2d5b80;border-bottom-color:#2d5b80}
+.toggle input{accent-color:var(--accent)}

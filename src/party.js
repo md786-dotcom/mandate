@@ -125,7 +125,7 @@ export function tally(G, mv) {
   for (const [w, W] of Object.entries(WINGS)) { yes += W.seats * support(G, mv, w) / 100; all += W.seats; }
   return { yes: Math.round(yes), all, pct: Math.round(yes / all * 100) };
 }
-export const canMove = G => G.party.cool <= G.turn && !G.party.mv && G.turn <= 30 && G.phase !== 'campaign';
+export const canMove = G => G.party.cool <= G.turn && !G.party.mv && G.turn <= 75 && G.phase !== 'campaign';
 
 export function startMove(g, goal, cand) {
   init(g);

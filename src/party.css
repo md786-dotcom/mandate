@@ -29,3 +29,6 @@
 .pt-off.on{border-color:#4f8f8a;background:rgba(79,143,138,.2)}
 .pt-res p{margin:.2em 0}
 @media (max-height:430px){.pt-tab{font-size:.92em}.pt-wings{gap:.35em}.pt-mv{padding:.5em 1em}}
+.lg-term{display:flex;justify-content:space-between;padding:.35em .5em;border-left:3px solid transparent;opacity:.55}
+.lg-term.on{border-left-color:currentColor;opacity:1}
+.lg-term.past{opacity:.8}

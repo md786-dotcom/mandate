@@ -15,7 +15,7 @@ const nm = id => CHARS[id]?.n || id;
 const last = id => nm(id).split(' ').slice(-1)[0];
 const ps = G => G.flags.neha_gone ? 'desai' : 'neha';
 const P = p => PARTIES[p] || PARTIES.oth;
-const when = G => turnInfo(Math.min(G.turn, 30)).start;
+const when = G => turnInfo(Math.min(G.turn, 75)).start;
 const SN = st => STATES[st].name;
 const ORD = n => ['', 'first', 'second', 'third', 'fourth', 'fifth'][n] || n + 'th';
 const stepOf = (c, stage) => stage === 'report' || stage === 'floor' ? 1 : stage === 'president' ? 2 : stage === 'parl' ? 3 : stage === 'exp' || stage === 'poll' ? 5 : 4;
@@ -401,7 +401,7 @@ function ExpStage({ G, sc, act, close }) {
   const opts = [
     canExt && { k: 'ext', text: `Extend President\u2019s Rule for six more months.`, d: `Parliament must vote again. ${c.ext >= 1 ? 'Each extension costs more, in capital and in trust.' : 'The opposition will call it an occupation.'}${c.ext >= 2 ? ' Beyond a year, only because the Election Commission says it cannot hold a poll.' : ''}`, fx: PR.extCost(c),
       re: [['home', c.un >= 60 ? 'Six more months, sir. The forces need them.' : 'Six more months, sir. I will need a reason to give the House that is not "because we can".']] },
-    { k: 'poll', text: 'Dissolve the Assembly and hold fresh elections.', d: `The Governor stays in charge until ${S.name} votes${G.turn + 1 <= (G.term === 2 ? 30 : 15) ? ', next session' : ', at once'}. Six months of your administration are on the ballot.`, fx: 'free+1',
+    { k: 'poll', text: 'Dissolve the Assembly and hold fresh elections.', d: `The Governor stays in charge until ${S.name} votes${G.turn + 1 <= 15 * (G.term || 1) ? ', next session' : ', at once'}. Six months of your administration are on the ballot.`, fx: 'free+1',
       re: [[c.adv, 'The Election Commission will want the rolls revised, sir. And every officer we transferred will be asked whom he works for now.']] },
     { k: 'restore', text: `Invite ${c.cmName} to prove a majority and take the state back.`, d: 'A floor test this session. If the old government still commands the House, President\u2019s Rule ends tonight.', fx: '',
       re: [[c.gov, 'I will send the invitation myself. I expect it will be the shortest letter of my career, and the most read.']] }
@@ -451,14 +451,14 @@ function PrPanel({ G, act, st }) {
   const c = G.prule?.[st];
   const [ok, why] = PR.canRequest(G, st);
   const opp = !G.coalition.includes(G.gov[st]);
-  const next = c => c.stage === 'report' ? 'Cabinet decision this session' : c.stage === 'floor' ? 'Floor test this session' : c.stage === 'president' ? 'Awaiting the President' : c.stage === 'parl' ? `Parliament must approve by ${turnInfo(Math.min(c.parlDue, 30)).label}` : c.stage === 'poll' ? `Elections ${c.pollT === G.turn ? 'this session' : turnInfo(Math.min(c.pollT, 30)).label}` : G.turn >= c.ends ? 'Extend, elect or restore: this session' : `Lapses after ${turnInfo(Math.min(c.ends, 30)).label}`;
+  const next = c => c.stage === 'report' ? 'Cabinet decision this session' : c.stage === 'floor' ? 'Floor test this session' : c.stage === 'president' ? 'Awaiting the President' : c.stage === 'parl' ? `Parliament must approve by ${turnInfo(Math.min(c.parlDue, 75)).label}` : c.stage === 'poll' ? `Elections ${c.pollT === G.turn ? 'this session' : turnInfo(Math.min(c.pollT, 75)).label}` : G.turn >= c.ends ? 'Extend, elect or restore: this session' : `Lapses after ${turnInfo(Math.min(c.ends, 75)).label}`;
   return <div class="prpanel">
     <div class="kicker">President&rsquo;s Rule</div>
     {PR.NO(G) ? <p class="small muted">Abolished by the Federal Compact. No elected state government can be dismissed from Indrapur.</p> : <>
       {list.length ? list.map(x => <div class={'prcase' + (x.st === st ? ' on' : '')}>
         <div class="prct"><b>{SN(x.st)}</b><span class={PR.under(G, x.st) ? 'bad' : ''}>{PR.STAGES[x.stage]}</span></div>
         <div class="small muted">{PR.REASONS[x.reason].t}. {P(x.party).short} government of {x.cmName}{PR.under(G, x.st) ? ' dismissed' : ''}.</div>
-        <div class="small">{next(x)}{x.court?.st === 'pending' ? ` · Supreme Court hearing ${x.court.hear <= G.turn ? 'this session' : turnInfo(Math.min(x.court.hear, 30)).label}` : x.court ? ` · Court: ${x.court.st}` : ''}</div>
+        <div class="small">{next(x)}{x.court?.st === 'pending' ? ` · Supreme Court hearing ${x.court.hear <= G.turn ? 'this session' : turnInfo(Math.min(x.court.hear, 75)).label}` : x.court ? ` · Court: ${x.court.st}` : ''}</div>
         {PR.under(G, x.st) && <div class="prmini"><span>Unrest</span><Bar v={x.un} col="#b05a50" /><span>Mood</span><b>{PR.moodLabel(x.mood)}</b>{x.ends && <span class="muted">{PR.sessionsLeft(G, x)} left</span>}</div>}
       </div>) : <p class="small muted">No state is under central rule.</p>}
       {!c && G.gov[st] !== 'jpp' && <div class="prask">
@@ -467,7 +467,7 @@ function PrPanel({ G, act, st }) {
           : <button class="btn small" disabled={!ok} onClick={() => { sfx('click'); setAsk(st); }} title={why}>{G.prmeta?.req?.[st] ? 'Report requested' : `Ask the Governor of ${SN(st)} for a report`}</button>}
         {!ok && why && !G.prmeta?.req?.[st] && <span class="small muted"> {why}</span>}
       </div>}
-      {H.length > 0 && <div class="prhist">{H.slice(-4).reverse().map(x => <div class="small"><b>{SN(x.st)}</b> <span class="muted">{turnInfo(Math.min(x.start, 30)).label}</span> · {PR.howLabel(x.how)}</div>)}</div>}
+      {H.length > 0 && <div class="prhist">{H.slice(-4).reverse().map(x => <div class="small"><b>{SN(x.st)}</b> <span class="muted">{turnInfo(Math.min(x.start, 75)).label}</span> · {PR.howLabel(x.how)}</div>)}</div>}
     </>}
   </div>;
 }

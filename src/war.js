@@ -41,7 +41,7 @@ export const band = v => v >= 65 ? 'Imminent' : v >= 45 ? 'High' : v >= 25 ? 'El
 export const escWord = v => v >= 75 ? 'At the edge' : v >= 55 ? 'Dangerous' : v >= 35 ? 'Rising' : 'Contained';
 export const LADDER = ['', 'Incident', 'Mobilisation', 'Ultimatum'];
 const rel = (G, f) => G.foreign?.[f] ?? G.m?.[f] ?? 0;
-const lastTurn = G => (G.term === 2 ? 30 : 15);
+const lastTurn = G => 15 * (G.term || 1);
 const pushQ = (G, x) => { if (!G.war.q.some(y => (y.id || y) === (x.id || x))) G.war.q.push(x); };
 const fmtN = n => Math.round(n).toLocaleString('en-IN');
 

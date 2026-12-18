@@ -53,7 +53,7 @@ export const demandFor = (G, k, bill) => {
 const mkDemand = (G, k, [kind, target, a, b]) => {
   const B = kind === 'bill' || kind === 'oppose' ? E.billById(target) : null;
   const due = G.turn + DUE[kind] - 1;
-  const by = turnInfo(Math.min(due, 30)).label;
+  const by = turnInfo(Math.min(due, 75)).label;
   const desc = kind === 'bill' ? `pass the ${bshort(B)} ${B.amend ? 'Amendment' : 'Bill'}` : kind === 'oppose' ? `keep the ${bshort(B)} ${B.amend ? 'Amendment' : 'Bill'} off the statute book` : kind === 'grant' ? `release \u20b9${a} lakh crore for ${b} in ${STATES[target].name}` : a;
   const short = kind === 'bill' ? `Pass ${bshort(B)}` : kind === 'oppose' ? `Block ${bshort(B)}` : kind === 'grant' ? `\u20b9${a} L Cr for ${STATES[target].name}` : b;
   return { k, who: WHO[k], kind, target, amt: kind === 'grant' ? a : 0, desc, short, due, by };

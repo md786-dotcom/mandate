@@ -10,7 +10,8 @@
 //  tabs: [{id, label, Comp, before}] - left-nav tabs, props {G, act, setScene}; same id overrides a built-in tab
 //  phases: {phase: Component}    - full-screen phases (e.g. 'campaign', 'results'), props {G, act}
 //  paper(G, paper)               - may edit the newspaper object after it is made
-//  storyLink: Component          - rendered under each newspaper story, props {p, it, lead}
+//  voice(G, sc) -> sc            - fresh words for a scripted scene as it opens (AI director)
+//  herald(p) -> Promise|null    - AI headlines for a newspaper (AI director)
 //  epilogue(G, lines, res)       - may push lines onto the ending's epilogue
 //  election(G, out, campaign)    - may edit the general election result (outcome, note) after it is counted
 //  endingEdit(G, res, e)         - may edit the ending {title, sub, lines}

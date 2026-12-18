@@ -1,0 +1,461 @@
+=== t3_open
+bg: field
+title: The Third Oath
+place: Rashtrapati Sadan, then Madhyadesh
+---
+: June 2040. You take the oath for a third time. The applause is shorter, and the rain that should have come with June has not.
+@neha: The Met Office has given up on the monsoon, sir. Third failure in a row. The Tungara is at a third of its level at Sangam.
+@agri: Two hundred districts are in drought. In Madhyadesh the wells are dry at sixty feet. In Dakshina they are drawing seawater into the paddy.
+@elango: Prime Minister, Madhyadesh has closed the gates at Sangam dam. Dakshina gets what is left after their sugarcane drinks. I will not sit in a coalition that watches that happen.
+@yadav: Dakshina floods its fields and calls it a birthright. Madhyadesh is upstream. The river rises in our hills, Arvind-ji. Not in Elango's.
+: Outside the window of the helicopter, the fields are the colour of old paper.
+* "The Centre takes the gates. A river tribunal decides every drop." | tl.water-6 tr.dsk+6 st.mad-3 st.dak+3 @yadav-10 pc-1 +water_tribunal
+  re: @yadav: You have taken a state's river in your first week. My people will remember whose hand closed the gates.
+  news: Centre takes control of Sangam dam | The Prime Minister ordered central engineers to operate the Tungara gates until a tribunal rules.
+* "Open the gates halfway. I will pay Madhyadesh's farmers for every acre they leave fallow." | tl.water-4 treas-0.4 st.mad+1 st.dak+1 farm+2 @elango+4
+  re: @elango: Money for water. It is not justice. It may be enough for this season.
+  news: Centre to pay farmers to share the Tungara | A drought compensation scheme will pay Madhyadesh growers to leave fields fallow.
+* "This is for the two states to settle. The Centre will not take sides." | tl.water+5 tr.dsk-10 st.mad+3 @yadav+8 @elango-12
+  re: @elango: Then the Centre has taken a side, Prime Minister. The upstream one.
+  news: PM refuses to intervene in river row | Dakshina's Chief Minister called the decision a betrayal.
+
+=== t3_tanker
+bg: street
+title: The Tanker Mafia
+place: Outer Indrapur
+---
+: Forty thousand people in Shantinagar queue for a tanker that comes once in three days. When it comes, the water is sold.
+@home: The tankers belong to a councillor's cousin. The councillor belongs to us, sir. The JPP, I mean.
+@tara: I have the price list, Prime Minister. Eighty rupees a pot. A woman told me she skips meals so her children can wash.
+@goenka: The councillor delivered forty-two thousand votes in the last municipal election. Arrest him and those votes go home with him.
+* "Arrest him. Every tanker in the city becomes a government tanker tonight." | tl.water-3 work+4 min+2 old-5 @goenka-10 @tara+6 treas-0.1
+  re: @tara: I will write that it happened in a night. I would like it to still be true in a month.
+  news: Tanker cartel broken in Indrapur | Police seized 300 private tankers; water will be free in Shantinagar from Monday.
+* "Leave him. Double the government tankers so his have no customers." | tl.water-2 treas-0.3 work+2 old+1
+  re: @goenka: A market solution. The councillor will respect it. He may even run for higher office.
+* Quietly ask him to lower his price. | old+3 work-3 free-1 @tara-6
+  re: @tara: Sixty rupees a pot, from tomorrow. I will print that the Prime Minister negotiated it.
+
+=== t3_tribunal
+bg: court
+title: The Tribunal's Award
+place: Supreme Court, Indrapur
+---
+: The Tungara Tribunal took eleven months. Its award runs to nine hundred pages and gives Dakshina forty per cent of the river.
+@cj: The award is binding, Prime Minister, if your government notifies it. If you do not, it is a very expensive book.
+@elango: Forty per cent. We asked for fifty-five. We will accept forty, if it is enforced by the Centre and not by Madhyadesh's goodwill.
+@yadav: Madhyadesh will lose a million acres of cane. You are asking my farmers to pay for Dakshina's swimming pools.
+* "Notify the award. Every litre, enforced." | tl.water-8 tr.dsk+8 st.mad-4 st.dak+4 farm-2 @yadav-12 @cj+6 +award_notified
+  re: @cj: Then the Republic has a river law. It has taken us seventy years.
+  news: Tungara award notified | Dakshina will receive forty per cent of the river's flow. Madhyadesh calls it a black day.
+* "Notify it, but phase it in over five years." | tl.water-4 tr.dsk+2 st.mad-1 @elango-2 @yadav-3
+  re: @elango: Five years. Our rice does not grow on schedules, Prime Minister.
+* "Send it back to the tribunal for review." | tl.water+4 tr.dsk-8 st.mad+2 @cj-8 @yadav+6
+  re: @cj: The tribunal will review it. The river will not wait for the review.
+
+=== t3_dam
+bg: border
+title: The High Pass Dam
+place: Ministry of External Affairs, Indrapur
+---
+: Satellite pictures on the table. A wall of concrete in the high passes, where the Sindhuvar leaves Hanlong for Avanti.
+@ext: They began filling it in April. The flow at our border has dropped by a fifth. In a dry year that is the difference between a harvest and a famine in Panchnad.
+@wei: My government is generating clean electricity, Prime Minister. If Avanti wishes, we will sell you some.
+@def: We have a contingency for the dam, sir. I do not recommend it. I am obliged to tell you it exists.
+* "Take it to the world. Every forum, every vote, until they release the water." | hl-10 cc+5 tl.water-2 free+1 @wei-8
+  re: @wei: The world. A large and busy place, Prime Minister. It will listen politely and go back to its dinner.
+  news: Avanti takes Hanlong dam to international forum | The government accused Hanlong of weaponising a shared river.
+* "Negotiate. Our power grid buys their electricity if they guarantee a minimum flow." | hl+6 tl.water-4 treas-0.2 old-2 @wei+6 +hl_water_deal
+  re: @wei: A minimum flow, in writing. You see? Friends share.
+  news: Avanti and Hanlong agree river flow deal | Indrapur will buy Hanlong power in exchange for guaranteed water releases.
+* "Build our own dam downstream. Nobody controls Avanti's water but Avanti." | treas-0.6 hl-6 tl.water-1 old+4 him+2
+  re: @ext: It will take ten years and hold back a river that is already empty. But it will be ours.
+
+=== t3_suicides
+bg: field
+title: The Ledger in Vidarbh
+place: A village in Madhyadesh
+---
+: A cotton farmer named Shankarrao left a ledger before he died. It lists every debt he owed, and to whom, to the paisa.
+@agri: Two hundred and eleven this season in Madhyadesh alone, Prime Minister. Most of them owed the moneylenders, not the banks.
+@pal: Waive the loans. All of them. The banks will survive. Shankarrao did not.
+@fin: A full waiver costs one lakh crore. The bond markets will treat it as the end of fiscal discipline. They will be right.
+@nandini: His daughter sings at the school assembly, they told me. I would like to go, Arvind. Only if you mean to do something.
+* "Waive every farm loan in the drought districts." | farm+7 treas-1 biz-4 pop+5 ref-3 @pal+10 tl.water-2
+  re: @pal: That is the first time a Prime Minister has read a ledger and done the arithmetic for the farmer.
+  news: Drought loan waiver announced | Farm loans in 200 districts will be written off at a cost of one lakh crore.
+* "Buy out the moneylenders' debts at half value, and make it a crime to collect the rest." | farm+4 treas-0.4 ref+3 old-2 @nandini+6
+  re: @nandini: Then I will go and listen to her sing. Thank you.
+  news: Government buys out private farm debts | Moneylenders will receive fifty per cent; collecting the remainder becomes a criminal offence.
+* "Relief, yes. Waivers, no. Crop insurance and direct cash." | farm-2 treas-0.2 biz+2 ref+2 @pal-8
+  re: @pal: Insurance. Shankarrao had a policy. It paid out after the funeral.
+
+=== t3_rain
+bg: night
+title: Cloud Seeding
+place: Prime Minister's Office
+---
+: A young scientist from the weather agency has brought a cardboard model of a cloud and a budget of four thousand crore.
+@leela: Silver iodide from aircraft. It works sometimes. The evidence is thin and the cost is thick, Prime Minister.
+@neha: The opposition will call it a magic trick. Shekhawat already has. But a photograph of rain is a photograph of rain.
+@shekhawat: The Prime Minister has run out of ideas and turned to the sky. I invite him to try the ground first: canals, wells, honesty.
+* "Fund it, and fund the canals too. Try everything." | treas-0.5 farm+3 tl.water-4 ref-1
+  re: @leela: Everything costs everything, Prime Minister. I will find it somewhere.
+  news: Government bets on cloud seeding and canals | A four thousand crore programme will seed clouds over the Tungara basin.
+* "No tricks. Spend it on rainwater tanks in every village." | treas-0.3 farm+2 tl.water-3 ref+2 @leela+4
+  re: @leela: Unglamorous and correct. My favourite kind of policy.
+* "Fund the seeding. Make sure the cameras are there." | treas-0.4 mid+2 farm+1 tl.water-1 free-1 @shekhawat-4
+  re: @neha: The cameras will be there, sir. I cannot promise the rain.
+
+=== t3_city
+bg: street
+title: Saagarpur Runs Dry
+place: Saagarpur
+---
+: Avanti's richest city has six days of water left. The film studios have hired their own tankers. The slums have hired nobody.
+@mehra: Prime Minister, my group can build a desalination plant on the Konkan coast in eighteen months. Give me the land and a thirty-year price.
+@ghosh: A thirty-year price for water. Even the British did not think of selling the sea back to us.
+@neha: The city's mayor wants rationing. Two hours of water a day, by ward. The rich wards are already lobbying to be exempt.
+* "Ration it equally. Every ward, two hours, no exceptions." | tl.water-3 work+3 mid-3 biz-2 min+2 @mehra-4 @ghosh+6
+  re: @ghosh: Equality, by the bucket. I never thought I would see it from a JPP government.
+  news: Saagarpur water rationed equally across wards | Malabar Hill and Dharavi will receive the same two hours of supply.
+* "Give Mehra the plant. The state buys the water at cost plus a fair margin." | tl.water-5 biz+4 treas-0.3 @mehra+10 @ghosh-8 +mehra_water
+  re: @mehra: Cost plus a fair margin. I will be very fair. You will see.
+  news: Mehra Group wins Saagarpur desalination contract | The thirty-year deal is the largest water contract in Avanti's history.
+* "The state builds the plant itself, and keeps it." | treas-0.6 tl.water-4 work+2 ref+1 @mehra-6
+  re: @mehra: The state will build it in four years and run it like a post office. But it is your city, Prime Minister.
+
+=== t3_canal
+bg: mountain
+title: The Great Canal
+place: Survey camp, Madhyadesh hills
+---
+: The engineers have a map with a blue line drawn across nine hundred kilometres: a canal to carry the Sindhuvar's water south into the Tungara.
+@agri: It would end the river wars for a century. It would also flood a hundred and forty villages and a tiger reserve.
+@fatima: The villagers have not been asked. They have been surveyed, which is not the same thing.
+@yadav: For this, Madhyadesh would forgive you the tribunal. Build it, Arvind-ji, and my state will name its children after you.
+* "Build it. Resettle every family with land for land." | treas-0.8 tl.water-8 farm+3 min-3 free-1 @yadav+10 @fatima-8 +great_canal
+  re: @fatima: Land for land. Write it in the law, Prime Minister, or it will be written in the rubble.
+  news: PM approves the Sindhuvar-Tungara link canal | The nine-hundred-kilometre canal will displace 140 villages.
+* "Smaller canals, built with the villages' consent." | treas-0.4 tl.water-4 min+2 ref+2 @fatima+6 @yadav-3
+  re: @yadav: Smaller canals. Smaller gratitude, Arvind-ji.
+* "Shelve it. The answer is less water-hungry crops, not more rivers." | tl.water-2 farm-3 ref+3 biz+1 @yadav-6
+  re: @agri: I will tell the cane growers. I will wear a helmet when I do.
+
+=== t3_close
+bg: field
+title: Rain at Last
+place: The residence, Indrapur
+---
+: In the last spring of your third term, it rains. Not the monsoon, only a storm out of season, but the whole city runs out to stand in it.
+@neha: Reports from forty districts, sir. The reservoirs are rising for the first time in five years.
+?award_notified @elango: The award held, Prime Minister. Dakshina got its water. I did not think a man from the north would do it.
+?!award_notified @elango: We survived, Dakshina and I. I am not sure the Centre helped. I am not sure it hindered either.
+@nandini: Come outside, Arvind. Just for a minute. You have been looking at maps of water for five years. Look at some.
+* Go out into the rain. | @nandini+10 pc+1
+  re: : You stand in the garden until your shirt is soaked through. Nandini laughs at you, and then she does not.
+* "Tell the Met Office I want a full report by morning." | ref+2 @nandini-4
+  re: @nandini: Of course. The rain can wait for its report.
+
+=== t4_open
+bg: hall
+title: The Fourth Oath
+place: Rashtrapati Sadan, Indrapur
+---
+: June 2045. Twenty years ago a newspaper called you the compromise candidate. This morning they are calling you the permanent one.
+@neha: The party has started counting, sir. Not votes. Years. Everyone has worked out how old you will be in 2055.
+@leela: Prime Minister, I will say it plainly because no one else will. The country needs to know who comes after you. So does the party.
+@pal: The country needs a welfare state, not a coronation. When the time comes, the workers will choose.
+@bajaj: The country needs strength. I have been patient for twenty years, Arvind-ji. I am still patient. Mostly.
+?dynasty : Kabir stands at the back of the hall, in a better suit than yours. Several ministers have shaken his hand already this morning.
+?!dynasty : Kabir stands at the back of the hall, watching the ministers watch each other.
+* "There will be no heir. The party will choose, when it is time." | ref+3 old-2 pop+1 free+1
+  re: @leela: A fine principle. The party will choose whoever you have quietly helped for five years.
+* "Leela is the future of this party. I will not hide it." | heir.leela+10 ref+5 old-4 pop-3 @leela+10 @bajaj-8
+  re: @bajaj: The future. How generous of the present.
+* "I have not decided. Let them all show me what they can do." | heir.pal+3 heir.bajaj+3 heir.leela+3 heir.kabir+3 pc+1
+  re: @neha: Four contenders and five years. It will be a very interesting cabinet, sir.
+
+=== t4_machines
+bg: street
+title: The Empty Warehouse
+place: Logistics park, Saagarpur
+---
+: The warehouse was the largest employer in the district. Today it runs on two hundred robots and nineteen technicians.
+@neha: Four million jobs gone in packing, driving and call centres in two years, sir. The machines are cheaper than our cheapest worker.
+@mehra: Productivity is up thirty per cent, Prime Minister. Tax it and the factories go to Velantra. Ban it and they go to Hanlong.
+@pal: Tax the robots. A machine that takes a job pays for the man it replaced. It is not complicated.
+* "A robot tax. Every machine that replaces a worker funds a retraining wage." | tl.jobs-8 work+5 biz-5 treas+0.2 @pal+8 heir.pal+4 @mehra-8
+  re: @mehra: The first robot tax in Asia. My accountants will have a very busy year.
+  news: Avanti announces robot tax | Firms that automate jobs will pay a levy to fund two years of retraining wages.
+* "Let it run. Use the new profits for a basic income in the worst districts." | tl.jobs-4 biz+4 treas-0.4 work+2 ref+2 heir.leela+4
+  re: @leela: A basic income. The Old Guard will call it charity. The arithmetic calls it cheaper than riots.
+* "Slow it down. No automation in public-sector jobs, and incentives to keep hiring." | tl.jobs-5 work+3 biz-2 old+3 gdp-0.1 heir.bajaj+2
+  re: @mehra: A speed limit on the future. Well, it has worked before, for a while.
+
+=== t4_kabir_seat
+bg: home
+title: Kabir's Seat
+place: Panchavati
+---
+: Kabir has brought a file and his mother. It is the first time in a year you have had dinner together without a minister in the room.
+@kabir: Saagarpur North is open, Papa. The sitting MP is retiring. The local unit has asked for me. I did not ask them. Well, not first.
+@nandini: I told him what I told you thirty years ago. That this life takes everything and gives back a title.
+@goenka: The party would welcome him, Prime Minister. A Kashyap on the ballot is worth fifty seats in the West. I have done the polling.
+* "If you want it, earn it. No ticket from me. Fight the primary." | heir.kabir+4 ref+3 old-2 @kabir+4 +kabir_primary
+  re: @kabir: A primary. Against a man who has worked that seat for twenty years. All right. I will beat him.
+* "Take the ticket. I will campaign for you myself." | heir.kabir+12 old+4 ref-5 free-1 @kabir+10 @nandini-6 +dynasty
+  re: @nandini: You are giving him what you said you would never give him. I hope he never thanks you for it.
+  news: PM's son to contest Saagarpur North | Kabir Kashyap's candidacy sparks a debate about dynasty in the JPP.
+* "No. Not while I am Prime Minister. Build something of your own." | heir.kabir-6 @kabir-12 @nandini+8 ref+2
+  re: @kabir: Something of my own. I tried that, Papa. Every investor wanted a meeting with you.
+
+=== t4_bajaj
+bg: night
+title: Bajaj's Generals
+place: A farmhouse outside Indrapur
+---
+: A guest list leaks to the Herald: Rohit Bajaj, three retired generals, two Old Guard chief ministers and a man from Mehra Group, at dinner.
+@tara: The dinner went on until three. Two of the generals now give speeches about the nation's need for a strong hand.
+@bajaj: It was a birthday, Prime Minister. General Sandhu turned seventy-six. Am I not allowed to eat with old soldiers?
+@home: The Intelligence Bureau has the guest list and the menu. It does not have the conversation. I can get it, if you sign.
+* "Sign it. I want to know what was said." | free-4 heir.bajaj-4 old-3 @bajaj-12 +bajaj_watched
+  re: @home: You will have it by Friday, sir. I recommend you never tell anyone how.
+* "Make him Home Minister. Keep him close and busy." | heir.bajaj+8 old+5 ref-4 free-2 @bajaj+10
+  re: @bajaj: Home Minister. You are either very wise or very tired, Arvind-ji. I will try to make it the first.
+  news: Bajaj gets Home Ministry in reshuffle | The Old Guard hawk becomes the second most powerful minister in the government.
+* "Say it in public: no one in this Republic needs a strong hand. They have a Constitution." | heir.bajaj-6 free+3 ref+3 old-4 @bajaj-6
+  re: @bajaj: A speech. Very well. I will stand in the third row and applaud.
+
+=== t4_leela_budget
+bg: bank
+title: The Reform Package
+place: Ministry of Finance, North Block
+---
+: Leela Rao has written a hundred-page package: pension reform, land titling, a single tax on income. She wants it in the next budget with your name on it.
+@leela: It is the last big reform this country can do while it is still young, Prime Minister. In ten years it will be too old and too comfortable.
+@pal: Pension reform means government clerks work until sixty-five for less. Every one of them votes. Every one of them has a family.
+@fin: The markets will love it. The unions will hate it. Both of those are already priced in, sir.
+* "Pass all of it. She has earned the chance." | heir.leela+10 ref+6 work-5 biz+5 gdp+0.2 pop-4 @leela+8 @pal-8
+  re: @leela: All of it. I will not let you regret it. That is a promise, not a forecast.
+  news: Rao reform package unveiled | Pension, land and tax reforms are the boldest economic changes in two decades.
+* "Pass the land titling. Hold the pensions." | heir.leela+3 ref+2 farm+2 biz+2 @leela-2
+  re: @leela: Half a reform is a whole compromise. Fine. I will take the half.
+* "Not now. Not with four million jobs gone to the machines." | heir.leela-6 pop+3 work+2 ref-4 @leela-10 heir.pal+3
+  re: @leela: Not now is what Prime Ministers say when they mean not me.
+
+=== t4_pal_rally
+bg: street
+title: Pal's Million
+place: Ramlila Maidan, Indrapur
+---
+: A million people on the maidan, organised by Sudhir Pal without the party's permission. The banners say: Bread, Work, Pal.
+@pal: I invited you, Prime Minister. You can speak, and they will cheer you. Or you can stay away, and they will cheer me.
+@goenka: He has hired four hundred buses with money no treasurer has seen. This is not a rally. It is a nomination.
+@neha: The television channels are carrying it live, sir. Nation First is calling him the next Prime Minister.
+* Go. Share the stage with him. | heir.pal+6 pop+5 work+3 old-3 @pal+8
+  re: @pal: They cheered you louder than me. I counted. I will forgive you for it in about ten years.
+  news: PM joins Pal at million-strong rally | Arvind Kashyap and Sudhir Pal shared a stage as the crowd chanted for jobs.
+* Stay away, and announce a jobs guarantee the same evening. | heir.pal-3 work+4 treas-0.3 pop+2 @pal-4
+  re: @pal: You stole my speech. It is the nicest thing a Prime Minister has ever done to me.
+* "Ask the treasurer where the buses came from." | heir.pal-8 old+3 pop-5 free-1 @pal-12 @goenka+6
+  re: @pal: Ask, Prime Minister. They came from people who have never been asked anything.
+
+=== t4_deepfake
+bg: press
+title: The Video
+place: Avanti Herald newsroom
+---
+: A video spreads across every phone in the country overnight: you, at a dinner, saying the drought farmers deserved what they got. You never said it.
+@zoya: It is a fake, and a good one. My people found three errors in the lighting. Ninety million people have watched it. Nine thousand have read my article.
+@home: We can trace it to a server farm in Mehran. Possibly. We can also shut down the platforms that carried it, tonight, if you sign.
+@fatima: If you shut the platforms for a lie, Prime Minister, you will have the power to shut them for the truth. Your successor will keep it.
+* "Shut them down until they remove it." | free-6 stab+2 youth-4 @fatima-10 mh-4
+  re: @fatima: It will be gone by morning. So will something else, and you will not notice which morning.
+* "Release the real tape of that dinner, and let people compare." | free+2 mid+3 pc-1 @zoya+6
+  re: @zoya: The real tape is boring. Boring is the best defence there is. I will run it in full.
+  news: PM releases full dinner recording to counter fake video | The government declined to block platforms that carried the doctored clip.
+* "A law: every AI video must carry a mark. Fines for platforms that don't." | free-1 ref+3 biz-2 youth+2 @fatima+4
+  re: @fatima: A mark. It will not stop the liars, but it will stop the lazy ones. That is most of them.
+
+=== t4_health
+bg: home
+title: The Scan
+place: Military hospital, Indrapur
+---
+: A routine check. Then a second scan, which is never routine. The doctor speaks very carefully and looks at Nandini instead of you.
+@nandini: It is small, they say. Treatable. Six weeks of treatment, and you must actually rest, Arvind. That word means lying down.
+@neha: If it leaks, sir, the succession becomes a stampede. I can keep it for perhaps a month. Not longer.
+@leela: Whatever you decide, decide who chairs cabinet while you are away. The country can survive you being ill. It cannot survive a vacuum.
+* "Tell the country. All of it." | mid+4 free+2 stab-2 pc-1 @nandini+10 heir.leela+2 heir.bajaj+2 heir.pal+2
+  re: @nandini: The whole country is praying for you on television. I would settle for you eating dinner.
+  news: PM to undergo six weeks of treatment | Arvind Kashyap said his condition was treatable and his government would continue.
+* "Keep it quiet. Leela chairs cabinet. Nobody else knows." | heir.leela+8 old-3 @leela+6 @bajaj-6 +secret_illness
+  re: @leela: I will chair it as if you were in the next room. Which, officially, you will be.
+* "I am not stopping. Treatment at night. Nobody knows." | pc+1 stab+1 @nandini-12 +secret_illness
+  re: @nandini: At night. Like a thief. You have finally found something you are more afraid of than me.
+
+=== t4_media
+bg: press
+title: The Last Newspaper
+place: Avanti Herald offices
+---
+: Mehra Group has made an offer for the Avanti Herald. Zoya Mirza has asked for an appointment and has not said why.
+@zoya: The family that owns us is tired, and Mehra pays three times the value. Once he owns us, every newspaper in Avanti has a master. I want the government to block it.
+@mehra: It is a business transaction, Prime Minister. I own television, ports and a cricket team. A newspaper is a small thing.
+@fatima: The competition regulator can block it in a day. It will look like the Prime Minister protecting his favourite critic.
+* "Block it. One newspaper must belong to nobody." | free+5 biz-3 @mehra-12 @zoya+10
+  re: @zoya: Thank you. I will be unbearable to you for the rest of your term, which is exactly why you did it.
+  news: Regulator blocks Mehra bid for the Herald | The government cited the need for media plurality.
+* "It is a private sale. The state stays out." | free-4 biz+3 @mehra+8 @zoya-12
+  re: @zoya: Then this is my last appointment with you as an editor. It has been an honour, mostly.
+* "Help the staff buy it. A trust, with a loan from a state bank." | free+3 treas-0.1 biz-1 ref+2 @zoya+6 @mehra-6
+  re: @mehra: A newspaper owned by its journalists. I give it three years. I hope I am wrong. I am rarely wrong.
+
+=== t4_close
+bg: office
+title: The Name
+place: Prime Minister's Office, late at night
+---
+: The party constitution says the President of the JPP announces the leader who will contest after you. In practice, everyone is waiting for you to say a name.
+@neha: The National Executive meets in the morning, sir. The four of them have each asked to see you tonight. I have said no to all of them, so far.
+?dynasty @kabir: Papa. I am not asking. I am telling you I am ready, and that half the party thinks so too.
+@leela: I have the reforms. Pal has the crowds. Bajaj has the generals. Choose the one you would want to argue with when you are retired.
+* "Leela Rao." | heir.leela+20 ref+6 old-4 pop-3 +heir_leela
+  re: @leela: Then I will spend five years proving you right, and the next five proving you wrong in all the best ways.
+  news: Kashyap backs Leela Rao as his successor | The economist will lead the JPP into the 2055 election.
+* "Sudhir Pal." | heir.pal+20 pop+6 work+3 biz-4 +heir_pal
+  re: @pal: The workers will not believe it. I am not sure I believe it. Say it again in the morning.
+  news: Kashyap backs Sudhir Pal as his successor | The populist firebrand will lead the JPP after the Prime Minister's final term.
+* "Rohit Bajaj." | heir.bajaj+20 old+6 free-2 ref-4 +heir_bajaj
+  re: @bajaj: Twenty-five years. I would have waited thirty. Thank you, Arvind-ji.
+  news: Kashyap backs Rohit Bajaj as his successor | The Old Guard hawk is now the party's heir apparent.
+* "Kabir." | heir.kabir+20 old+3 ref-6 free-2 @nandini-8 +heir_kabir
+  re: @kabir: I will not let you down, Papa. And I will never ask you for anything again.
+  news: Kashyap names his son Kabir as successor | Critics called it the end of the JPP as a democratic party.
+
+=== t5_open
+bg: hall
+title: The Last Oath
+place: Rashtrapati Sadan, Indrapur
+---
+: June 2050. The Constitution allows a Prime Minister five terms. This is your fifth. Everyone in the hall knows it, and so does the man taking the oath.
+@neha: Twenty years, sir. The longest any Prime Minister has served. The Herald has already started writing your obituary. Zoya says it is a compliment.
+?heir_leela @leela: Five years to hand over a country. Let us not spend the first one celebrating.
+?heir_pal @pal: Five years, Prime Minister. Let us leave the workers something they can hold in their hands.
+?heir_bajaj @bajaj: Five years. Let us leave the Republic strong enough that nobody tests it when you are gone.
+?heir_kabir @kabir: Five years, Papa. Teach me everything. I mean it.
+@nandini: When this is over, I want one thing. A garden in Saagarpur and a husband who comes home before nine.
+* "This term is for finishing things. No new adventures." | ref+3 stab+2 tl.legacy+4
+  re: @neha: I will put it on a card on your desk, sir. You will ignore it by August.
+* "This term is for the next generation. My successor takes the big decisions with me." | tl.legacy+3 heir.leela+3 heir.pal+3 heir.bajaj+3 heir.kabir+3 pc-1
+  re: @neha: A Prime Minister sharing power. The Herald will not know how to write the headline.
+* "This term is for Nandini's garden." | @nandini+12 tl.legacy+1
+  re: @nandini: I will hold you to it. I have held you to nothing else in twenty years, so I have plenty in reserve.
+
+=== t5_limit
+bg: parl
+title: The Limit
+place: JPP parliamentary party room
+---
+: Two hundred MPs, a petition and a draft amendment. It deletes one line from the Constitution: the line that limits a Prime Minister to five terms.
+@goenka: Two hundred and forty signatures, Prime Minister. The party does not want to lose. The party wants you.
+@cj: Prime Minister, I will say this once, and not as a judge. Some limits are not in the basic structure. That does not mean they are not structural.
+@shekhawat: If the Prime Minister wants to be king, let him say so. My party will fight it in every street.
+@nandini: You promised me a garden.
+* "Tear it up. The limit stays. It was written for men like me." | tl.legacy+12 free+4 ref+4 old-4 @cj+10 @nandini+8 +kept_limit
+  re: @cj: The Republic will remember this better than any law you passed.
+  news: Kashyap rejects move to abolish term limit | The Prime Minister said the five-term rule was written for leaders like himself.
+* "Let the party debate it. I will not stand in the way." | tl.legacy-8 free-3 old+5 stab-3 @cj-8 @shekhawat-6 +limit_debate
+  re: @shekhawat: Not standing in the way. The oldest way of walking through a door.
+  news: JPP to debate ending term limit | The Prime Minister declined to rule out a sixth term.
+* "Not this time. But amend it so no future leader gets this far either: a four-term limit." | tl.legacy+8 free+2 ref+3 old-2 pc-1 +kept_limit
+  re: @goenka: Shorter. You have cut the branch you were sitting on, Prime Minister, and the one beside it too.
+
+=== t5_memoir
+bg: home
+title: The Memoir
+place: Panchavati, the study
+---
+: A publisher has offered the largest advance in Avanti's history for your memoirs. The contract has a clause: the full truth about the first Emergency file, the Kabir case, the dam.
+@zoya: If you write it honestly, it will be the most important book of the decade. If you write it carefully, it will be the most expensive pamphlet.
+@neha: Sir, some of those files are still classified. Some of the people in them are still in office.
+@kabir: Write it honestly, Papa. Even about me. Especially about me.
+* "I will write it honestly, and release it after I leave office." | tl.legacy+6 free+2 @zoya+6 @kabir+6 old-3
+  re: @zoya: After you leave. So that you never have to answer for it in Parliament. Clever, and fair.
+* "No memoir. The record is the record." | tl.legacy+2 old+2 @zoya-4
+  re: @neha: A Prime Minister with nothing to sell. Historians will hate you, sir.
+* "Write it now. Let them see the work while I am still doing it." | tl.legacy+3 free+3 stab-2 pc-1 @neha-6
+  re: @neha: I will read every page before it goes. Please do not take that as a request.
+
+=== t5_bill
+bg: parl
+title: The Legacy Bill
+place: Lok Sabha
+---
+: The last big bill of your government. The cabinet cannot agree what it should be, so they have brought you three.
+@leela: A national pension for every citizen over sixty-five. It would be the welfare state's foundation stone, and it would cost two per cent of GDP for ever.
+@fatima: An independent anti-corruption commission, with powers over ministers, including former Prime Ministers.
+@bajaj: A permanent seat at the table of great powers: a doubled defence budget and a blue-water navy.
+* "The pension. No one who built this country should die poor." | tl.legacy+8 treas-0.8 work+5 farm+4 biz-3 heir.pal+4 heir.leela+2
+  re: @leela: Two per cent of GDP for ever. It is the best money this country will ever spend.
+  news: Universal pension bill passes | Every Avantan over sixty-five will receive a monthly pension.
+* "The commission. Including over me." | tl.legacy+10 free+4 ref+5 old-6 @fatima+12 heir.leela+3
+  re: @fatima: Including you. I will make sure they read the law slowly, Prime Minister.
+  news: Anti-corruption commission created | The new body will have the power to investigate ministers, past and present.
+* "The navy. Avanti will be safe after I am gone." | tl.legacy+5 treas-0.6 old+5 cc+4 hl-6 heir.bajaj+6
+  re: @bajaj: Ships last fifty years. So will this decision.
+
+=== t5_reconcile
+bg: dinner
+title: The Old Enemy
+place: Shekhawat's residence
+---
+: Rudra Pratap Shekhawat has led the opposition for twenty years. He has invited you to dinner, alone, for the first time.
+@shekhawat: You beat me four times, Arvind. I have decided to be gracious about it, because I do not intend to lose to your successor.
+@shekhawat: I want one thing before you go. The Himavat files. The ones from 2031. Make them public, and I will stand up in the House and thank you.
+@neha: The files would embarrass the army, two of our ministers and, in one place, you, sir.
+* "Open them. All of them. Let the country see what we did." | tl.legacy+8 him-6 free+3 old-4 @shekhawat+12 @grewal-6
+  re: @shekhawat: You are a stranger man than I thought. I may even miss you.
+  news: Himavat files to be declassified | The Prime Minister agreed to an opposition demand to release records from 2031.
+* "Some things should stay buried. Let us talk about the future instead." | old+2 @shekhawat-4
+  re: @shekhawat: The future. Your successor's problem. Mine too, I suppose.
+* "Open them after I have gone." | tl.legacy+3 him-2 @shekhawat+4
+  re: @shekhawat: After. Always after. Very well. The dinner is still good.
+
+=== t5_statue
+bg: street
+title: The Statue
+place: Indrapur
+---
+: The party has commissioned a statue of you. Forty feet, bronze, at the end of Lokpath, where the students once held their candles.
+@goenka: It is a gift from the cadre, Prime Minister. Twelve thousand crore, raised from donations. Mostly.
+@kabir: Papa, it is forty feet tall. You are five foot eight. Please.
+@zoya: The Herald is running a poll. Seventy per cent think the money should build schools. The other thirty per cent work for the party.
+* "Cancel it. Build schools in my name instead." | tl.legacy+6 mid+3 youth+3 old-3 @goenka-6 @zoya+4
+  re: @kabir: Thank you. I was going to have to visit it every year.
+  news: PM cancels own statue, asks for schools instead | Twelve thousand crore raised for a bronze will build 400 schools.
+* "Let them have it. It is their gift." | tl.legacy-5 old+4 free-1 @goenka+6
+  re: @zoya: Forty feet. Pigeons will be the only voters who love it unconditionally.
+* "A small bust, in my village school. Nothing more." | tl.legacy+3 old-1
+  re: @goenka: Small. Of course. I will tell the sculptor to scale down his ambitions. He will need counselling.
+
+=== t5_close
+bg: hall
+title: The Handover
+place: Rashtrapati Sadan, Indrapur
+---
+: The last cabinet meeting. Somebody has put a vase of jasmine on the table, and nobody will admit to it.
+@neha: Twenty-five years, sir. I came to you as a Principal Secretary with grey streaks. Now I have no other colour.
+?heir_leela @leela: The election is mine to win now. Tell me one thing you would do differently.
+?heir_pal @pal: The election is mine to win now. Tell me one thing you would do differently.
+?heir_bajaj @bajaj: The election is mine to win now. Tell me one thing you would do differently.
+?heir_kabir @kabir: The election is mine to win now, Papa. Tell me one thing you would do differently.
+?!heir_leela,!heir_pal,!heir_bajaj,!heir_kabir @dubey: The party will choose its leader at the convention. You chose not to choose. History will decide if that was wisdom.
+@nandini: The car is packed. I put your files in the boot, and then I took them out again.
+* "Listen more than I did." | tl.legacy+3 ref+2
+  re: @neha: He listened more than he thinks, sir. I was there.
+* "Keep one evening a week that belongs to nobody." | tl.legacy+2 @nandini+8
+  re: @nandini: One evening. We will start with this one.
+* "Nothing. Do it all again." | tl.legacy+1 old+2
+  re: : Nobody at the table believes you, and nobody says so. That is what twenty-five years of power is.

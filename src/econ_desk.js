@@ -310,6 +310,7 @@ export function pickTopic(G) {
   };
   const ag = (G.ag || []).join(' ');
   if (/\b(iyer|reserves|bonds)\b/.test(ag)) S.rates = S.inflation = 0;
+  if (G.rbi && t % 3 === 0) S.rates = 0; // the Governor's own meeting (rbi.js) covers rates this session
   if (/\boil\b/.test(ag)) S.fuel = 0;
   if (/\bbank\b/.test(ag)) S.banks = 0;
   if (/drought/.test(ag)) S.farmcredit = 0;

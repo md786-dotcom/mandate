@@ -18,10 +18,13 @@ const shuffle = (G, k, arr) => arr.map((x, i) => [rnd(G, k + i), x]).sort((a, b)
 // every state votes once a term, 1 to 3 a year; the second term repeats the cycle five years on
 const SCHED = { 2: ['kon'], 3: ['sap'], 4: ['mar'], 5: ['mad'], 6: ['ind'], 8: ['gau', 'dak'], 9: ['him'], 10: ['sam'], 11: ['pan', 'sau'], 13: ['pur', 'dan'] };
 for (const k of Object.keys(STATE_POLLS)) delete STATE_POLLS[k];
-for (const [t, l] of Object.entries(SCHED)) { STATE_POLLS[t] = [...l]; STATE_POLLS[+t + 15] = [...l]; }
-const MORE_CH = ['The Oath Again', 'The Weight of Office', 'Old Debts', 'Legacy', 'The Last Mandate'];
-while (CHAPTERS.length < 10) CHAPTERS.push(MORE_CH[CHAPTERS.length - 5]);
-export const lastTurn = G => (G.term === 2 ? 30 : 15);
+for (const [t, l] of Object.entries(SCHED)) for (let k = 0; k < 5; k++) STATE_POLLS[+t + 15 * k] = [...l];
+const MORE_CH = ['The Oath Again', 'The Weight of Office', 'Old Debts', 'Legacy', 'The Mandate Renewed',
+  'The Dry Years', 'Thirst', 'The River Wars', 'Rain at Last', 'A Third Verdict',
+  'The Heirs', 'Machines and Men', 'The Court of Succession', 'The Pretenders', 'A Fourth Verdict',
+  'The Last Oath', 'The Limit', 'Monuments', 'The Handover', 'The Last Mandate'];
+while (CHAPTERS.length < 25) CHAPTERS.push(MORE_CH[CHAPTERS.length - 5]);
+export const lastTurn = G => 15 * (G.term || 1);
 
 /* ---------- geography: voter blocs by state, regions, assemblies ---------- */
 // share of each voter bloc in a state's electorate
@@ -101,7 +104,7 @@ export const elShares = (G, st, mods = {}) => {
   d += blocShift(st, mods.bl) + tone(G, st) + ((G.el.mor.jpp - G.el.mor.rdp) * 0.03);
   d += (G.m.stab - 55) * 0.03 + (G.m.gdp - 5.8) * 0.5 - Math.max(0, G.m.inf - 6) * 0.45;
   if (mods.general && G.flags.fell) d -= 2;
-  if (mods.general && G.term === 2) d -= 4; // ten years in office: the voters are tired of you
+  if (mods.general && G.term > 1) d -= [0, 4, 5, 6, 7][Math.min(4, G.term - 1)]; // ten years in office: the voters are tired of you
   for (const md of MODS) if (md.stateMod) d += md.stateMod(G, st) || 0; // e.g. your record on the state's live issues (states.js)
   d += mods.d || 0;
   const sh = E.stateShares(G, st, { extra: { [st]: d } });
@@ -236,26 +239,30 @@ const sessionPolls = G => {
   return p;
 };
 
-export const startTerm2 = (G, res) => {
+export const startTerm2 = (G, res) => startNextTerm(G, res);
+const NUMW = ['', 'first', 'second', 'third', 'fourth', 'fifth'];
+export const startNextTerm = (G, res) => {
   G.terms.push({ term: G.term, outcome: res.outcome, jpp: res.tot.jpp, gov: res.gov, snap: !!G.flags.fell, turn: G.turn });
   const allies = res.allies.filter(p => p !== 'jpp' && res.tot[p]), joined = res.joined || [];
-  G.term = 2;
+  G.term = (G.term || 1) + 1;
+  const T0 = 15 * (G.term - 1) + 1, YR = 2030 + 5 * (G.term - 1);
   const ls = { jpp: 0, rdp: 0, lm: 0, dsk: 0, ksd: 0, bnp: 0, hpf: 0, oth: 0 };
   for (const [p, v] of Object.entries(res.tot)) ls[p] = (ls[p] || 0) + v;
   G.ls = ls;
   G.coalition = ['jpp', ...allies, ...joined.filter(p => !allies.includes(p))];
   for (const p of G.coalition) if (p !== 'jpp') G.trust[p] = Math.max(G.trust[p] ?? 55, 55);
   if (G.flags.fell) { delete G.flags.fell; G.flags.fell_once = 1; }
-  G.flags.term2 = 1; G.alliance = []; G.el.deals = {}; G.el.lsc = null;
+  G.flags['term' + G.term] = 1; G.alliance = []; G.el.deals = {}; G.el.lsc = null;
   G.el.promises = [...(G.el.pend || [])]; G.el.pend = [];
   E.applyFx(G, 'farm+3 work+3 mid+3 biz+3 min+3 youth+3 old+5 ref+5 pop+5');
   G.m.pc = Math.max(G.m.pc, 7);
   G.el.mor.jpp = 70; G.el.mor.rdp = 40;
-  G.turn = 16; G.done = []; G.slots = 3; G.ag = null; G.agendaExtra = [];
-  G.el.story = { id: pickStory(G), t: 16, done: 0 };
-  G.papers.push({ turn: 16, date: 'June 2035', lead: { h: 'KASHYAP SWORN IN AGAIN', l: `The Jan Pragati Party returns with ${res.tot.jpp} seats${G.coalition.length > 1 ? `; the government counts ${E.govSeats(G)} with its partners` : ''}. A second five-year term begins under the dome of Rashtrapati Sadan.` }, items: [{ h: 'Shekhawat concedes, "for now"', l: `The RDP won ${res.tot.rdp || 0} seats. Its leader promised to "hold every promise to account".` }, { h: 'A new cabinet within the week', l: 'Every faction of the JPP has sent the Prime Minister a list. The lists do not agree.' }, ...(G.el.promises.length ? [{ h: 'The bill for the manifesto arrives', l: 'Economists estimate the campaign promises will cost the exchequer every session from now on.' }] : [])], stats: { appr: E.approval(G), gdp: G.m.gdp, inf: G.m.inf } });
-  E.log(G, `Sworn in for a second term with ${E.govSeats(G)} seats.`);
-  G.hist.push({ t: 16, appr: E.approval(G), gdp: G.m.gdp, inf: G.m.inf, unemp: G.m.unemp, treas: G.m.treas, seats: E.govSeats(G) });
+  G.turn = T0; G.done = []; G.slots = 3; G.ag = null; G.agendaExtra = [];
+  G.el.story = { id: pickStory(G), t: T0, done: 0 };
+  G.papers.push({ turn: T0, date: 'June ' + YR, lead: { h: G.term === 5 ? 'KASHYAP SWORN IN FOR A FIFTH AND FINAL TERM' : 'KASHYAP SWORN IN AGAIN', l: `The Jan Pragati Party returns with ${res.tot.jpp} seats${G.coalition.length > 1 ? `; the government counts ${E.govSeats(G)} with its partners` : ''}. A ${NUMW[G.term]} five-year term begins under the dome of Rashtrapati Sadan.${G.term === 5 ? ' Under the Constitution it is the last one he may serve.' : ''}` }, items: [{ h: 'Shekhawat concedes, "for now"', l: `The RDP won ${res.tot.rdp || 0} seats. Its leader promised to "hold every promise to account".` }, { h: 'A new cabinet within the week', l: 'Every faction of the JPP has sent the Prime Minister a list. The lists do not agree.' }, ...(G.el.promises.length ? [{ h: 'The bill for the manifesto arrives', l: 'Economists estimate the campaign promises will cost the exchequer every session from now on.' }] : [])], stats: { appr: E.approval(G), gdp: G.m.gdp, inf: G.m.inf } });
+  E.log(G, `Sworn in for a ${NUMW[G.term]} term with ${E.govSeats(G)} seats.`);
+  for (const md of MODS) md.newTerm?.(G);
+  G.hist.push({ t: T0, appr: E.approval(G), gdp: G.m.gdp, inf: G.m.inf, unemp: G.m.unemp, treas: G.m.treas, seats: E.govSeats(G) });
   G.phase = 'paper';
 };
 // after a snap election victory the new House serves out the term
@@ -452,9 +459,9 @@ const agendaItems = G => {
   const out = [];
   const next = STATE_POLLS[G.turn + 1] || [];
   if (next.length && G.turn + 1 <= lastTurn(G)) out.push({ id: 'pollnote_' + G.turn, kind: 'pollnote', title: `Elections in ${next.map(s => STATES[s].name).join(' and ')} next session`, place: 'From the Election Commission', states: next, turn: G.turn });
-  if (G.term === 2 && G.turn === 16) out.push({ id: 'cabinet2', kind: 'cabinet', title: 'The Second Cabinet', place: 'Rashtrapati Sadan', turn: 16 });
+  if (G.term > 1 && G.turn === 15 * (G.term - 1) + 1) out.push({ id: 'cabinet' + G.term, kind: 'cabinet', title: `The ${['', 'First', 'Second', 'Third', 'Fourth', 'Fifth'][G.term]} Cabinet`, place: 'Rashtrapati Sadan', turn: G.turn });
   // second-term budgets come from the economy module (econ_ui.jsx agenda), one per Budget session
-  if (G.turn === 27 && G.term === 2) out.push({ id: 'alliance2', kind: 'alliance', title: 'Partners for the Election', place: 'JPP War Room', turn: 27 });
+  if (G.term > 1 && G.turn === 15 * G.term - 3) out.push({ id: 'alliance' + G.term, kind: 'alliance', title: 'Partners for the Election', place: 'JPP War Room', turn: G.turn });
   return out;
 };
 

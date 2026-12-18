@@ -442,5 +442,5 @@ register({
   kindLabels: { budget: 'Budget' },
   startSession: B.later,
   deskTop: DeskBanner,
-  topTag: G => turnInfo(Math.min(G.turn, 30)).budget && G.phase !== 'campaign' ? { t: 'Budget Session', cls: 'budget' } : null
+  topTag: G => turnInfo(Math.min(G.turn, 75)).budget && G.phase !== 'campaign' ? { t: 'Budget Session', cls: 'budget' } : null
 });

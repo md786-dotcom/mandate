@@ -15,3 +15,7 @@ import './noconf_ui.jsx';
 import './prule_ui.jsx';
 import './gstc_ui.jsx';
 import './party_ui.jsx';
+import './terms.js';
+import './infra.js';
+import './rbi.js';
+import './legacy_ui.jsx';

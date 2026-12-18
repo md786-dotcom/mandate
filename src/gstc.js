@@ -115,7 +115,7 @@ export function init(G) {
   if (meets(G) && !G.gstc.m[G.turn]) G.gstc.m[G.turn] = newMeeting(G);
 }
 export const startSession = G => init(G);
-export const meets = G => G.turn >= 2 && G.turn <= 30 && G.turn % 3 === 2 && !!G.econ && G.phase !== 'campaign';
+export const meets = G => G.turn >= 2 && G.turn <= 75 && G.turn % 3 === 2 && !!G.econ && G.phase !== 'campaign';
 
 export function newMeeting(G) {
   const used = new Set(G.gstc.hist.slice(-2).flatMap(h => h.items.map(i => i.id)));

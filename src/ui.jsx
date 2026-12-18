@@ -1,5 +1,5 @@
 import { h, Fragment } from 'preact';
-import { useState, useEffect, useRef } from 'preact/hooks';
+import { useState, useEffect, useRef, useMemo } from 'preact/hooks';
 import { PARTIES, PORDER, STATES, SORDER, BLOCS, FACTIONS, CHARS, MINISTRIES, FOREIGN, CODEX, CHAPTERS, STATE_POLLS, turnInfo } from './world.js';
 import { MAP, COAST, LABEL } from './mapdata.js';
 import * as E from './engine.js';
@@ -36,7 +36,7 @@ function Codex() {
 
 /* ---------- top bar & nav ---------- */
 function TopBar({ G, onMenu }) {
-  const ti = turnInfo(Math.min(G.turn, G.term === 2 ? 30 : 15));
+  const ti = turnInfo(Math.min(G.turn, 15 * (G.term || 1)));
   const appr = E.approval(G), gs = E.govSeats(G);
   const M = ({ l, v, cls }) => <div class={'metric ' + (cls || '')}><span>{l}</span><b>{v}</b></div>;
   return <header class="top">
@@ -76,7 +76,7 @@ function Desk({ G, open, act }) {
         {done && <span class="stamp">Done</span>}
       </button>;
     })}</div>
-    <div class="deskfoot"><button class="btn primary" disabled={!E.canEnd(G)} onClick={() => { sfx('stamp'); act(g => E.endSession(g)); }}>{G.turn % 15 === 0 && !G.delay || G.delay && G.turn === (G.term === 2 ? 30 : 15) + G.delay ? 'Call the general election' : 'Close the session'}</button></div>
+    <div class="deskfoot"><button class="btn primary" disabled={!E.canEnd(G)} onClick={() => { sfx('stamp'); act(g => E.endSession(g)); }}>{G.turn % 15 === 0 && !G.delay || G.delay && G.turn === 15 * (G.term || 1) + G.delay ? 'Call the general election' : 'Close the session'}</button></div>
   </div>;
 }
 
@@ -149,7 +149,9 @@ function ReactPop({ G }) {
 // Picking a choice applies everything at once (effects, news, and the scene's done-mark if it ends the scene);
 // a mid-scene choice records the node reached in G.scn so a reload resumes there instead of replaying effects.
 // The transcript then shows the PM's words and the choice's `re` lines one by one before moving on.
-export function Dialogue({ G, sc, act, close }) {
+export function Dialogue({ G, sc: sc0, act, close }) {
+  // fresh words from the AI director, fixed for the life of this scene (same speakers, choices and effects)
+  const sc = useMemo(() => { const V = MODS.find(m => m.voice)?.voice; try { return V ? V(G, sc0) : sc0; } catch { return sc0; } }, [sc0.id]);
   const [node, setNode] = useState(() => G.scn && G.scn.id === sc.id && sc.nodes[G.scn.node] ? G.scn.node : 'start');
   const [shown, setShown] = useState(1);
   const [log, setLog] = useState([]);
@@ -499,22 +501,33 @@ function Econ({ G }) {
 
 /* ---------- newspaper ---------- */
 function Paper({ p, onClose, label = 'To the desk' }) {
-  const censored = false;
-  const SL = MODS.find(m => m.storyLink)?.storyLink;
+  // the front page is printed from the game's facts at once; the AI's sharper headlines replace it when they arrive
+  const [ai, setAi] = useState(p.ai || null);
   useEffect(() => sfx('rustle'), [p]);
-  return <div class="overlay paperov"><div class="newspaper">
-    <div class="mast"><span>{p.date}</span><h1>The Avanti Herald</h1><span>Indrapur · ₹5</span></div>
-    <div class="lead"><h2>{p.lead.h}</h2><p>{p.lead.l}</p>{SL && h(SL, { p, it: p.lead, lead: 1 })}</div>
-    <div class="ncols">{p.items.map(it => <div class="story"><h3>{it.h}</h3><p>{it.l}</p>{SL && h(SL, { p, it })}</div>)}</div>
+  useEffect(() => {
+    setAi(p.ai || null);
+    if (p.ai) return;
+    const HF = MODS.find(m => m.herald)?.herald;
+    let live = true;
+    const pr = HF && HF(p);
+    if (pr) pr.then(x => { if (live && x) setAi(x); });
+    return () => { live = false; };
+  }, [p]);
+  const lead = ai?.lead || p.lead;
+  const items = [...p.items.map((it, i) => ai?.items?.[i] || it), ...(ai?.extra || [])];
+  return <div class="overlay paperov"><div class={'newspaper' + (ai ? ' late' : '')}>
+    <div class="mast"><span>{p.date}</span><h1>The Avanti Herald</h1><span>{ai ? 'Late edition' : 'Indrapur'} · ₹5</span></div>
+    <div class="lead"><h2>{lead.h}</h2><p>{lead.l}</p></div>
+    <div class="ncols">{items.map(it => <div class="story"><h3>{it.h}</h3><p>{it.l}</p></div>)}</div>
     <div class="nfoot"><span>Approval {pct(p.stats.appr)}</span><span>Growth {p.stats.gdp}%</span><span>Inflation {p.stats.inf}%</span><button class="btn primary" onClick={() => { sfx('page'); onClose(); }}>{label}</button></div>
   </div></div>;
 }
 function Herald({ G, show }) {
-  return <div class="herald"><div class="kicker">Archive of the Avanti Herald</div><div class="papers">{[...G.papers].reverse().map(p => <button class="pthumb" onClick={() => show(p)}><span>{p.date}</span><b>{p.lead.h}</b></button>)}</div></div>;
+  return <div class="herald"><div class="kicker">Archive of the Avanti Herald</div><div class="papers">{[...G.papers].reverse().map(p => <button class="pthumb" onClick={() => show(p)}><span>{p.date}</span><b>{(p.ai?.lead || p.lead).h}</b></button>)}</div></div>;
 }
 function Archive({ G }) {
   return <div class="archive cols2">
-    <div><div class="kicker">Chronicle</div><div class="chron">{[...G.log].reverse().map(l => <p><span class="muted">{turnInfo(Math.min(l.t, 30)).label}</span> {l.s}</p>)}</div></div>
+    <div><div class="kicker">Chronicle</div><div class="chron">{[...G.log].reverse().map(l => <p><span class="muted">{turnInfo(Math.min(l.t, 75)).label}</span> {l.s}</p>)}</div></div>
     <div><div class="kicker">Terms</div>{Object.entries(CODEX).map(([k, v]) => <p class="cdx"><b>{k}</b> {v}</p>)}</div>
   </div>;
 }

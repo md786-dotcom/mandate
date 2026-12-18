@@ -1,10 +1,11 @@
-// AI director UI: the session's unique situation on the desk, and full Herald articles.
+// AI director UI: the session's unique situations on the desk, fresh dialogue and the Herald's AI front page.
 import { h, Fragment } from 'preact';
-import { useState, useEffect, useMemo } from 'preact/hooks';
+import { useEffect, useMemo } from 'preact/hooks';
 import { register } from './registry.js';
 import { Dialogue, Portrait, SceneBg, sfx } from './ui.jsx';
 import { CHARS } from './world.js';
 import * as AI from './ai.js';
+import * as E from './engine.js';
 import css from './ai.css';
 
 if (typeof document !== 'undefined') { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }
@@ -27,72 +28,58 @@ function Waiting({ sc, close }) {
 }
 
 function AiScene({ G, sc, act, close }) {
-  const t = sc.turn;
+  const k = sc.aik || String(sc.turn), slot = k.endsWith('b') ? 'b' : '';
   AI.initAI(G);
-  const ev = G.ai.ev[t];
+  const ev = G.ai.ev[k];
   useEffect(() => {
     if (ev) return;
     let live = true;
-    const p = AI.ensure(G);
+    const p = AI.ensure(G, slot);
     if (p) p.then(() => { if (live) act(() => {}); });
     else act(() => {});
     // never keep the player waiting long: after 12 seconds, a locally written situation takes its place
-    const timer = setTimeout(() => { if (live && !G.ai.ev[t]) act(g => AI.fallbackNow(g)); }, 12000);
+    const timer = setTimeout(() => { if (live && !G.ai.ev[k]) act(g => AI.fallbackNow(g, slot)); }, 12000);
     return () => { live = false; clearTimeout(timer); };
   }, [!!ev]);
-  const scene = useMemo(() => ev && AI.toScene(G, t, ev), [ev]);
+  const scene = useMemo(() => ev && !ev.skip && AI.toScene(G, k, ev), [ev]);
+  if (ev?.skip) { setTimeout(close, 0); return null; }
   if (!scene) return <Waiting sc={sc} close={close} />;
   return <Dialogue G={G} sc={scene} act={act} close={close} />;
-}
-
-function Article({ p, it, lead, close }) {
-  const G = AI.liveG();
-  const [a, setA] = useState(() => (G ? AI.getArticle(G, p, it) : null));
-  useEffect(() => {
-    if (a || !G) return;
-    let live = true;
-    AI.fetchArticle(G, p, it, lead).then(x => { if (live) setA(x); });
-    return () => { live = false; };
-  }, []);
-  return <div class="overlay artov" onClick={close}>
-    <article class="hart" onClick={e => e.stopPropagation()}>
-      <div class="hmast"><span>{p.date}</span><b>The Avanti Herald</b><span>{a ? a.kicker : lead ? 'Front page' : 'News'}</span></div>
-      <h2>{it.h}</h2>
-      {it.l && !(a && a.paras[0]?.includes(it.l.slice(0, 40))) && <p class="hlede">{it.l}</p>}
-      {a ? <>
-        <div class="hby">{a.byline}</div>
-        <div class="hbody">{a.paras.map((x, i) => <p key={i}>{x}</p>)}</div>
-      </> : G ? <div class="hload"><p>The night desk is setting this story in type.</p><div class="hlines"><i /><i /><i /><i /><i /></div></div>
-        : <div class="hload"><p>The full story is not available.</p></div>}
-      <div class="hfoot"><button class="btn" onClick={() => { sfx('page'); close(); }}>Back to the paper</button></div>
-    </article>
-  </div>;
-}
-
-function StoryLink({ p, it, lead }) {
-  const [open, setOpen] = useState(false);
-  if (!it || !it.h) return null;
-  return <>
-    <button class="rfs" onClick={e => { e.stopPropagation(); sfx('page'); setOpen(true); }}>Read the full story</button>
-    {open && <Article p={p} it={it} lead={lead} close={() => setOpen(false)} />}
-  </>;
 }
 
 register({
   id: 'ai',
   init(G) { AI.initAI(G); },
-  // prefetch this session's situation while the player reads the newspaper (deferred: the engine sets the phase after this hook)
-  startSession(G) { AI.initAI(G); AI.setLive(G); setTimeout(() => { if (!['campaign', 'results', 'ending'].includes(G.phase) && !G.over) AI.ensure(G); }, 0); },
+  // prefetch this session's situations and fresh dialogue for its scripted scenes while the player reads the newspaper
+  // (deferred: the engine sets the phase after this hook)
+  startSession(G) {
+    AI.initAI(G); AI.setLive(G);
+    setTimeout(() => {
+      if (['campaign', 'results', 'ending'].includes(G.phase) || G.over) return;
+      for (const s of AI.slots(G)) AI.ensure(G, s);
+      let list = [];
+      try { list = E.agenda(G); } catch { list = []; }
+      for (const sc of list) if (sc && sc.nodes && sc.kind !== 'aisit' && !G.done.includes(sc.id)) AI.voiceEnsure(G, sc);
+    }, 0);
+  },
   agenda(G) {
     AI.initAI(G); AI.setLive(G);
-    const t = G.turn;
-    if (!G.ai.ev[t]) AI.ensure(G);
-    const ev = G.ai.ev[t];
-    return [ev ? AI.toScene(G, t, ev) : AI.placeholder(t)];
+    const t = G.turn, out = [];
+    for (const s of AI.slots(G)) {
+      const k = t + s;
+      if (!G.ai.ev[k]) AI.ensure(G, s);
+      const ev = G.ai.ev[k];
+      if (ev?.skip) continue;
+      out.push(ev ? AI.toScene(G, k, ev) : AI.placeholder(k));
+    }
+    return out;
   },
   kinds: { aisit: AiScene },
   kindLabels: { aisit: 'Situation' },
-  storyLink: StoryLink
+  // fresh words for a scripted scene, applied as it opens
+  voice: (G, sc) => AI.voiced(G, sc),
+  // the Herald's front page, rewritten by the AI (headlines and ledes only)
+  herald: p => AI.heraldFetch(AI.liveG(), p)
 });
 
 if (DEBUG && typeof window !== 'undefined') window.__AI = AI;

@@ -287,7 +287,7 @@ export const doAct = (G, k) => {
     for (const f of ['old', 'ref', 'pop']) add(f, 0.12);
     for (const p of G.coalition) if (p !== 'jpp') add(p, 0.06);
     P.init(G);
-    P.commit(G, { k: 'old', who: 'dubey', kind: 'post', target: 'reshuffle', amt: 0, desc: 'reshuffle the cabinet and bring the waverers in', short: 'A reshuffle', due: G.turn + 1, by: turnInfo(Math.min(G.turn + 1, 30)).label }, { t: 'confidence vote' });
+    P.commit(G, { k: 'old', who: 'dubey', kind: 'post', target: 'reshuffle', amt: 0, desc: 'reshuffle the cabinet and bring the waverers in', short: 'A reshuffle', due: G.turn + 1, by: turnInfo(Math.min(G.turn + 1, 75)).label }, { t: 'confidence vote' });
     lines = [['dubey', 'A reshuffle. Every MP in the party will now believe he is the one you mean. That will hold them for a week.'], [null, 'Within the hour, three MPs have new suits measured.']];
   } else if (k === 'address') {
     const good = appr >= 45;

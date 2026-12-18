@@ -2,3 +2,8 @@ node_modules/
 site/
 __pycache__/
 *.pyc
+public/
+/index.html
+/m-*.bin
+/icon.svg
+/manifest.webmanifest

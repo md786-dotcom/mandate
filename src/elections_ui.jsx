@@ -1,7 +1,7 @@
 import { h, Fragment } from 'preact';
 import { useState, useEffect } from 'preact/hooks';
 import { register, MODS } from './registry.js';
-import { PARTIES, PORDER, STATES, SORDER, BLOCS, CHARS, FACTIONS, STATE_POLLS, MAJ, turnInfo } from './world.js';
+import { PARTIES, PORDER, STATES, SORDER, BLOCS, CHARS, FACTIONS, STATE_POLLS, MAJ, turnInfo, TERM_LIMIT, ORD } from './world.js';
 import { MAP, COAST, LABEL } from './mapdata.js';
 import { Rich, Bar, Hints, pct, money, Portrait, SceneBg, Hemicycle, E, sfx, reLines, showReaction } from './ui.jsx';
 import * as X from './elections.js';
@@ -241,7 +241,7 @@ const stateAlly = (G, st) => {
 };
 export const lastStatePolls = (G, st) => G.el.polls.filter(p => p.kind === 'state' && p.st === st).slice(-2);
 export const scMods = (G, c) => {
-  let d = (G.el.prep[c.st] || 0) + sum(c.evd || {}) - (G.gov[c.st] === 'jpp' ? 2 : 0) + (E.approval(G) - 48) * 0.15 - 9 - (G.term === 2 ? 2 : 0);
+  let d = (G.el.prep[c.st] || 0) + sum(c.evd || {}) - (G.gov[c.st] === 'jpp' ? 2 : 0) + (E.approval(G) - 48) * 0.15 - 9 - [0, 2, 3, 4, 5][Math.min(4, (G.term || 1) - 1)];
   const bl = {};
   const add = (o, k) => { for (const b in o) bl[b] = (bl[b] || 0) + o[b] * k; };
   if (c.face) for (const t of c.face.tr) { d += X.TRAITS[t].v * 0.6; add(X.TRAITS[t].bl, 0.6); }
@@ -538,7 +538,7 @@ function LsIntro({ G, act }) {
   const polls = G.el.polls.filter(x => x.kind !== 'state').slice(-3);
   const begin = () => { sfx('bell'); act(g => { g.el.lsc = X.newLsc(g); if (!Object.keys(g.el.deals).length && g.alliance?.length) for (const q of g.alliance) g.el.deals[q] = { st: X.askOf(g, q), eff: X.efficiency(g, q, 'full'), how: 'full' }; }); };
   const year = 2030 + Math.floor(G.turn / 3);
-  return <Scene bg={snap ? 'night' : 'parl'} who={snap ? 'dubey' : 'neha'} kicker={snap ? 'Snap general election' : `General election ${G.term === 2 ? 2040 : 2035}`} title={snap ? 'The House has fallen' : 'The country decides'}
+  return <Scene bg={snap ? 'night' : 'parl'} who={snap ? 'dubey' : 'neha'} kicker={snap ? 'Snap general election' : `General election ${2030 + 5 * (G.term || 1)}`} title={snap ? 'The House has fallen' : 'The country decides'}
     sub={`${snap ? 'Three phases' : 'Seven phases'} of polling. 543 seats. ${MAJ} for a majority.`}
     line={snap ? 'Forty days, Arvind-ji. That is all the Commission gives us. The money is thin and the knives are out. Decide quickly.' : `Seven phases, ninety days, nine hundred million voters. Shekhawat has been campaigning since the day you took office. It is your turn.`}
     foot={<>{G.flags.emergency && <button class="btn" onClick={() => { sfx('stamp'); act(g => { g.over = 'dictator'; g.phase = 'ending'; }); }}>Extend the Emergency. Postpone the election.</button>}<button class="btn primary" onClick={begin}>Open the war room</button></>}>
@@ -722,10 +722,11 @@ function Results({ G, act }) {
   const al = r.allies || ['jpp'], jn = r.joined || [];
   const ord = [...al, ...jn, ...PORDER.filter(p => !al.includes(p) && !jn.includes(p) && p !== 'nom')];
   const win = r.outcome !== 'defeat';
-  const next = () => { sfx('bell'); act(g => { const f = g.final; if (f.outcome !== 'defeat' && f.snap && !(g.term === 1 && g.turn >= 13)) X.continueAfterSnap(g, f); else if (f.outcome !== 'defeat' && g.term === 1) X.startTerm2(g, f); else g.phase = 'ending'; }); };
-  const label = win && r.snap && !(G.term === 1 && G.turn >= 13) ? 'Return to Panchavati' : win && G.term === 1 ? 'Take the oath' : 'Epilogue';
+  const late = gg => gg.turn >= X.lastTurn(gg) - 2;
+  const next = () => { sfx('bell'); act(g => { const f = g.final; if (f.outcome !== 'defeat' && f.snap && !late(g)) X.continueAfterSnap(g, f); else if (f.outcome !== 'defeat' && (g.term || 1) < TERM_LIMIT) X.startNextTerm(g, f); else g.phase = 'ending'; }); };
+  const label = win && r.snap && !late(G) ? 'Return to Panchavati' : win && (G.term || 1) < TERM_LIMIT ? 'Take the oath' : 'Epilogue';
   return <Board bg={win ? 'hall' : 'home'} kicker={r.snap ? 'Snap election · Result' : 'Counting day · Result'} title={r.pres ? (r.pres.win ? (r.pres.lsWin ? 'Re-elected President, with the House' : 'Re-elected President, without the House') : 'Shekhawat wins the presidency') : r.outcome === 'majority' ? 'The JPP wins a majority on its own' : r.outcome === 'coalition' ? `A government of ${r.gov}, with your partners` : 'The JPP is defeated'}
-    sub={win ? (G.term === 1 && !r.snap ? 'A second term begins in June.' : r.snap ? 'The new House will serve out the term.' : 'The country has asked you to stay.') : 'Rudra Pratap Shekhawat will be Prime Minister.'}
+    sub={win ? ((G.term || 1) >= TERM_LIMIT ? 'Your party keeps power. Under the Constitution, your successor takes the oath.' : !r.snap ? `A ${ORD[(G.term || 1) + 1]} term begins in June.` : r.snap ? 'The new House will serve out the term.' : 'The country has asked you to stay.') : 'Rudra Pratap Shekhawat will be Prime Minister.'}
     side={<><Hemicycle seats={r.tot} order={ord} total={543} colors={COLS} majority={`${r.gov} / ${MAJ}`} />
       <div class="legend col">{ord.filter(p => r.tot[p]).map(p => <span><i style={{ background: P(p).col }} />{P(p).name} <b>{r.tot[p]}</b>{(G.ls[p] || 0) !== r.tot[p] ? <span class="muted"> ({sg(r.tot[p] - (G.ls[p] || 0)).replace(/\.0$/, '')})</span> : ''}{al.includes(p) && p !== 'jpp' ? ' ally' : jn.includes(p) ? ' joined' : ''}</span>)}</div></>}
     foot={<button class="btn primary resultsgo" onClick={next}>{label}</button>}>
@@ -760,7 +761,7 @@ function TrackChart({ polls, keys, lo = 0, hi = 50, t0, t1 }) {
 function PollsTab({ G }) {
   const [st, setSt] = useState(null);
   const nat = G.el.polls.filter(p => p.kind !== 'state');
-  const t0 = G.term === 2 ? 16 : 1, t1 = X.lastTurn(G);
+  const t0 = 15 * ((G.term || 1) - 1) + 1, t1 = X.lastTurn(G);
   const np = nat.filter(p => p.t >= t0);
   const sp = G.el.polls.filter(p => p.kind === 'state');
   const sts = [...new Set(sp.map(p => p.st))];
@@ -773,7 +774,7 @@ function PollsTab({ G }) {
       <TrackChart polls={np} keys={['jpp', 'rdp', 'lm']} lo={0} hi={50} t0={t0} t1={Math.max(G.turn, t0 + 2)} />
       <div class="legend"><span><i style={{ background: P('jpp').col }} />JPP</span><span><i style={{ background: P('rdp').col }} />RDP</span><span><i style={{ background: P('lm').col }} />LM</span><span class="muted">Dots: single polls. Lines: average.</span></div>
       <table class="ptable"><thead><tr><th>When</th><th>Agency</th><th>n</th><th>JPP</th><th>RDP</th><th>LM</th><th>Seats JPP+</th></tr></thead><tbody>
-        {np.slice(-7).reverse().map(p => <tr><td>{turnInfo(Math.min(p.t, 30)).start}{p.kind === 'camp' ? ` (ph ${p.ph})` : ''}</td><td>{X.FIRMS[p.firm].n}</td><td>{p.n.toLocaleString('en-IN')}</td><td>{(+p.sh.jpp).toFixed(1)}</td><td>{(+p.sh.rdp).toFixed(1)}</td><td>{(+p.sh.lm).toFixed(1)}</td><td>{p.seat.jpp}</td></tr>)}
+        {np.slice(-7).reverse().map(p => <tr><td>{turnInfo(Math.min(p.t, 75)).start}{p.kind === 'camp' ? ` (ph ${p.ph})` : ''}</td><td>{X.FIRMS[p.firm].n}</td><td>{p.n.toLocaleString('en-IN')}</td><td>{(+p.sh.jpp).toFixed(1)}</td><td>{(+p.sh.rdp).toFixed(1)}</td><td>{(+p.sh.lm).toFixed(1)}</td><td>{p.seat.jpp}</td></tr>)}
       </tbody></table>
     </div>
     <div>

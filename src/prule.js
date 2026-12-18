@@ -69,7 +69,7 @@ export const sessionsLeft = (G, c) => c.ends ? Math.max(0, c.ends - G.turn) : nu
 const partner = (G, p) => G.coalition.includes(p) && p !== 'jpp';
 const leadOf = c => LEADX[c.party] || null;
 const leadFx = (c, v) => { const ids = [...new Set([leadOf(c), c.cmId].filter(Boolean))]; return ids.map(i => `@${i}${v >= 0 ? '+' : ''}${v}`).join(' '); };
-const lastTurn = G => (G.term === 2 ? 30 : 15);
+const lastTurn = G => 15 * (G.term || 1);
 
 // how much a real breakdown there is: drives the President, the Court and Parliament
 export const merits = (G, c) => {

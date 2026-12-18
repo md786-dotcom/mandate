@@ -1,8 +1,10 @@
-// AI director: one unique situation per session, and full Herald articles, written by the /api/ai endpoint
+// AI director: two unique situations per session, fresh dialogue for scripted scenes and a rewritten Herald front page, written by the /api/ai endpoint
 // from a compact summary of the current game. Everything has a local fallback so the game never waits on the network.
 import * as E from './engine.js';
-import { CHARS, PARTIES, STATES, SORDER, BLOCS, FACTIONS, MINISTRIES, turnInfo } from './world.js';
-import { validateEvent, validateArticle } from '../api/ai.js';
+import { CHARS, PARTIES, STATES, SORDER, BLOCS, FACTIONS, MINISTRIES, turnInfo, TERM_LIMIT } from './world.js';
+import { validateEvent, validateVoice, validateHerald, CHAR_IDS } from '../api/ai.js';
+import { ARCS } from './terms.js';
+import { PROJECTS } from './infra.js';
 
 const ENDPOINT = '/api/ai';
 let curG = null;                 // the live game (set from hooks), used by the Herald reader
@@ -19,8 +21,15 @@ export const initAI = G => {
   if (!a.art || typeof a.art !== 'object') a.art = {};
   if (!Array.isArray(a.titles)) a.titles = [];
   if (!Array.isArray(a.topics)) a.topics = [];
-  if (!Array.isArray(a.artKeys)) a.artKeys = [];
+  if (!a.voice || typeof a.voice !== 'object') a.voice = {};
+  if (!Array.isArray(a.vKeys)) a.vKeys = [];
 };
+
+/* ---------- memory across playthroughs (this browser): what the player has already seen ---------- */
+const SEEN = 'mandate_seen', SEEN_H = 'mandate_seen_h';
+const seenList = k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(-60) : []; } catch { return []; } };
+const remember = (k, s) => { try { if (!s) return; const v = seenList(k).filter(x => x !== s); v.push(String(s).slice(0, 90)); localStorage.setItem(k, JSON.stringify(v.slice(-60))); } catch { /* private mode */ } };
+const rnd = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---------- utilities ---------- */
 const r1 = v => Math.round(v * 10) / 10;
@@ -31,11 +40,25 @@ const objNums = (o, n = 6) => o && typeof o === 'object' && !Array.isArray(o) ? 
 const listTail = (v, n, len) => Array.isArray(v) ? v.slice(-n).map(x => short(x, len)).filter(Boolean) : [];
 
 /* ---------- topic rotation ---------- */
+const ARC_TOPICS = ['water', 'machines', 'heirs', 'legacy', 'project'];
 export const TOPICS = ['scandal', 'disaster', 'diplomacy', 'protest', 'economy', 'family', 'party', 'press', 'court', 'security', 'coalition', 'state', 'labour', 'military'];
-const TOPIC_TEXT = { scandal: 'a scandal or corruption revelation', disaster: 'a natural or industrial disaster', diplomacy: 'diplomacy with Hanlong, Mehran or the Concord', protest: 'a street protest or civil unrest', economy: 'the economy, prices, jobs or the central bank', family: 'the Prime Minister\u2019s family and private life', party: 'intrigue inside the JPP', press: 'the press and television', court: 'the courts and the Constitution', security: 'internal security or Himavat', coalition: 'the coalition partners', state: 'a state government and federal friction', labour: 'workers, strikes and industry', military: 'the armed forces' };
-export function pickTopic(G) {
+const TOPIC_TEXT = { scandal: 'a scandal or corruption revelation', disaster: 'a natural or industrial disaster', diplomacy: 'diplomacy with Hanlong, Mehran or the Concord', protest: 'a street protest or civil unrest', economy: 'the economy, prices, jobs or the central bank', family: 'the Prime Minister\u2019s family and private life', party: 'intrigue inside the JPP', press: 'the press and television', court: 'the courts and the Constitution', security: 'internal security or Himavat', coalition: 'the coalition partners', state: 'a state government and federal friction', labour: 'workers, strikes and industry', military: 'the armed forces',
+  water: 'the water crisis: dry rivers, tanker mafias, states fighting over dams', machines: 'automation taking jobs, factories and call centres closing', heirs: 'the people who want to succeed the Prime Minister', legacy: 'how history will remember the Prime Minister', project: 'the landmark infrastructure project under construction' };
+const TWISTS = ['a secret recording surfaces', 'someone close to the Prime Minister is quietly involved', 'an old promise comes due', 'two allies make demands that cannot both be met', 'a child or a young person is at the centre of it', 'a deadline in hours, not days', 'the obvious villain turns out to be right', 'a rumour that is half true', 'a letter written years ago', 'a foreign government is watching and has made an offer', 'a minister has already acted without asking', 'the press knows before the Prime Minister does', 'a favour is asked in return for silence', 'a death that changes the arithmetic', 'a court ruling lands at the worst moment', 'an unlikely ally offers help with a price', 'the numbers in the official report are wrong', 'a festival, a wedding or a funeral where everyone is present', 'a confession, offered privately', 'a viral video from a small town', 'an anniversary that reopens an old wound', 'a resignation threatened in front of witnesses', 'a mistake by a junior official spirals', 'a choice between loyalty and the rules'];
+const MOODS = ['tense', 'intimate and quiet', 'urgent', 'darkly comic', 'melancholy', 'suspicious', 'farcical, then serious', 'quietly hopeful', 'bitter', 'cold and procedural'];
+export function pickTopic(G, slot = '') {
   const recent = G.ai.topics.slice(-6);
-  const w = Object.fromEntries(TOPICS.map(t => [t, recent.includes(t) ? 0 : 1]));
+  const w = Object.fromEntries([...TOPICS, ...ARC_TOPICS].map(t => [t, recent.includes(t) || ARC_TOPICS.includes(t) ? 0 : 1]));
+  const term = G.term || 1, tl = G.tl || {};
+  if (term === 3 && !recent.includes('water')) w.water = 2 + (tl.water || 0) / 30;
+  if (term === 4 && !recent.includes('machines')) w.machines = 2 + (tl.jobs || 0) / 30;
+  if (term >= 4 && !recent.includes('heirs')) w.heirs = 1.5;
+  if (term === 5 && !recent.includes('legacy')) w.legacy = 2.5;
+  if (G.infra?.p?.land && !recent.includes('project')) w.project = 1.2;
+  if (term === 3) { w.disaster *= 1.8; w.state *= 1.8; }
+  if (term === 4) { w.labour *= 2; w.party *= 2; w.family *= 1.5; }
+  if (term === 5) { w.family *= 1.8; w.press *= 1.5; w.party *= 1.5; }
+  if (slot) { const a = G.ai.ev[G.turn]?.topic; if (a) w[a] = 0; }
   const m = G.m;
   if (m.inf > 6.5 || m.unemp > 9 || m.treas < 0) w.economy *= 3;
   if (G.econ?.plan?.[G.turn]?.topic) w.economy *= 0.1; // the economy desk already brings an economic meeting this session
@@ -47,9 +70,10 @@ export function pickTopic(G) {
   if (G.blocs.work < 42) w.labour *= 2;
   if (G.turn === 1) { w.family = 4; w.press = 2; }
   const tot = Object.values(w).reduce((a, b) => a + b, 0);
-  const R = rng(G.seed * 31 + G.turn * 977 + (G.term || 1));
+  // seeded within a game, but mixed with chance so two playthroughs never run the same course
+  const R = rng(G.seed * 31 + G.turn * 977 + (G.term || 1) + (slot ? 7919 : 0) + Math.floor(Math.random() * 1e6));
   let x = R() * (tot || 1);
-  for (const t of TOPICS) { x -= w[t]; if (x <= 0 && w[t] > 0) return t; }
+  for (const t of Object.keys(w)) { x -= w[t]; if (x <= 0 && w[t] > 0) return t; }
   return TOPICS[(G.turn * 5) % TOPICS.length];
 }
 
@@ -69,6 +93,22 @@ const elMedia = G => {
   if ((el.promises || []).length) out.push(`manifesto promises to keep: ${el.promises.join(', ')}`);
   return out.slice(-4);
 };
+export function eraText(G) {
+  const t = G.term || 1, a = ARCS[t], tl = G.tl, out = [`term ${t} of ${TERM_LIMIT}`];
+  if (a) out.push(a.name + ': ' + a.sum);
+  if (tl && t >= 3) out.push('water crisis ' + Math.round(tl.water || 0) + '/100');
+  if (tl && t >= 4) out.push('jobs lost to machines ' + Math.round(tl.jobs || 0) + '/100');
+  if (tl && t >= 5) out.push('legacy ' + Math.round(tl.legacy || 0) + '/100');
+  const p = G.infra?.p;
+  if (p && PROJECTS[p.id]) out.push(`landmark project: ${PROJECTS[p.id].s}, ${Math.round(p.prog || 0)}% built`);
+  return out.join('; ');
+}
+const castFor = G => {
+  const ids = Object.keys(CHAR_IDS).filter(k => CHARS[k] && !(G.flags || {})['gone_' + k]);
+  const pick = [rnd(ids)];
+  if (Math.random() < 0.5) { const b = rnd(ids); if (b !== pick[0]) pick.push(b); }
+  return pick.map(k => CHARS[k].n);
+};
 export function summary(G, topic) {
   const ti = turnInfo(G.turn);
   const rel = Object.entries(G.rel || {}).filter(([k]) => CHARS[k]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 12);
@@ -87,11 +127,12 @@ export function summary(G, topic) {
     relations: Object.fromEntries(rel), states: G.gov, stateStanding: Object.fromEntries(Object.entries(G.stBonus || {}).filter(([, v]) => v)),
     flags: Object.keys(G.flags || {}).slice(-24), laws: G.laws.map(id => E.billById(id)?.t || id).slice(-10), amendments: G.amends.map(id => E.billById(id)?.t || id).slice(-6),
     recent: (G.log || []).slice(-8).map(l => short(l.s, 130)), headlines: heads.slice(0, 6),
-    polls: elPolls(G), media: elMedia(G), avoid: G.ai.titles.slice(-8), extra
+    polls: elPolls(G), media: elMedia(G), avoid: [...new Set([...G.ai.titles.slice(-10), ...seenList(SEEN).slice(-20)])], extra,
+    era: eraText(G), twist: rnd(TWISTS), cast: castFor(G), mood: rnd(MOODS)
   };
   // stay well under the endpoint's body cap
   const order = ['extra', 'flags', 'media', 'polls', 'stateStanding', 'relations', 'headlines'];
-  while (JSON.stringify(ctx).length > 6500 && order.length) delete ctx[order.shift()];
+  while (JSON.stringify(ctx).length > 9000 && order.length) delete ctx[order.shift()];
   return ctx;
 }
 
@@ -110,84 +151,144 @@ async function callApi(kind, ctx, ms) {
 }
 
 /* ---------- events ---------- */
-export const evId = t => 'ai_' + t;
-const store = (G, t, ev) => {
-  if (G.ai.ev[t]) return false;
-  G.ai.ev[t] = ev; G.ai.titles.push(ev.title); G.ai.topics.push(ev.topic);
+export const evId = k => 'ai_' + k;
+const store = (G, k, ev) => {
+  if (G.ai.ev[k]) return false;
+  G.ai.ev[k] = ev; G.ai.titles.push(ev.title); G.ai.topics.push(ev.topic);
+  if (ev.src === 'ai') remember(SEEN, ev.title);
   if (G.ai.titles.length > 30) G.ai.titles.splice(0, G.ai.titles.length - 30);
   if (G.ai.topics.length > 30) G.ai.topics.splice(0, G.ai.topics.length - 30);
   return true;
 };
 // a locally written situation, avoiding one the player has already seen (the local pool is one scene per topic)
 const freshLocal = (G, topic) => {
-  for (const tp of [topic, ...TOPICS.filter(x => x !== topic && x !== 'economy')]) { const ev = localEvent(G, tp); if (!G.ai.titles.includes(ev.title)) return { ...ev, src: 'local', topic: tp }; }
+  const used = new Set([...G.ai.titles, ...Object.values(G.ai.ev).map(e => e && e.title)]);
+  for (const tp of [topic, ...TOPICS.filter(x => x !== topic && x !== 'economy')]) { const ev = localEvent(G, tp); if (!used.has(ev.title)) return { ...ev, src: 'local', topic: tp }; }
   return { ...localEvent(G, topic), src: 'local', topic };
 };
-export const fallbackNow = G => { const t = G.turn; if (G.ai.ev[t]) return; const topic = pickTopic(G); store(G, t, freshLocal(G, topic)); };
-// Start (or join) the request for this session's situation. Returns a promise, or null when already stored.
-export function ensure(G) {
-  const t = G.turn, key = G.seed + ':' + t;
-  if (G.ai.ev[t]) return null;
-  if (cache.has(key)) { store(G, t, cache.get(key)); return null; }
+// the second situation of a session comes from turn 2 on; it is never replaced by a repeat of the local pool
+export const slots = G => (G.turn > 1 ? ['', 'b'] : ['']);
+export const fallbackNow = (G, slot = '') => {
+  const k = G.turn + slot; if (G.ai.ev[k]) return;
+  const ev = freshLocal(G, pickTopic(G, slot));
+  if (slot && G.ai.ev[G.turn]?.title === ev.title) { G.ai.ev[k] = { skip: true }; return; }
+  store(G, k, ev);
+};
+// Start (or join) the request for one of this session's situations. Returns a promise, or null when already stored.
+export function ensure(G, slot = '') {
+  const t = G.turn, k = t + slot, key = G.seed + ':' + k;
+  if (G.ai.ev[k]) return null;
+  if (cache.has(key)) { store(G, k, cache.get(key)); return null; }
   if (inflight.has(key)) return inflight.get(key);
-  const topic = pickTopic(G);
+  const topic = pickTopic(G, slot);
   const local = () => freshLocal(G, topic);
-  if (aiDown) { const ev = local(); cache.set(key, ev); store(G, t, ev); return null; }
+  if (aiDown) { if (slot) { G.ai.ev[k] = { skip: true }; return null; } const ev = local(); cache.set(key, ev); store(G, k, ev); return null; }
   const pr = callApi('event', summary(G, topic), 50_000)
     .then(d => { const v = d && validateEvent(d, CHARS); return v ? { ...v, src: 'ai', topic } : local(); })
     .catch(() => local())
-    .then(ev => { cache.set(key, ev); inflight.delete(key); if (G.turn === t && store(G, t, ev) && G === curG) E.save(G); return ev; });
+    .then(ev => { cache.set(key, ev); inflight.delete(key); if (G.turn === t && store(G, k, ev) && G === curG) E.save(G); return ev; });
   inflight.set(key, pr);
   return pr;
 }
 // Convert stored event data into the scene shape the story parser produces (rendered by the Dialogue component).
-export function toScene(G, t, ev) {
+export function toScene(G, k, ev) {
   return {
-    id: evId(t), kind: 'aisit', turn: t, title: ev.title, place: ev.place, bg: ev.bg, src: ev.src,
+    id: evId(k), kind: 'aisit', turn: parseInt(k, 10), aik: String(k), title: ev.title, place: ev.place, bg: ev.bg, src: ev.src,
     nodes: { start: { lines: ev.lines.map(l => ({ sp: l.sp, text: l.text, cond: null })), choices: ev.choices.map(c => ({ text: c.text, fx: c.fx, to: 'end', cond: null, news: c.h ? { h: c.h, l: c.l } : undefined, re: Array.isArray(c.re) ? c.re.filter(r => r && r.text).map(r => ({ sp: r.sp || null, text: r.text, cond: null })) : undefined })) } }
   };
 }
-export const placeholder = t => ({ id: evId(t), kind: 'aisit', pending: true, turn: t, title: 'A developing situation', place: 'Prime Minister\u2019s Office', nodes: { start: { lines: [{ sp: 'neha', text: '' }], choices: [] } } });
+export const placeholder = k => ({ id: evId(k), kind: 'aisit', pending: true, turn: parseInt(k, 10), aik: String(k), title: 'A developing situation', place: 'Prime Minister\u2019s Office', nodes: { start: { lines: [{ sp: 'neha', text: '' }], choices: [] } } });
 
-/* ---------- articles ---------- */
-const artKey = (p, it) => (p?.turn ?? 0) + '|' + hash(it.h);
-export const getArticle = (G, p, it) => G?.ai?.art?.[artKey(p, it)] || null;
-const artInflight = new Map();
-export function fetchArticle(G, p, it, lead) {
-  const key = artKey(p, it);
-  if (G.ai.art[key]) return Promise.resolve(G.ai.art[key]);
-  if (artInflight.has(key)) return artInflight.get(key);
-  const others = [p.lead, ...(p.items || [])].filter(x => x && x.h && x.h !== it.h).map(x => x.h);
-  const ctx = { h: it.h, l: it.l, date: p.date, term: G.term || 1, approval: E.approval(G), seats: E.govSeats(G), lead: !!lead, others,
-    economy: { treasury_lakh_crore: G.m.treas, growth_pct: G.m.gdp, inflation_pct: G.m.inf, unemployment_pct: G.m.unemp }, recent: (G.log || []).slice(-5).map(l => short(l.s, 130)) };
-  const pr = callApi('article', ctx, 45_000)
-    .then(d => { const v = d && validateArticle(d); return v ? { ...v, src: 'ai' } : { ...localArticle(G, p, it, lead), src: 'local' }; })
-    .catch(() => ({ ...localArticle(G, p, it, lead), src: 'local' }))
-    .then(a => {
-      artInflight.delete(key);
-      if (a.src !== 'ai') { if (!aiDown) return a; }  // keep fallbacks out of the save so a later visit retries the endpoint
-      if (!G.ai.art[key]) { G.ai.art[key] = a; G.ai.artKeys.push(key); while (G.ai.artKeys.length > 40) delete G.ai.art[G.ai.artKeys.shift()]; if (G === curG) E.save(G); }
-      return G.ai.art[key];
-    });
-  artInflight.set(key, pr);
+/* ---------- fresh voice for scripted scenes ---------- */
+// Every scripted scene on this session's desk is rewritten in new words (same speakers, facts and effects),
+// so a returning player never reads the same dialogue twice. Applied when a scene opens; the original text is the fallback.
+const vInflight = new Map();
+const vKey = (G, sc) => sc.id + '@' + G.turn;
+function flat(sc) {
+  const out = [];
+  for (const nk of Object.keys(sc.nodes || {})) {
+    const N = sc.nodes[nk];
+    (N.lines || []).forEach((l, i) => out.push({ path: [nk, 'l', i], sp: l.sp, t: l.text }));
+    (N.choices || []).forEach((c, i) => { out.push({ path: [nk, 'c', i], sp: 'pm', t: c.text }); (c.re || []).forEach((r, j) => out.push({ path: [nk, 'r', i, j], sp: r.sp, t: r.text })); });
+  }
+  return out.filter(x => typeof x.t === 'string' && x.t.trim().length > 2).slice(0, 60);
+}
+const spName = (G, sp) => (sp === 'pm' ? 'the Prime Minister (a choice)' : !sp ? 'narration' : E.charName(E.speakerId(G, sp)) || sp);
+const prep = (G, t) => t.replace(/\{(\w+)\}/g, (m, k) => E.charName(E.speakerId(G, k)) || m).replace(/\[([^\]]+)\]/g, '\u00ab$1\u00bb');
+export function voiceEnsure(G, sc) {
+  initAI(G);
+  if (aiDown || !sc || !sc.nodes || sc.kind === 'aisit') return null;
+  const key = vKey(G, sc);
+  if (G.ai.voice[key] || vInflight.has(key)) return vInflight.get(key) || null;
+  const items = flat(sc);
+  if (items.length < 2) return null;
+  const ctx = { title: sc.title, place: sc.place, term: G.term || 1, approval: E.approval(G), era: eraText(G), mood: rnd(MOODS),
+    recent: (G.log || []).slice(-4).map(l => short(l.s, 130)), relations: Object.fromEntries(Object.entries(G.rel || {}).filter(([k]) => CHARS[k]).slice(0, 10)),
+    items: items.map(x => ({ sp: spName(G, x.sp), t: prep(G, x.t) })) };
+  while (JSON.stringify(ctx).length > 22000 && ctx.items.length > 4) ctx.items.pop();
+  const pr = callApi('voice', ctx, 45_000).then(d => {
+    vInflight.delete(key);
+    const v = d && validateVoice(d);
+    if (!v) return null;
+    G.ai.voice[key] = { n: ctx.items.length, t: v.t.slice(0, ctx.items.length) };
+    G.ai.vKeys.push(key);
+    while (G.ai.vKeys.length > 24) delete G.ai.voice[G.ai.vKeys.shift()];
+    if (G === curG) E.save(G);
+    return G.ai.voice[key];
+  }).catch(() => { vInflight.delete(key); return null; });
+  vInflight.set(key, pr);
   return pr;
 }
+// Put glossary marks back on terms the rewrite kept, and refuse rewrites that lost their shape.
+const fit = (orig, nu) => {
+  if (typeof nu !== 'string') return null;
+  const base = orig.replace(/\{\w+\}/g, 'Name').replace(/[\[\]]/g, '');
+  if (nu.length < base.length * 0.4 || nu.length > base.length * 2.3 + 40) return null;
+  let t = nu.replace(/!/g, '.');
+  for (const [, term] of orig.matchAll(/\[([^\]]+)\]/g)) {
+    const i = t.toLowerCase().indexOf(term.toLowerCase());
+    if (i >= 0) t = t.slice(0, i) + '[' + t.slice(i, i + term.length) + ']' + t.slice(i + term.length);
+  }
+  return t;
+};
+export function voiced(G, sc) {
+  const v = G?.ai?.voice?.[vKey(G, sc)];
+  if (!v || !sc.nodes) return sc;
+  const items = flat(sc);
+  if (items.length < v.n) return sc;
+  const nodes = {};
+  for (const [nk, N] of Object.entries(sc.nodes)) nodes[nk] = { ...N, lines: (N.lines || []).map(l => ({ ...l })), choices: (N.choices || []).map(c => ({ ...c, re: c.re ? c.re.map(r => ({ ...r })) : c.re })) };
+  items.slice(0, v.n).forEach((x, i) => {
+    const nu = fit(x.t, v.t[i]); if (!nu) return;
+    const [nk, kind, a, b] = x.path, N = nodes[nk];
+    if (kind === 'l') N.lines[a].text = nu; else if (kind === 'c') N.choices[a].text = nu; else N.choices[a].re[b].text = nu;
+  });
+  return { ...sc, nodes };
+}
 
-const REPORTERS = ['Ananya Deshpande', 'Farhan Siddiqui', 'Meera Pillai', 'Rohan Bhattacharya', 'Kavita Sood', 'Joseph Kurian', 'Tenzin Norbu', 'Ishita Rawal', 'Amrit Grewal', 'Lalitha Subramanian'];
-export function localArticle(G, p, it, lead) {
-  const R = rng(hash(it.h) + (p?.turn || 0)), pick = a => a[Math.floor(R() * a.length)];
-  const appr = Math.round(E.approval(G)), seats = E.govSeats(G), maj = E.MAJ;
-  const city = pick(['Indrapur', 'Indrapur', 'Saagarpur']);
-  const last = (G.log || []).slice(-3).map(l => l.s.split(':')[0]).filter(Boolean);
-  const lede = (it.l || '').trim();
-  const paras = [];
-  paras.push(`${city.toUpperCase()}. ${lede || it.h + '.'} ${pick(['The development dominated conversation in the corridors of Parliament House on Tuesday.', 'Officials in the Prime Minister\u2019s Office spent the evening briefing editors, and the night returning calls.', 'By nightfall the story had travelled from the capital\u2019s drawing rooms to the tea stalls outside the railway station.'])}`);
-  const gov = pick(['a senior minister', 'a government spokesperson', 'an official in the Prime Minister\u2019s Office']);
-  const opp = pick([['Rudra Pratap Shekhawat', 'the Leader of the Opposition'], ['Anirban Ghosh', 'the Lok Morcha leader'], ['Savitri Bharti', 'the BNP leader']]);
-  paras.push(`${gov[0].toUpperCase() + gov.slice(1)}, speaking on condition of anonymity, said the government ${pick(['had acted within its mandate', 'would not be hurried by headlines', 'had nothing to hide and much to do'])}. ${opp[0]}, ${opp[1]}, was less forgiving: \u2018${pick(['The country deserves answers, not announcements.', 'This government confuses noise with governance.', 'We will raise this on the floor of the House, every day if we must.'])}\u2019`);
-  paras.push(`The matter comes as the government\u2019s approval stands at ${appr}% in the Herald\u2019s tracking, with growth at ${G.m.gdp}% and inflation at ${G.m.inf}%. The ruling coalition commands ${seats} seats in the Lok Sabha, ${seats >= maj ? `${seats - maj} more than the ${maj} it needs` : `${maj - seats} short of the ${maj} it needs`}.`);
-  paras.push(last.length ? `Observers in the capital linked the episode to the government\u2019s recent course, from ${last.slice(0, 2).map(s => '\u2018' + s + '\u2019').join(' to ')}. What happens next, several of them said, depends less on the facts than on the arithmetic.` : `What happens next, observers in the capital said, depends less on the facts than on the arithmetic of a fragile coalition.`);
-  return { byline: `By ${pick(REPORTERS)}, ${city}`, kicker: lead ? 'Front page' : pick(['Politics', 'The Nation', 'Analysis']), paras };
+/* ---------- the Herald: AI headlines only ---------- */
+const hInflight = new Map();
+export function heraldFetch(G, p) {
+  if (!G || !p || aiDown) return null;
+  if (p.ai) return Promise.resolve(p.ai);
+  const key = (p.turn ?? G.turn) + '|' + hash(p.lead?.h || '');
+  if (hInflight.has(key)) return hInflight.get(key);
+  const ctx = { date: p.date, term: G.term || 1, approval: E.approval(G), era: eraText(G),
+    economy: { growth_pct: G.m.gdp, inflation_pct: G.m.inf, unemployment_pct: G.m.unemp, treasury_lakh_crore: G.m.treas },
+    recent: (G.log || []).slice(-5).map(l => short(l.s, 130)), lead: p.lead, items: (p.items || []).slice(0, 8), avoid: seenList(SEEN_H).slice(-12) };
+  const pr = callApi('herald', ctx, 30_000).then(d => {
+    hInflight.delete(key);
+    const v = d && validateHerald(d);
+    if (!v) return null;
+    p.ai = v;
+    // the paper may be a copy: mark the one kept in the save too
+    for (const q of G.papers || []) if (q !== p && q.date === p.date && q.lead?.h === p.lead?.h) q.ai = v;
+    for (const x of [v.lead, ...v.extra]) if (x?.h) remember(SEEN_H, x.h);
+    if (G === curG) E.save(G);
+    return v;
+  }).catch(() => { hInflight.delete(key); return null; });
+  hInflight.set(key, pr);
+  return pr;
 }
 
 /* ---------- local situations (fallback) ---------- */

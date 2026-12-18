@@ -23,6 +23,7 @@ async def effv(x):
     t=await x.inner_text(); m=_re.findall(r'([+\u2212\u00b1])([\d.]+) pts',t)
     if not m: return 0
     s,v=m[-1]; return (-1 if s=='\u2212' else 1)*float(v)
+NEXTS=[0]
 async def ex(pg,pol,rnd,out,G):
     """drive the elections module screens; True if it acted"""
     if await vis(pg,'.ex-memo'):
@@ -35,8 +36,12 @@ async def ex(pg,pol,rnd,out,G):
         return True
     if not await vis(pg,'.ex-scene'): return False
     if pol=='emerg' and await btn(pg,'Extend the Emergency. Postpone the election.'): return True
-    for n in ['Open the campaign file','Open the war room','Begin counting','Counting day','Back to the campaign','The verdict']:
-        if await btn(pg,n): return True
+    for n in ['Open the campaign file','Open the war room','Begin counting','Counting day','Back to the campaign','Next ticket row','To the war chest','See the polls','The verdict']:
+        if await btn(pg,n): NEXTS[0]=0; return True
+    # counting day: reveal a few results one by one, then skip to the end
+    if await vis(pg,'.cn-main'):
+        if NEXTS[0]<4 and await btn(pg,'Next result'): NEXTS[0]+=1; return True
+        if await btn(pg,'Skip to the end'): return True
     head=(await pg.locator('.ex-scene h2').first.inner_text()).strip()
     if await vis(pg,'.resultsgo'):
         print('GENERAL',G and G['t'],head,await pg.evaluate("()=>JSON.stringify({tot:__G.final.tot,gov:__G.final.gov,out:__G.final.outcome,snap:__G.final.snap,term:__G.term,appr:__E.approval(__G)})"))
@@ -109,12 +114,12 @@ async def ex(pg,pol,rnd,out,G):
             i=max(range(len(th)),key=lambda i:vals[i]) if pol=='good' else (min(range(len(th)),key=lambda i:vals[i]) if pol=='bad' else rnd.randrange(len(th)))
             await th[i].click()
         await btn(pg,_re.compile('^Phase \\d+: polling day')); return True
-    for n in [_re.compile('^On to phase'),'To the television debate','Polls close','All states','All regions']:
+    for n in [_re.compile('^On to phase'),'To the television debate','Polls close']:
         if await btn(pg,n): return True
     ch=await enabled(pg.locator('.ex-scene .choice'))
     if ch:
         await ch[0 if pol=='good' else (len(ch)-1 if pol=='bad' else rnd.randrange(len(ch)))].click(); return True
-    for n in ['Next state','Next region','Polling day']:
+    for n in ['Polling day']:
         if await btn(pg,n): return True
     print('STUCK ex',head); await pg.screenshot(path=f'{out}/stuckex.png'); return None
 REFORM_ORDER=['pr','recall','fed','rs','jud','pres','ovr','sec']

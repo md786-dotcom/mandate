@@ -58,3 +58,32 @@
 @media (max-width:900px){.ex-polls,.ex-media{grid-template-columns:1fr 1fr}.ex-polls>div:last-child,.ex-media>div:last-child{grid-column:span 2}}
 @media (max-height:480px){.ex-stage{width:34%}.ex-panel{width:66%}.ex-head h2,.ex-bhead h2{font-size:1.15em}.ex-line,.ex-narr{font-size:.95em}}
 .ex-res{display:grid;grid-template-columns:minmax(10em,1fr) 1.2fr;gap:1em;align-items:start}.ex-res .ex-map{max-height:calc(100dvh - 10em)}
+/* ----- counting day ----- */
+.cn-main{display:flex;flex-direction:column;gap:.4em;height:100%;min-height:0}
+.cn-top{display:flex;gap:.8em;align-items:center;flex:none}
+.cn-hemi{width:8.5em;flex:none}.cn-hemi .hemi{width:100%;height:auto;display:block}
+.cn-score{flex:1;min-width:0}
+.cn-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:.1em .45em;font-size:.8em}.cn-head>b{font-size:1.6em;font-family:var(--serif);line-height:1}
+.cn-parts{display:flex;flex-wrap:wrap;gap:.1em .9em;font-size:.74em;margin-top:.15em}
+.cn-cell{display:inline-flex;align-items:baseline;gap:.3em;white-space:nowrap}.cn-cell i{width:.6em;height:.6em;display:inline-block;align-self:center}.cn-cell b{font-weight:700}.cn-cell small{color:var(--muted);font-size:.9em}
+.cn-score .ex-tally{margin:.3em 0 0}
+.cn-decl{flex:none;border:1px solid #2f2d28;background:#121316;padding:.35em .6em;animation:cnIn .45s ease both}
+.cn-dh{display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap}.cn-dh>b{font-family:var(--serif);font-size:1.08em}
+.cn-tag{margin-left:auto;font-size:.62em;text-transform:uppercase;letter-spacing:.1em;border:1px solid var(--accent);color:var(--accent);padding:.05em .4em;white-space:nowrap}
+.cn-seats{font-size:.82em;margin:.15em 0}
+.cn-note{font-size:.74em;color:#c9c1b0}
+.cn-react{flex:none;display:flex;gap:.6em;align-items:center;border-left:2px solid var(--accent);padding:.25em .55em;background:rgba(24,25,28,.85);animation:cnIn .5s ease both}
+.cn-react.old{border-left-color:#3a3832;animation:none}.cn-react.old .cn-rl{color:#a59e90}
+.cn-react .portrait{width:2.6em;height:3.1em;flex:none;background:#202126}
+.cn-rw{font-size:.6em;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}.cn-rw b{color:var(--text);font-weight:600}
+.cn-rl{font-family:var(--serif);font-size:.88em;line-height:1.35;margin:.05em 0 0}
+.cn-log{flex:1 1 auto;min-height:2.6em;overflow:auto;border-top:1px solid var(--line)}
+.cn-row{display:grid;grid-template-columns:minmax(8em,auto) 1fr;gap:.2em .7em;font-size:.72em;padding:.16em 0;border-bottom:1px solid #1f1e1b;align-items:baseline}
+.cn-row.lead{color:var(--muted)}.cn-row.lead .ex-chip{opacity:.75}
+.cn-auto{margin-right:auto}.cn-auto.on{border-color:var(--accent);color:var(--accent)}
+.ex-tbar i.ld{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.4) 0 2px,transparent 2px 5px)}
+.hemi circle{transition:fill .5s ease}
+@keyframes cnIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (max-height:480px){.cn-hemi{width:7em}.cn-react .portrait{width:2.2em;height:2.65em}.cn-rl{font-size:.82em}.cn-decl{padding:.25em .5em}}
+/* ----- vote effect on campaign choices ----- */
+.ex-ev{display:block;font-size:.78em;color:var(--muted);margin-top:.15em}.ex-ev .ex-eff{font-size:1em}

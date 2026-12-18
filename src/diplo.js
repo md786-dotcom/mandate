@@ -322,7 +322,7 @@ export function options(G, a, k) {
   }
   if (a === 'ccdeal') {
     const D = W.cc;
-    o.push({ id: 'partner', t: 'A strategic partnership', d: 'Joint naval patrols in the southern sea, shared intelligence on Hanlong, and Concord technology for Avanti\u2019s factories. Hanlong will treat Avanti as a member of the camp.', fx: 'cc+15 hl-12 mh-5 ts+3 old+3 ref+2 pop-2 dip.calm.hl-8 pc-2 +dip_cc_partner', dis: !!D.partner || r < 20, why: D.partner ? 'Signed' : `Relations ${Math.round(r)}, need 20`, run: g => { g.world.cc.partner = g.turn; },
+    o.push({ id: 'partner', t: 'A strategic partnership', d: 'Joint naval patrols in the southern sea, shared intelligence on Hanlong, and Concord technology for Avanti\u2019s factories. Hanlong will treat Avanti as a member of the camp.', fx: 'cc+15 hl-12 mh-5 ts+3 old+3 ref+2 pop-2 dip.calm.hl-8 pc-2 +dip_cc_partner', dis: !!D.partner || r < 20, why: D.partner ? 'Signed' : `Relations ${Math.round(r)}, need 20`, run: g => { g.world.cc.partner = g.turn; g.world.n.cc.is = g.world.n.cc.is.filter(i => i !== 'align'); },
       re: [['marsh', 'Then we stand together, Prime Minister. My President will call you tonight. She is not a woman who calls often.'], ['wei', 'Avanti has chosen a side. It is a long way to the Concord, Prime Minister, and a short way to Hanlong.']], news: ['Avanti and the Concord sign strategic partnership', 'Naval patrols and intelligence sharing. Hanlong warned of "a new cold war in our region".'] });
     o.push({ id: 'tech', t: 'Chips and medicines investment compact', d: 'Concord firms build fabs and drug plants in Konkan and Dakshina; Avanti exports to the Concord grow by an eighth.', fx: 'cc+8 biz+3 youth+2 farm-1 hl-4 pc-1 +dip_cc_tech', dis: !!D.tech, why: 'Signed', run: g => { g.world.cc.tech = g.turn; },
       re: [['marsh', 'Three fabs by 2034. Our companies wanted Hanlong. We told them Avanti has courts.'], ['fin', 'Fifty thousand jobs, if they keep their word, sir. I will believe it when the cranes arrive.']], news: ['Concord chipmakers to build in Konkan', 'An investment compact brings three fabs and five drug plants.'] });
@@ -493,4 +493,8 @@ export function epilogue(G, lines) {
   lines.push(`Abroad, ${C[best].n} ${rel(G, best) > 40 ? 'counted Avanti as its closest friend' : 'was the warmest of the neighbours'}, and ${C[worst].n} ${rel(G, worst) < -50 ? 'its bitterest enemy' : 'the coldest'}${bits.length ? '; ' + bits.join('; ') : ''}.`);
 }
 
-export const WORLD = { id: 'world', init, endSession, startSession, agenda, fx, label, epilogue, tradeGdp, tradeTreas };
+// music: the diplomatic crises get the tense score
+const TENSE = /^dip_(coup|ts_road|refugees|mh_water|vl_port|dam|insurgents|jade_due)$/;
+export const mood = (G, ui) => ui?.scene && TENSE.test(ui.scene.id || '') ? 'tense' : null;
+
+export const WORLD = { id: 'world', init, endSession, startSession, agenda, fx, label, epilogue, mood, tradeGdp, tradeTreas };

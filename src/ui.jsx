@@ -76,40 +76,119 @@ function Desk({ G, open, act }) {
   </div>;
 }
 
+/* ---------- reactions after a choice ---------- */
+// A choice may carry `re`: reaction lines shown after the Prime Minister's words. Accepts the parser's
+// [{sp, text, cond}], JS tuples [[sp, text]], or a function (G) => either. Conditions are read against the
+// state as it was when the choice was made (call this before applying the choice's effects).
+export const reLines = (G, re) => {
+  const arr = typeof re === 'function' ? re(G) : re;
+  return (Array.isArray(arr) ? arr : []).map(r => Array.isArray(r) ? { sp: r[0], text: r[1], cond: r[2] } : r)
+    .filter(r => r && r.text && E.cond(G, r.cond)).map(r => ({ sp: r.sp ? E.speakerId(G, String(r.sp).replace(/^@/, '')) : null, text: r.text }));
+};
+// reveal a list of lines one at a time, each after a short "typing" beat; step() advances (or skips the beat)
+export function useReveal(delay = 520) {
+  const [st, setSt] = useState({ lines: [], n: 0, typing: false });
+  const tm = useRef();
+  useEffect(() => () => clearTimeout(tm.current), []);
+  const land = () => setSt(x => ({ ...x, n: Math.min(x.lines.length, x.n + 1), typing: false }));
+  const beat = s => { clearTimeout(tm.current); setSt({ ...s, typing: true }); tm.current = setTimeout(land, delay); };
+  return {
+    shown: st.lines.slice(0, st.n), typing: st.typing, next: st.typing ? st.lines[st.n] : null,
+    left: st.typing || st.n < st.lines.length,
+    start: lines => { clearTimeout(tm.current); if (lines.length) beat({ lines, n: 0 }); else setSt({ lines: [], n: 0, typing: false }); },
+    step: () => { if (st.typing) { clearTimeout(tm.current); land(); return true; } if (st.n < st.lines.length) { sfx('click'); beat(st); return true; } return false; },
+    reset: () => { clearTimeout(tm.current); setSt({ lines: [], n: 0, typing: false }); }
+  };
+}
+const isSpeech = t => /^\s*["\u201c']/.test(t);
+// one transcript line: {sp, text} spoken, {sp:null} narration, {you:1} the Prime Minister
+export function Line({ G, x }) {
+  if (x.you) return <p class={'you' + (isSpeech(x.text) ? '' : ' act')}><span class="who">YOU</span> <Rich G={G} text={x.text} /></p>;
+  if (x.sp) return <p class={'said' + (x.re ? ' re' : '')}><span class="who">{E.charName(x.sp).toUpperCase()}</span> <Rich G={G} text={x.text} /></p>;
+  return <p class={'narr' + (x.re ? ' re' : '')}><Rich G={G} text={x.text} /></p>;
+}
+export const Typing = ({ x }) => <p class={'typing ' + (x?.sp ? 'said' : 'narr')}>{x?.sp && <><span class="who">{E.charName(x.sp).toUpperCase()}</span> </>}<i class="dots"><b /><b /><b /></i></p>;
+// the reply note under a memo once a decision is made
+export function ReplyNote({ G, c, lines, close, label = 'Back to the desk' }) {
+  return <div class="mreply">
+    <p class="mpick"><span class="who">Your decision</span> <Rich G={G} text={c.text} /></p>
+    {lines.map(l => l.sp ? <p class="mre">{CHARS[l.sp] && <Portrait id={l.sp} />}<span><b>{E.charName(l.sp)}:</b> <Rich G={G} text={l.text} /></span></p> : <p class="mre narr"><Rich G={G} text={l.text} /></p>)}
+    <button class="btn primary" onClick={() => { sfx('page'); close(); }}>{label}</button>
+  </div>;
+}
+
+// A reaction pop-up for choices made outside a dialogue (campaign events and other one-step screens):
+// call showReaction(G, choiceText, re) BEFORE applying the choice; it does nothing when there are no lines.
+let openReact = () => {};
+export const showReaction = (G, text, re) => { const lines = reLines(G, re).map(l => ({ ...l, re: 1 })); if (lines.length) openReact({ text, lines }); };
+function ReactPop({ G }) {
+  const [r, setR] = useState(null);
+  const RV = useReveal();
+  const ref = useRef();
+  openReact = x => { setR(x); RV.start(x.lines); };
+  useEffect(() => { if (ref.current) ref.current.scrollTop = 1e6; }, [RV.shown.length, RV.typing]);
+  if (!r || !G) return null;
+  const sp = RV.next?.sp || [...RV.shown].reverse().find(x => x.sp)?.sp;
+  const adv = () => { if (!RV.step()) { sfx('page'); setR(null); } };
+  return <div class="overlay reactpop" onClick={adv}>
+    <div class="rpanel" onClick={e => { e.stopPropagation(); adv(); }}>
+      {sp && CHARS[sp] && <Portrait id={sp} />}
+      <div class="rbody">
+        <div class="log" ref={ref}><Line G={G} x={{ you: 1, text: r.text }} />{RV.shown.map((x, i) => <Line G={G} x={x} key={i} />)}{RV.typing && <Typing x={RV.next} />}</div>
+        <button class="choice cont" onClick={e => { e.stopPropagation(); adv(); }}>{RV.left ? 'Continue' : 'Close'}</button>
+      </div>
+    </div>
+  </div>;
+}
+
 /* ---------- dialogue (story scenes) ---------- */
+// Picking a choice applies everything at once (effects, news, and the scene's done-mark if it ends the scene);
+// a mid-scene choice records the node reached in G.scn so a reload resumes there instead of replaying effects.
+// The transcript then shows the PM's words and the choice's `re` lines one by one before moving on.
 export function Dialogue({ G, sc, act, close }) {
-  const [node, setNode] = useState('start');
+  const [node, setNode] = useState(() => G.scn && G.scn.id === sc.id && sc.nodes[G.scn.node] ? G.scn.node : 'start');
   const [shown, setShown] = useState(1);
   const [log, setLog] = useState([]);
-  const [ended, setEnded] = useState(false);
+  const [after, setAfter] = useState(null); // after a choice: 'end' or the next node id
+  const R = useReveal();
   const ref = useRef();
   const N = sc.nodes[node];
   const lines = N.lines.filter(l => E.cond(G, l.cond));
-  const cur = lines.slice(0, shown);
-  const all = [...log, ...cur.map(l => ({ sp: l.sp && E.speakerId(G, l.sp), text: l.text }))];
-  const speaking = [...all].reverse().find(x => x.sp && !x.you)?.sp;
+  const cur = after ? R.shown : lines.slice(0, shown).map(l => ({ sp: l.sp && E.speakerId(G, l.sp), text: l.text }));
+  const all = [...log, ...cur];
+  const speaking = R.next?.sp || [...all].reverse().find(x => x.sp && !x.you)?.sp;
   const choices = N.choices.filter(c => E.cond(G, c.cond));
-  const atChoices = shown >= lines.length;
-  useEffect(() => { if (ref.current) ref.current.scrollTop = 1e6; }, [shown, node, ended]);
-  const next = () => { if (!atChoices) { sfx('click'); setShown(shown + 1); } };
+  const atChoices = !after && shown >= lines.length;
+  useEffect(() => { if (ref.current) ref.current.scrollTop = 1e6; }, [shown, node, after, R.shown.length, R.typing]);
+  const goOn = () => { sfx('click'); setLog(all); setNode(after); setShown(1); setAfter(null); R.reset(); };
+  const next = () => {
+    if (after) { if (!R.step() && after !== 'end') goOn(); return; }
+    if (!atChoices) { sfx('click'); setShown(shown + 1); }
+  };
   const choose = c => {
     sfx('choice');
-    act(g => { E.applyFx(g, c.fx); if (c.news) E.addNews(g, c.news.h, c.news.l, 4); E.log(g, `${sc.title}: ${c.text.replace(/"/g, '')}`); });
+    const to = c.to && c.to !== 'end' && sc.nodes[c.to] ? c.to : 'end';
+    const re = reLines(G, c.re).map(l => ({ ...l, re: 1 }));
+    act(g => {
+      E.applyFx(g, c.fx); if (c.news) E.addNews(g, c.news.h, c.news.l, 4); E.log(g, `${sc.title}: ${c.text.replace(/"/g, '')}`);
+      if (to === 'end') { if (!g.done.includes(sc.id)) g.done.push(sc.id); if (g.scn?.id === sc.id) delete g.scn; }
+      else g.scn = { id: sc.id, node: to };
+    });
     const nl = [...all, { you: 1, text: c.text }];
-    if (c.to && c.to !== 'end' && sc.nodes[c.to]) { setLog(nl); setNode(c.to); setShown(1); }
-    else { setLog(nl); setEnded(true); setShown(lines.length); }
+    setLog(nl);
+    if (!re.length && to !== 'end') { setNode(to); setShown(1); return; }
+    setAfter(to); R.start(re);
   };
-  const finish = () => { act(g => { g.done.push(sc.id); }); close(); };
-  return <div class="dialogue" onClick={() => !ended && next()}>
+  return <div class="dialogue" onClick={next}>
     <SceneBg bg={sc.bg} />
     <div class="stage">{speaking && <><Portrait id={speaking} /><div class="nameplate"><b>{CHARS[speaking]?.n}</b><span>{CHARS[speaking]?.r}</span></div></>}</div>
     <aside class="panel" onClick={e => e.stopPropagation()}>
       <div class="phead"><b>{sc.title}</b><span>{sc.place}</span></div>
-      <div class="log" ref={ref} onClick={next}>{(ended ? log.concat() : all).map((x, i, arr) => <p class={x.you ? 'you' : x.sp ? 'said' : 'narr'} key={i}>
-        {x.you ? <><span class="who">You</span> {x.text}</> : x.sp ? <><span class="who">{E.charName(x.sp).toUpperCase()}</span> <Rich G={G} text={x.text} /></> : <Rich G={G} text={x.text} />}
-      </p>)}</div>
+      <div class="log" ref={ref} onClick={next}>{all.map((x, i) => <Line G={G} x={x} key={i} />)}{R.typing && <Typing x={R.next} />}</div>
       <div class="choices">
-        {ended ? <button class="choice cont" onClick={finish}>End conversation</button>
+        {after ? (R.left ? <button class="choice cont" onClick={next}>Continue</button>
+          : after === 'end' ? <button class="choice cont end" onClick={() => { sfx('page'); close(); }}>End conversation</button>
+            : <button class="choice cont" onClick={goOn}>Continue</button>)
           : !atChoices ? <button class="choice cont" onClick={next}>Continue</button>
             : choices.map((c, i) => { const cost = E.pcCost(c.fx); const dis = cost > G.m.pc; return <button class="choice" disabled={dis} onClick={() => choose(c)}><span class="num">{i + 1}.</span><span><Rich G={G} text={c.text} />{cost ? <span class="cost"> [{cost} political capital]</span> : null}<Hints fx={c.fx} /></span></button>; })}
       </div>
@@ -120,12 +199,19 @@ export function Dialogue({ G, sc, act, close }) {
 /* ---------- memo ---------- */
 function Memo({ G, sc, act, close }) {
   const N = sc.nodes.start;
-  const choose = c => { sfx('stamp'); act(g => { E.applyFx(g, c.fx); if (c.news) E.addNews(g, c.news.h, c.news.l, 2); E.log(g, `${sc.title}: ${c.text}`); g.done.push(sc.id); }); close(); };
+  const [reply, setReply] = useState(null);
+  const choose = c => {
+    sfx('stamp');
+    const re = reLines(G, c.re);
+    act(g => { E.applyFx(g, c.fx); if (c.news) E.addNews(g, c.news.h, c.news.l, 2); E.log(g, `${sc.title}: ${c.text}`); if (!g.done.includes(sc.id)) g.done.push(sc.id); });
+    if (re.length) setReply({ c, lines: re }); else close();
+  };
   return <div class="overlay"><div class="memo paperbox">
     <div class="kicker">Memorandum · {sc.place}</div>
     <h2>{sc.title}</h2>
     {N.lines.filter(l => E.cond(G, l.cond)).map(l => <p><Rich G={G} text={l.text} /></p>)}
-    <div class="mchoices">{N.choices.filter(c => E.cond(G, c.cond)).map(c => <button class="mchoice" disabled={E.pcCost(c.fx) > G.m.pc} onClick={() => choose(c)}><b>{c.text}</b><Hints fx={c.fx} /></button>)}</div>
+    {reply ? <ReplyNote G={G} c={reply.c} lines={reply.lines} close={close} />
+      : <div class="mchoices">{N.choices.filter(c => E.cond(G, c.cond)).map(c => <button class="mchoice" disabled={E.pcCost(c.fx) > G.m.pc} onClick={() => choose(c)}><b>{c.text}</b><Hints fx={c.fx} /></button>)}</div>}
   </div></div>;
 }
 
@@ -490,15 +576,15 @@ export function App() {
   const [vote, setVote] = useState(null);
   const [paper, setPaper] = useState(null);
   const [menu, setMenu] = useState(false);
-  if (DEBUG) { window.__G = G; window.__E = E; window.__act = fn => act(fn); }
+  if (DEBUG) { window.__G = G; window.__E = E; window.__act = fn => act(fn); window.__react = showReaction; }
   const act = fn => { setG(g => { fn(g); E.save(g); return g; }); bump(x => x + 1); };
   const start = () => { sfx('bell'); const g = E.newGame(); E.save(g); setG(g); setTab('desk'); };
   const cont = () => { sfx('page'); setG(E.load()); setTab('desk'); };
   if (!G) return <><Title start={start} cont={cont} hasSave={!!E.load()} /><Rotate /></>;
   if (G.phase === 'ending') return <><Ending G={G} restart={() => { E.wipe(); setG(null); }} /><Rotate /></>;
   const ph = MODS.find(m => m.phases?.[G.phase])?.phases[G.phase];
-  if (ph) return <>{h(ph, { G, act })}<Codex /><Rotate /></>;
-  if (G.phase === 'campaign') return <><Campaign G={G} act={act} /><Codex /><Rotate /></>;
+  if (ph) return <>{h(ph, { G, act })}<Codex /><ReactPop G={G} /><Rotate /></>;
+  if (G.phase === 'campaign') return <><Campaign G={G} act={act} /><Codex /><ReactPop G={G} /><Rotate /></>;
   if (G.phase === 'results') return <><Results G={G} act={act} /><Rotate /></>;
   const close = () => setScene(null);
   const sc = scene;
@@ -517,7 +603,7 @@ export function App() {
     {G.phase === 'paper' && <Paper p={G.papers[G.papers.length - 1]} onClose={() => { setTab('desk'); act(g => { g.phase = 'desk'; }); }} />}
     {paper && <Paper p={paper} onClose={() => setPaper(null)} label="Close" />}
     {menu && <div class="overlay" onClick={() => setMenu(false)}><div class="sheet small" onClick={e => e.stopPropagation()}><h2>Menu</h2><div class="mchoices"><button class="mchoice" onClick={() => setMenu(false)}><b>Resume</b></button><button class="mchoice" onClick={() => { setSound(!soundOn()); bump(x => x + 1); }}><b>Sound: {soundOn() ? 'on' : 'off'}</b></button><button class="mchoice" onClick={() => { setMenu(false); setG(null); }}><b>Save and quit to title</b></button></div></div></div>}
-    <Codex /><Rotate />
+    <Codex /><ReactPop G={G} /><Rotate />
   </div>;
 }
 function Rotate() { return <div class="rotate"><div><b>Turn your phone sideways</b><p>Mandate is played in landscape.</p></div></div>; }

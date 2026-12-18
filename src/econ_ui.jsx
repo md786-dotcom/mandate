@@ -2,7 +2,7 @@ import { h, Fragment } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { register } from './registry.js';
 import { CHARS, BLOCS, turnInfo } from './world.js';
-import { Rich, Bar, pct, Portrait, SceneBg, E, sfx } from './ui.jsx';
+import { Rich, Bar, pct, Portrait, SceneBg, E, sfx, reLines, useReveal, Line, Typing, ReplyNote } from './ui.jsx';
 import * as M from './econ.js';
 import { TOPICS, EVENTS, relWord } from './econ_desk.js';
 import css from './econ.css';
@@ -30,38 +30,37 @@ function EconPol({ G, sc, act, close }) {
   const [S] = useState(() => TOPICS[sc.topic](G));
   const [shown, setShown] = useState(1);
   const [picked, setPicked] = useState(null);
-  const [resp, setResp] = useState([]);
+  const R = useReveal();
   const ref = useRef();
   const lines = S.lines.map(([sp, text]) => ({ sp, text }));
   const atChoices = shown >= lines.length;
-  const all = [...lines.slice(0, shown), ...(picked ? [{ you: 1, text: picked.text }, ...resp] : [])];
-  const speaking = [...all].reverse().find(x => x.sp)?.sp || lines.find(x => x.sp)?.sp;
-  useEffect(() => { if (ref.current) ref.current.scrollTop = 1e6; }, [shown, picked]);
-  const next = () => { if (!atChoices && !picked) { sfx('click'); setShown(shown + 1); } };
+  const all = [...lines.slice(0, shown), ...(picked ? [{ you: 1, text: picked.text }, ...R.shown] : [])];
+  const speaking = R.next?.sp || [...all].reverse().find(x => x.sp && !x.you)?.sp || lines.find(x => x.sp)?.sp;
+  useEffect(() => { if (ref.current) ref.current.scrollTop = 1e6; }, [shown, picked, R.shown.length, R.typing]);
+  const next = () => { if (picked) { R.step(); return; } if (!atChoices) { sfx('click'); setShown(shown + 1); } };
   const choose = c => {
     sfx('choice');
-    const rs = c.res ? c.res(G) : [];
+    // c.res(G): legacy reaction tuples; c.re: reaction lines in the shared shape (see reLines in ui.jsx)
+    const rs = [...(c.res ? c.res(G) : []).map(([sp, text]) => ({ sp, text })), ...reLines(G, c.re)].map(l => ({ ...l, re: 1 }));
     act(g => {
       E.applyFx(g, c.fx); if (c.resFx) E.applyFx(g, c.resFx);
       if (c.ask) g.econ.ask = c.ask;
       c.after?.(g); S.after?.(g);
       if (c.news) E.addNews(g, c.news.h, c.news.l, 3);
       E.log(g, `${S.title}: ${strip(c.text)}`);
+      if (!g.done.includes(sc.id)) g.done.push(sc.id);
     });
-    setPicked(c); setResp(rs.map(([sp, text]) => ({ sp, text })));
+    setPicked(c); R.start(rs);
   };
-  const finish = () => { act(g => { g.done.push(sc.id); }); close(); };
   return <div class="dialogue econpol" onClick={next}>
     <SceneBg bg={S.bg} />
     <div class="stage">{speaking && CHARS[speaking] && <><Portrait id={speaking} /><div class="nameplate"><b>{CHARS[speaking].n}</b><span>{CHARS[speaking].r}</span></div></>}</div>
     <aside class="panel" onClick={e => e.stopPropagation()}>
       <div class="phead"><b>{S.title}</b><span>{S.place}</span></div>
       {S.figs && <div class="efigs">{S.figs.map(([l, v]) => <span><i>{l}</i>{v}</span>)}</div>}
-      <div class="log" ref={ref} onClick={next}>{all.map((x, i) => <p class={x.you ? 'you' : x.sp ? 'said' : 'narr'} key={i}>
-        {x.you ? <><span class="who">You</span> {x.text}</> : x.sp ? <><span class="who">{E.charName(x.sp).toUpperCase()}</span> <Rich G={G} text={x.text} /></> : <Rich G={G} text={x.text} />}
-      </p>)}</div>
+      <div class="log" ref={ref} onClick={next}>{all.map((x, i) => <Line G={G} x={x} key={i} />)}{R.typing && <Typing x={R.next} />}</div>
       <div class="choices">
-        {picked ? <button class="choice cont" onClick={finish}>End conversation</button>
+        {picked ? (R.left ? <button class="choice cont" onClick={next}>Continue</button> : <button class="choice cont" onClick={() => { sfx('page'); close(); }}>End conversation</button>)
           : !atChoices ? <button class="choice cont" onClick={next}>Continue</button>
             : S.choices.map((c, i) => { const cost = E.pcCost(c.fx); const dis = cost > G.m.pc; return <button class="choice" disabled={dis} onClick={() => choose(c)}><span class="num">{i + 1}.</span><span><Rich G={G} text={c.text} />{cost ? <span class="cost"> [{cost} political capital]</span> : null}{c.note && <span class="cnote">{c.note}</span>}<EHints fx={c.fx} /></span></button>; })}
       </div>
@@ -72,13 +71,20 @@ function EconPol({ G, sc, act, close }) {
 /* ---------- economic events (memos) ---------- */
 function EcoEvent({ G, sc, act, close }) {
   const [S] = useState(() => EVENTS[sc.ev](G));
-  const choose = c => { sfx('stamp'); act(g => { E.applyFx(g, c.fx); c.after?.(g); E.addNews(g, S.title, `The Prime Minister\u2019s decision: ${c.text}`, 2.2); E.log(g, `${S.title}: ${c.text}`); g.done.push(sc.id); }); close(); };
+  const [reply, setReply] = useState(null);
+  const choose = c => {
+    sfx('stamp');
+    const re = reLines(G, c.re);
+    act(g => { E.applyFx(g, c.fx); c.after?.(g); E.addNews(g, S.title, `The Prime Minister\u2019s decision: ${c.text}`, 2.2); E.log(g, `${S.title}: ${c.text}`); if (!g.done.includes(sc.id)) g.done.push(sc.id); });
+    if (re.length) setReply({ c, lines: re }); else close();
+  };
   return <div class="overlay"><div class="memo paperbox ememo">
     <div class="ememoh"><div><div class="kicker">Memorandum · From: {S.from}</div><h2>{S.title}</h2></div>{CHARS[S.sp] && <Portrait id={S.sp} />}</div>
     {S.paras.map(p => <p><Rich G={G} text={p} /></p>)}
     <div class="efigp">{S.figs.map(([l, v]) => <div><span>{l}</span><b>{v}</b></div>)}</div>
     {S.aside && <p class="aside">{S.aside}</p>}
-    <div class="mchoices">{S.choices.map(c => <button class="mchoice" onClick={() => choose(c)}><b>{c.text}</b>{c.note && <span class="enote">{c.note}</span>}<EHints fx={c.fx} /></button>)}</div>
+    {reply ? <ReplyNote G={G} c={reply.c} lines={reply.lines} close={close} />
+      : <div class="mchoices">{S.choices.map(c => <button class="mchoice" onClick={() => choose(c)}><b>{c.text}</b>{c.note && <span class="enote">{c.note}</span>}<EHints fx={c.fx} /></button>)}</div>}
   </div></div>;
 }
 

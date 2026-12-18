@@ -4,6 +4,7 @@ from playwright.async_api import async_playwright
 # env AIMOCK=1 (default) routes /api/ai to a mock; AIMOCK=0 leaves it to the static server (no endpoint -> local fallback)
 out=sys.argv[1]; seed=int(sys.argv[2]); pol=sys.argv[3]; SHOTS=len(sys.argv)>4
 rnd=random.Random(seed)
+REACT=[0,0]  # memo reply notes, dialogue clicks with reactions on screen
 GOOD=pol in ('good','reform')
 XP={'reform':'good'}.get(pol,pol)  # election screens: reform plays like good
 async def vis(pg,sel):
@@ -226,7 +227,7 @@ async def main():
                 if t%5==4: aistat['err']+=1; await route.fulfill(status=500,body='{}'); return
                 if t%4==3: aistat['bad']+=1; await route.fulfill(status=200,content_type='application/json',body=json.dumps({'ok':True,'data':{'title':'Broken','lines':[{'sp':'neha','text':'only one line'}],'choices':'nope'}})); return
                 ev={'title':f'Mock situation {t}','place':'Indrapur','bg':['office','street','court','press','night'][t%5],'lines':[{'sp':None,'text':f'Session {c.get("session")}, topic {c.get("topic")}.'},{'sp':'neha','text':'Sir, something has come up.'},{'sp':'xyz','text':'Unknown speaker line.'},{'sp':'fin','text':'The numbers are not good.'},{'sp':'dubey','text':'Be careful, Arvind-ji.'}],
-                    'choices':[{'text':'Option A','fx':'farm+3 old-2 pc-1 +mock_a','h':f'Mock headline A {t}','l':'Lede A.'},{'text':'Option B','fx':'biz+2 treas-0.3 junk+4','h':f'Mock headline B {t}','l':'Lede B.'},{'text':'Option C','fx':'stab+1','h':'','l':''}]}
+                    'choices':[{'text':'Option A','fx':'farm+3 old-2 pc-1 +mock_a','h':f'Mock headline A {t}','l':'Lede A.','re':[{'sp':'neha','text':'Mock reaction from Neha.'},{'sp':None,'text':'Mock narration.'}]},{'text':'Option B','fx':'biz+2 treas-0.3 junk+4','h':f'Mock headline B {t}','l':'Lede B.'},{'text':'Option C','fx':'stab+1','h':'','l':''}]}
                 await route.fulfill(status=200,content_type='application/json',body=json.dumps({'ok':True,'data':ev}))
             await pg.route('**/api/ai',aihandle)
         await pg.goto(os.environ.get('URL','http://localhost:8770/')); await pg.wait_for_timeout(1500)
@@ -250,6 +251,8 @@ async def main():
             if os.environ.get('T1') and G and G.get('term')==2: print('T1 stop'); break
             if await vis(pg,'.epanel'):
                 txt=await pg.locator('.epanel').inner_text(); print('ENDING\n'+txt[:1200]); await pg.screenshot(path=f'{out}/ending.png'); break
+            if await vis(pg,'.reactpop'):  # reactions after a one-step choice (campaign events): click through
+                await pg.locator('.reactpop .choice.cont').first.click(); await pg.wait_for_timeout(20); continue
             if await vis(pg,'.aiwait'):
                 await pg.wait_for_timeout(400); continue
             r=await ex(pg,XP,rnd,out,G)
@@ -272,6 +275,7 @@ async def main():
             if await vis(pg,'.dialogue'):
                 t=await pg.locator('.phead b').first.inner_text()
                 if await vis(pg,'.choice.cont'):
+                    if await vis(pg,'.log p.re'): REACT[1]+=1
                     await pg.locator('.choice.cont').first.click(); await pg.wait_for_timeout(20); continue
                 ch=[c for c in await pg.locator('.choice').all() if await c.is_enabled()]
                 if not ch: print('STUCK dialogue',t); await pg.screenshot(path=f'{out}/stuckdlg.png'); stuck=True; break
@@ -282,6 +286,8 @@ async def main():
                 else: i=len(ch)-1 if pol=='bad' else rnd.randrange(len(ch))
                 if t not in seen: seen.append(t)
                 await ch[i].click(); continue
+            if await vis(pg,'.memo .mreply'):  # a memo's reply note after the decision
+                REACT[0]+=1; await pg.locator('.memo .mreply .btn').first.click(); continue
             if await vis(pg,'.memo'):
                 ch=await enabled(pg.locator('.memo .mchoice')); await ch[(await best(ch,[await c.inner_text() for c in ch])) if GOOD else (len(ch)-1 if pol=='bad' else rnd.randrange(len(ch)))].click(); continue
             if await vis(pg,'.cabgrid'):
@@ -390,6 +396,7 @@ async def main():
         print('STATES',await pg.evaluate("()=>__G&&__G.el&&__G.el.sres.map(r=>r.t+':'+r.st+'='+r.coal.join('+')+(r.gov==r.before?' held':' gained')+' ('+r.coal.reduce((a,p)=>a+(r.tot[p]||0),0)+'/'+r.N+')').join(', ')"))
         print('TERMS',await pg.evaluate("()=>__G&&JSON.stringify(__G.terms)"))
         print('FINAL',await pg.evaluate("()=>__G&&JSON.stringify({over:__G.over,turn:__G.turn,term:__G.term,final:__G.final&&{out:__G.final.outcome,gov:__G.final.gov,jpp:__G.final.tot&&__G.final.tot.jpp}})"))
+        print('REACTIONS memo notes',REACT[0],'dialogue steps with reactions',REACT[1])
         print('AI', json.dumps(aistat), await pg.evaluate("()=>__G&&__G.ai&&Object.entries(__G.ai.ev).map(([t,e])=>t+':'+e.src).join(' ')"))
         print('SCENES',len(seen)); print('LOG',await pg.evaluate("()=>__G&&__G.log.slice(-10).map(l=>l.t+':'+l.s).join(' | ')"))
         print('STUCK' if stuck else 'OK','ERRORS',len(errs),errs[:8]); await b.close()

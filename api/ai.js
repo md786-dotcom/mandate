@@ -9,7 +9,7 @@ const API_URL = 'https://api.anthropic.com/v1/messages';
 const MODELS = ['claude-haiku-5-5', 'claude-sonnet-5-5'];
 const BUDGET_MS = 42_000;          // whole request, all attempts
 const FIRST_MS = 26_000;           // first (fast) model
-const MAX_TOKENS = { event: 1400, article: 1100 };
+const MAX_TOKENS = { event: 1800, article: 1100 };
 const MAX_BODY = 8 * 1024;
 const RATE = { windowMs: 60_000, max: 12 };
 const hits = new Map();
@@ -40,7 +40,7 @@ Hard rules:
 - Reply with ONE JSON object only, exactly matching the schema. No markdown, no code fences, no commentary.
 - Inside JSON strings never use raw double quotes; use single quotes for quotations.`;
 
-const EVENT_SCHEMA = `{"title": string (2-6 words), "place": string (a specific location, under 50 chars), "bg": one of ${BGS.join('|')}, "lines": [{"sp": speaker id or null for narration, "text": string (1-3 sentences, under 230 chars)}] (5-8 items; begin with one line of narration setting the scene; at least two different speakers), "choices": [{"text": string (what the Prime Minister says or does, under 120 chars, often a quoted line), "fx": string (effects, see below), "h": string (Herald headline if chosen, under 80 chars), "l": string (one-sentence lede, under 180 chars)}] (3 items, sometimes 2 or 4)}`;
+const EVENT_SCHEMA = `{"title": string (2-6 words), "place": string (a specific location, under 50 chars), "bg": one of ${BGS.join('|')}, "lines": [{"sp": speaker id or null for narration, "text": string (1-3 sentences, under 230 chars)}] (5-8 items; begin with one line of narration setting the scene; at least two different speakers), "choices": [{"text": string (what the Prime Minister says or does, under 120 chars, often a quoted line), "fx": string (effects, see below), "h": string (Herald headline if chosen, under 80 chars), "l": string (one-sentence lede, under 180 chars), "re": [{"sp": speaker id or null for narration, "text": string (under 200 chars)}] (1-2 items: how the people in the room react to this choice, right after it is made; personal and specific, fitting the choice's effects)}] (3 items, sometimes 2 or 4)}`;
 
 const FX_HELP = `fx is a space-separated list of tokens like "farm+4 biz-3 treas-0.4 @dubey-10 +ai_word". Allowed tokens ONLY:
 - voter blocs farm work mid biz min youth (Farmers, Workers, Middle class, Business, Minorities, Youth): -8..+8
@@ -139,8 +139,8 @@ export function firstJson(text) {
 }
 
 // Words that would break the fiction. Places are mapped to their Avanti equivalents; anything else rejects the text.
-const PLACE_MAP = [[/\bIndia(n|ns)?\b/g, (m, s) => 'Avanti' + (s === 'ns' ? 's' : '')], [/\bNew Delhi\b|\bDelhi\b/g, 'Indrapur'], [/\bMumbai\b|\bBombay\b/g, 'Saagarpur'], [/\bPakistan(i|is)?\b/g, 'Mehran'], [/\bChin(a|ese)\b/g, 'Hanlong'], [/\bKashmir(i|is)?\b/g, 'Himavat'], [/\bRBI\b|\bReserve Bank of India\b/g, 'the central bank']];
-const BANNED = /\b(BJP|Congress Party|Indian National Congress|AAP|Aam Aadmi|Shiv Sena|Trinamool|DMK|AIADMK|RSS|Modi|Gandhi|Nehru|Kejriwal|Amit Shah|Rahul|Mamata|Adani|Ambani|Tata|United Nations|NATO|IMF|World Bank|America|American|USA|Britain|British|Russia|Russian|Biden|Trump|Putin|Xi Jinping|Washington|London|Beijing|Moscow|Bangladesh|Sri Lanka|Nepal|Afghanistan|Lok Kalyan)\b/;
+const PLACE_MAP = [[/\bIndia(n|ns)?\b/g, (m, s) => s === 'n' ? 'Avantian' : s === 'ns' ? 'Avantians' : 'Avanti'], [/\bNew Delhi\b|\bDelhi\b/g, 'Indrapur'], [/\bMumbai\b|\bBombay\b/g, 'Saagarpur'], [/\bPakistan(i|is)?\b/g, 'Mehran'], [/\bChin(a|ese)\b/g, 'Hanlong'], [/\bKashmir(i|is)?\b/g, 'Himavat'], [/\bRBI\b|\bReserve Bank of India\b/g, 'the central bank']];
+const BANNED = /\b(BJP|Congress Party|Indian National Congress|AAP|Aam Aadmi|Shiv Sena|Trinamool|DMK|AIADMK|RSS|Modi|Gandhi|Nehru|Kejriwal|Amit Shah|Mamata|Adani|Ambani|United Nations|NATO|IMF|World Bank|America|American|USA|Britain|British|Russia|Russian|Biden|Trump|Putin|Xi Jinping|Washington|London|Beijing|Moscow|Bangladesh|Sri Lanka|Nepal|Afghanistan|Lok Kalyan)\b/;
 export function clean(s, n) {
   if (typeof s !== 'string') return '';
   let t = s.replace(/[\u0000-\u001f]+/g, ' ').replace(/[{}[\]<>*_#`]/g, '').replace(/\s+/g, ' ').trim();
@@ -184,13 +184,13 @@ export function validateEvent(d, ids = CHAR_IDS) {
   if (!d || typeof d !== 'object') return null;
   const title = clean(d.title, 48), place = clean(d.place, 60);
   if (!title) return null;
+  // known character or ministry id, else narration
+  const speaker = v => { const sp = typeof v === 'string' ? v.trim().toLowerCase().replace(/^@/, '') : null; return sp && (ids[sp] || MIN_IDS[sp]) ? sp : null; };
   const lines = [];
   for (const l of Array.isArray(d.lines) ? d.lines.slice(0, 12) : []) {
     if (!l || typeof l !== 'object') continue;
     const text = clean(l.text, 260); if (!text) { if (text === null) return null; continue; }
-    let sp = typeof l.sp === 'string' ? l.sp.trim().toLowerCase().replace(/^@/, '') : null;
-    if (sp && !ids[sp] && !MIN_IDS[sp]) { sp = null; }
-    lines.push({ sp, text });
+    lines.push({ sp: speaker(l.sp), text });
     if (lines.length >= 9) break;
   }
   if (lines.length < 3) return null;
@@ -200,7 +200,14 @@ export function validateEvent(d, ids = CHAR_IDS) {
     const text = clean(c.text, 170); if (!text) { if (text === null) return null; continue; }
     const h = clean(c.h, 90), l = clean(c.l, 220);
     if (h === null || l === null) return null;
-    choices.push({ text, fx: cleanFx(c.fx, ids), h: h || title, l: l || '' });
+    const re = [];
+    for (const x of Array.isArray(c.re) ? c.re.slice(0, 4) : []) {
+      if (!x || typeof x !== 'object') continue;
+      const t = clean(x.text, 210); if (t === null) return null; if (!t) continue;
+      re.push({ sp: speaker(x.sp), text: t });
+      if (re.length >= 2) break;
+    }
+    choices.push({ text, fx: cleanFx(c.fx, ids), h: h || title, l: l || '', ...(re.length ? { re } : {}) });
     if (choices.length >= 4) break;
   }
   if (choices.length < 2) return null;

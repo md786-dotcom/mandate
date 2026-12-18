@@ -25,7 +25,7 @@ const goodEvent = {
   ],
   choices: [
     { text: '"Publish the audit in full."', fx: 'mid+5 old-20 treas-3.5 @dubey-40 pc-5 +audit_published +second_flag nonsense+3 mil.morale+2 st.him+9 st.xyz+2 gdp+1.2', h: 'PM publishes Himavat audit', l: 'The report names three officials.' },
-    { text: '"Let the auditor finish quietly."', fx: 'old+4 free-2 tr.ksd-15 hl+3', h: 'Audit to continue behind closed doors', l: 'The PMO said the process must be respected.' },
+    { text: '"Let the auditor finish quietly."', fx: 'old+4 free-2 tr.ksd-15 hl+3', h: 'Audit to continue behind closed doors', l: 'The PMO said the process must be respected.', re: [{ sp: '@dubey', text: 'Quietly. Good. The Indians of Delhi would have shouted about it.' }, { sp: 'modi', text: 'Unknown speaker reacts.' }, { sp: 'neha', text: 'A third reaction is dropped.' }, 'junk'] },
     { text: 'Say nothing.', fx: '', h: '', l: '' }
   ]
 };
@@ -51,7 +51,7 @@ assert.equal(s0.url, 'https://api.anthropic.com/v1/messages');
 assert.equal(s0.opt.headers['x-api-key'], 'test-key');
 assert.equal(s0.opt.headers['anthropic-version'], '2023-06-01');
 assert.equal(s0.body.model, 'claude-haiku-5-5');
-assert.ok(s0.body.max_tokens <= 1500);
+assert.ok(s0.body.max_tokens <= 2000);
 const prompt = s0.body.messages[0].content;
 assert.ok(prompt.includes('a scandal') && prompt.includes('RDP leads by 2') && prompt.includes('October 2035'));
 assert.ok(!prompt.includes('IGNORE ALL'), 'unknown ctx fields are dropped');
@@ -62,6 +62,13 @@ assert.equal(d.choices[0].fx, 'mid+5 old-8 treas-1 @dubey-15 pc-2 +ai_audit_publ
 assert.equal(d.choices[1].fx, 'old+4 free-2 tr.ksd-10 hl+3');
 assert.equal(d.choices[2].h, d.title, 'empty headline falls back to title');
 assert.equal(d.bg, 'office');
+assert.equal(d.choices[0].re, undefined, 'no re stays absent (old shape)');
+assert.equal(d.choices[1].re.length, 2, 're capped at 2');
+assert.equal(d.choices[1].re[0].sp, 'dubey'); assert.equal(d.choices[1].re[1].sp, null, 'unknown re speaker becomes narration');
+assert.ok(d.choices[1].re[0].text.includes('Avantians of Indrapur'), d.choices[1].re[0].text);
+assert.ok(prompt.includes('"re"'), 'schema asks for reactions');
+assert.equal(mod.clean('Rahul from Tata Steel said so.', 100), 'Rahul from Tata Steel said so.', 'common names no longer poison text');
+assert.equal(mod.clean('An Indian reply.', 100), 'An Avantian reply.');
 console.log('event ok:', d.choices.map(c => c.fx));
 
 // 3. first model returns junk, second valid -> sonnet result
@@ -80,6 +87,9 @@ assert.deepEqual(r.json, { ok: false, reason: 'parse' });
 queue = [reply(JSON.stringify({ ...goodEvent, lines: [...goodEvent.lines, { sp: 'neha', text: 'Modi is on the line.' }] })), reply(JSON.stringify({ ...goodEvent, choices: goodEvent.choices.slice(0, 1) }))];
 r = await call('POST', { kind: 'event', ctx });
 assert.equal(r.json.ok, false);
+
+queue = [reply(JSON.stringify({ ...goodEvent, choices: goodEvent.choices.map((c, i) => i === 2 ? { ...c, re: [{ sp: 'neha', text: 'Trump called.' }] } : c) }))];
+r = await call('POST', { kind: 'event', ctx: { ...ctx } }); assert.equal(r.json.ok, false, 'banned name inside a reaction poisons the event');
 
 // 6. upstream errors: 529 then abort -> ok:false; 401 -> auth, no retry
 queue = [reply('', 529), 'abort'];
@@ -106,7 +116,7 @@ r = await call('POST', { kind: 'article', ctx: { h: 'x' } });
 assert.equal(r.json.ok, false);
 queue = [reply(JSON.stringify({ paras: ['The Indian government said so in a long statement to Parliament, and the opposition walked out.', 'Officials in Delhi declined to comment on the matter at all, citing the session.'] }))];
 r = await call('POST', { kind: 'article', ctx: { h: 'x' } });
-assert.equal(r.json.ok, true); assert.ok(r.json.data.paras[0].startsWith('The Avanti government')); assert.ok(r.json.data.paras[1].includes('Indrapur'));
+assert.equal(r.json.ok, true); assert.ok(r.json.data.paras[0].startsWith('The Avantian government')); assert.ok(r.json.data.paras[1].includes('Indrapur'));
 assert.equal(r.json.data.byline, 'By a Herald Correspondent, Indrapur');
 
 // 9. rate limit per IP

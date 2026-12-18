@@ -63,6 +63,25 @@ p{line-height:1.45}
 .log p{margin:0 0 .8em}
 .who{color:var(--accent);font-family:var(--sans);font-size:.74em;letter-spacing:.08em;font-weight:700}
 .narr{color:#bab3a3;font-style:italic}.you{color:#9fb9d1}.you .who{color:#9fb9d1}
+.log p.you{margin-left:1.6em;padding:.3em .7em;border-right:2px solid #6f8ea9;background:rgba(111,142,169,.08);text-align:right}
+.log p.you.act{font-style:italic}
+.log p.re{animation:reIn .35s ease-out}
+@keyframes reIn{from{opacity:0;transform:translateY(.35em)}to{opacity:1;transform:none}}
+.typing .dots{display:inline-flex;gap:.22em;vertical-align:middle;padding-left:.1em}
+.typing .dots b{width:.36em;height:.36em;border-radius:50%;background:#8f877a;animation:reDot 1s infinite ease-in-out}
+.typing .dots b:nth-child(2){animation-delay:.15s}.typing .dots b:nth-child(3){animation-delay:.3s}
+@keyframes reDot{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-.15em)}}
+.mreply{margin-top:.8em;padding:.6em .8em .7em;border-left:3px solid #8a2f25;background:rgba(138,47,37,.06)}
+.mreply .mpick{font-style:italic}.mreply .who{color:#8a2f25}
+.mreply .mre{display:flex;gap:.6em;align-items:flex-start;animation:reIn .35s ease-out}
+.mreply .mre .portrait{width:2.6em;height:3.1em;flex:none;background:#d6ccb5}
+.mreply .mre.narr{color:#5b5345}
+.mreply .btn{margin-top:.5em}
+.overlay.reactpop{z-index:40;align-items:flex-end;padding:0;background:rgba(0,0,0,.55)}
+.rpanel{display:flex;align-items:flex-end;gap:.4em;width:100%;max-width:52em;background:rgba(8,9,11,.96);border-top:1px solid #3b3933;padding:0 1em 0 .4em;max-height:78%}
+.rpanel .portrait{height:9.5em;width:auto;flex:none;align-self:flex-end}
+.rbody{flex:1;display:flex;flex-direction:column;min-width:0;max-height:100%;padding:.4em 0 .7em}
+.rbody .log{flex:1 1 auto;max-height:12em;padding:.5em .4em .2em}
 .choices{padding:.5em 1.1em .9em;border-top:1px solid var(--line);max-height:58%;overflow:auto}
 .choice{all:unset;box-sizing:border-box;display:flex;gap:.5em;width:100%;padding:.42em .35em;cursor:pointer;font-family:var(--serif);font-size:1em;color:#e4c68f;line-height:1.35}
 .choice:hover:not(:disabled){color:#fff;background:rgba(255,255,255,.04)}.choice:disabled{color:#5c5850;cursor:default}

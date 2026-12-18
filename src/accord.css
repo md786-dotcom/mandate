@@ -1,0 +1,147 @@
+/* ===== the Himavat Accord (accord_ui.jsx) ===== */
+.accov{z-index:30;padding:.6em}
+.acc{background:var(--panel);border:1px solid #2e2d29;width:100%;max-width:68em;height:min(100%,38em);display:flex;flex-direction:column;padding:.7em 1.1em .6em;overflow:hidden;border-top:2px solid #4a4436}
+.acchead{display:flex;gap:1em;align-items:flex-start;justify-content:space-between;flex:none}
+.accti{flex:none;max-width:40%}.accti h2{margin:0;font-size:1.3em}.accti .kicker{margin:0 0 .1em}
+.accms{display:grid;grid-template-columns:repeat(4,minmax(5.2em,7em));gap:.4em;flex:none}
+.accm{display:flex;flex-direction:column;gap:.1em;border:1px solid #24231f;background:#111214;padding:.25em .45em .3em}
+.accm span{font-size:max(8px,.56em);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.accm b{font-family:var(--serif);font-size:.95em;font-variant-numeric:tabular-nums;line-height:1.1}
+.accm .bar{height:.28em}.accm em{font-style:normal;font-size:.6em;color:var(--muted)}
+.ridge{display:block;width:100%;height:3.4em;margin:.25em 0 .2em;flex:none}
+.ridge.big{height:5.2em;margin:.4em 0 .6em}
+.acchead .ridge.mini{flex:1;min-width:8em;height:3.4em;margin:0}
+.ridge.mini .camp text{font-size:15px;font-weight:700}
+.ridge .camp circle{fill:#1a1b1f;stroke:#4c4940;stroke-width:1.2}
+.ridge .camp text{font-family:var(--sans);font-size:9.5px;fill:#6f6a5e;letter-spacing:.06em;text-transform:uppercase}
+.ridge .camp.did circle{fill:#6d5a35;stroke:var(--accent)}.ridge .camp.did text{fill:#a59a83}
+.ridge .camp.now circle{fill:var(--accent);stroke:var(--accent)}.ridge .camp.now text{fill:var(--accent);font-weight:700}
+.ridge .camp.fell circle{fill:#5a2a24;stroke:var(--bad)}.ridge .camp.fell text{fill:var(--bad)}
+.ridge .summit circle{fill:#26272b;stroke:#6f6a5e}.ridge .summit.now circle{fill:var(--good);stroke:var(--good)}
+.accbody{flex:1;min-height:0;display:flex;flex-direction:column}
+.accfoot{display:flex;gap:.5em;align-items:center;justify-content:flex-end;flex:none;padding-top:.45em;margin-top:.35em;border-top:1px solid #24231f;flex-wrap:wrap}
+.accfi{margin-right:auto;font-size:.74em;color:#c8c1b1;max-width:36em}
+.acc2{display:grid;grid-template-columns:1.25fr 1fr;gap:1em;flex:1;min-height:0}
+.acc2>*{min-height:0}
+.accside{display:flex;flex-direction:column;gap:.35em;overflow:auto;min-height:0;padding-right:.15em}
+.accside>.kicker{margin:.2em 0 0}
+.acclog{border:1px solid #1f1f1d;background:#0e0f11;padding:.6em .9em .2em;font-size:.92em;overflow:auto;min-height:0}
+.accopts{display:grid;gap:.35em}
+.accopt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:.12em;padding:.45em .7em;border:1px solid #3a3832;background:#1a1b1f;font-size:.84em}
+.accopt b{font-weight:500;font-family:var(--serif);line-height:1.3}
+.accopt:hover:not(:disabled){border-color:var(--accent)}.accopt.sel{border-color:var(--accent);background:#2a2418;box-shadow:inset 3px 0 var(--accent)}
+.accopt:disabled{opacity:.38;cursor:default}
+.accopt .hints{margin:.1em 0 0}
+.accd{font-size:.82em;color:var(--muted);line-height:1.3}
+.accnote{font-size:.74em;color:var(--term);line-height:1.35}
+.accodds{font-size:.74em;color:#c8c1b1;letter-spacing:.02em}
+.accaft{display:flex;justify-content:flex-end;padding-top:.4em}
+.accres{font-family:var(--serif);font-size:.92em;color:#e4c68f;margin:.3em 0}
+/* ceasefire */
+.accledger{display:flex;flex-direction:column;gap:.3em;overflow:auto;border:1px solid #24231f;background:#111214;padding:.55em .8em}
+.accbig{display:flex;gap:.7em;align-items:baseline;flex-wrap:wrap}.accbig b{font-family:var(--serif);font-size:1.6em}.accbig span{font-size:.74em;color:var(--muted)}
+.accbig .holding{color:var(--good)}.accbig .strained{color:#c2954f}.accbig .broken{color:var(--bad)}
+.accrep{font-family:var(--serif);font-size:.86em;color:#d6cfbf;margin:.2em 0;line-height:1.45}
+.acc-grp{margin-bottom:.3em}
+/* talks */
+.acc2.talks{grid-template-columns:minmax(10em,15em) 1fr}
+.accissues{display:flex;flex-direction:column;gap:.2em;overflow:auto}
+.acciss{all:unset;box-sizing:border-box;cursor:pointer;padding:.3em .55em;border:1px solid #24231f;border-left:3px solid #3a3832;background:#121316;display:flex;flex-direction:column;gap:.02em}
+.acciss b{font-size:.78em;font-weight:600}.acciss span{font-size:.64em;color:var(--muted)}
+.acciss:hover:not(:disabled){border-color:#5b4c32}.acciss:disabled{cursor:default}
+.acciss.on{background:#2a2418;border-color:var(--accent)}
+.acciss.agreed{border-left-color:var(--good)}.acciss.agreed span{color:var(--good)}
+.acciss.dead{border-left-color:var(--bad)}.acciss.dead span{color:var(--bad)}
+.acciss.deferred{border-left-color:#6f6a5e}
+.acccard h3{margin:0 0 .2em;font-family:var(--serif);font-size:1.05em;font-weight:600}
+.accasks{border-left:2px solid #3a3832;padding-left:.6em;margin-bottom:.2em}
+.accasks p{margin:0 0 .25em;font-family:var(--serif);font-size:.82em;line-height:1.35;color:#d6cfbf}
+.accasks .who{font-family:var(--sans);font-size:.72em;letter-spacing:.1em;color:var(--accent);margin-right:.3em}
+.accopt.pos-concede{border-left:3px solid var(--good)}.accopt.pos-comp{border-left:3px solid var(--accent)}.accopt.pos-hold{border-left:3px solid #8a5a50}
+.acctalk{display:flex;flex-direction:column}.acctalk .acclog{flex:1}
+.accverdict{font-family:var(--serif);font-size:1.1em;margin:.2em 0 .6em;display:flex;gap:.8em;align-items:baseline}
+.accverdict.good{color:var(--good)}.accverdict.bad{color:var(--bad)}.accverdict span{font-family:var(--sans);font-size:.62em;color:var(--muted)}
+/* framework */
+.acc2.frame{grid-template-columns:1.35fr 1fr}
+.accdoc{padding:.6em 1em .7em;font-family:var(--serif);overflow:auto;font-size:.88em}
+.accdoc .kicker{margin-top:0}
+.accpre{font-style:italic;margin:.2em 0 .5em;color:#4a4236}
+.acccl{margin:0 0 .45em;line-height:1.4}.acccl b{font-weight:700}
+.acccl.def{color:#7d7262;font-style:italic}
+.acccab{display:flex;flex-direction:column;gap:.25em}
+.acccm{display:grid;grid-template-columns:2.2em 1fr auto;gap:.15em .55em;align-items:center;border:1px solid #24231f;background:#121316;padding:.25em .45em;border-left:3px solid var(--good)}
+.acccm.no{border-left-color:var(--bad)}
+.acccm .portrait{width:2.2em;height:2.6em;grid-row:span 2;background:#202126}
+.acccm>span:nth-child(2){display:flex;flex-direction:column;font-size:.76em}.acccm em{font-style:normal;color:var(--muted);font-size:.88em}
+.accv{font-size:.7em;color:#c8c1b1;text-align:right}.acccm.no .accv{color:var(--bad)}
+.acc-win{grid-column:2/4;justify-self:end}
+/* parliament */
+.acc2.parl{grid-template-columns:1.4fr 1fr}
+.accpt{font-size:.8em;width:100%;align-self:start}
+.accrt{max-width:34em}
+.accpt .pbtns{display:flex;gap:.25em;justify-content:flex-end}
+.acctl{margin-bottom:.5em}
+.accres2{display:flex;flex-direction:column;gap:.6em;max-width:44em;overflow:auto}
+.accq{display:flex;gap:.7em;align-items:flex-start}
+.accq .portrait{width:3.2em;height:3.8em;flex:none;background:#202126}
+.accq q{font-family:var(--serif);font-size:.9em;color:#e4c68f;line-height:1.4;quotes:'\201C' '\201D'}
+.accref b{font-family:var(--serif);font-size:1.8em}
+.accparl .tbar{max-width:30em}
+/* implementation */
+.accsteps2{display:grid;grid-template-columns:1fr 1fr;gap:1em;overflow:auto;flex:1;min-height:0}
+.accstep{border:1px solid #24231f;background:#111214;padding:.5em .7em;display:flex;flex-direction:column;gap:.3em}
+.accstep .kicker{margin:0}
+.accst{font-family:var(--serif);font-size:.86em;margin:0;color:#d6cfbf;line-height:1.4}
+.accpaces{display:grid;gap:.3em}
+.accreps{display:flex;flex-direction:column;gap:.35em}
+.accrep2{border:1px solid #24231f;border-left:3px solid var(--good);background:#121316;padding:.45em .7em;display:flex;flex-direction:column;gap:.1em}
+.accrep2 b{font-family:var(--serif)}.accrep2 span{font-size:.76em;color:var(--good)}
+.accrep2.bad{border-left-color:var(--bad)}.accrep2.bad span{color:var(--bad)}
+.accrep2.del{border-left-color:#6f6a5e}.accrep2.del span{color:var(--muted)}
+.accsteps .acc2{grid-template-columns:1.3fr 1fr}
+/* the Himavat tab */
+.himtab{display:flex;flex-direction:column;gap:.2em}
+.hthead{display:flex;gap:1em;justify-content:space-between;align-items:flex-start}
+.hthead h2{margin:0 0 .15em}.hthead .kicker{margin:0}
+.htnext{font-family:var(--serif);font-size:.88em;color:#e4c68f;margin:0;max-width:34em}
+.htgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.4em}
+.htcol{display:flex;flex-direction:column;gap:.3em;min-width:0}
+.htcol>.kicker{margin:.3em 0 .05em}
+.htiss{display:flex;flex-direction:column}
+.htrow{display:flex;justify-content:space-between;gap:.6em;font-size:.8em;padding:.22em 0 .22em .5em;border-bottom:1px solid #1c1c1b;border-left:3px solid #3a3832}
+.htrow span{color:var(--muted);text-align:right}
+.htrow.agreed{border-left-color:var(--good)}.htrow.agreed span{color:var(--good)}
+.htrow.dead{border-left-color:var(--bad)}.htrow.dead span{color:var(--bad)}
+.htrow.deferred{border-left-color:#6f6a5e}
+.htmeta{display:flex;gap:.4em 1em;flex-wrap:wrap;font-size:.72em;color:#c8c1b1;margin-top:.2em}
+.htsp>span:first-child{display:flex;flex-direction:column}.htsp em{font-style:normal;font-size:.86em;color:var(--muted)}
+.htsp b{min-width:5.5em}
+.htlog p{font-size:.76em;margin:0 0 .25em;color:#c8c1b1}.htlog span{color:var(--muted);margin-right:.5em;font-size:.9em}
+.htact{display:flex;gap:.5em;align-items:center;flex-wrap:wrap;margin-top:.5em}.htact>span{margin-right:auto}
+/* short landscape phones */
+@media (max-height:480px){
+  .accov{padding:.25em}
+  .acc{height:100%;padding:.4em .7em .35em}
+  .accti h2{font-size:1.05em}
+  .accms{grid-template-columns:repeat(4,5.4em);gap:.25em}
+  .accm{padding:.15em .35em .2em}
+  .acchead .ridge.mini{height:2.6em}
+  .ridge.big{height:3.6em}
+  .acc2{gap:.6em}
+  .acclog{font-size:.84em;padding:.4em .6em .1em}
+  .accopt{padding:.3em .55em;font-size:.78em}
+  .accd{font-size:.78em}
+  .acc2.talks{grid-template-columns:minmax(8.5em,11em) 1fr}
+  .acciss{padding:.18em .45em}
+  .accasks p{font-size:.76em;margin-bottom:.15em}
+  .accdoc{font-size:.78em;padding:.4em .7em}
+  .accfoot{padding-top:.3em;margin-top:.25em}
+  .accfoot .btn{padding:.4em .8em}
+  .accfi{font-size:.68em}
+  .accstep{padding:.35em .5em}
+  .accst{font-size:.78em}
+  .htgrid{gap:.8em}
+}
+.acc .routes{align-content:start;overflow:auto}
+.acchim .accside .accopts,.accsteps2{align-content:start}
+.accstep{align-self:start}

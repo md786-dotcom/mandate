@@ -10,3 +10,4 @@ import './parl_ui.jsx';
 import './states_ui.jsx';
 import './world_ui.jsx';
 import './budget_ui.jsx';
+import './accord_ui.jsx';

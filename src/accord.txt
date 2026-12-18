@@ -1,0 +1,326 @@
+=== acc_signing
+bg: mountain
+title: The Signing at Sangdo
+place: Sangdo Monastery, Himavat
+---
+: The monks have cleared the courtyard and set one long table under the prayer flags. Two pens, two copies, and one photographer the HPF trusts.
+?acc_seat : At the far end sits a man in an old army parka with the badges cut off. Pema Rabten has come down from the ridge for the first time in twenty years.
+?!acc_seat : Rabten has not come. A boy brings Dawa a folded note. She reads it and puts it in her pocket without a word.
+@dawa: Before we sign, Prime Minister, my council asks one thing. Say what this is, in front of them. Not to the cameras. To them.
+* "It is a beginning. The hard part is everything after the ink." | acc.trust+4 @dawa+5
+  re: @dawa: Good. If you had said "historic", I would have taken my pen back.
+  re: : The monks ring the bell once. Nobody is quite sure who asked them to.
+* "It is Indrapur keeping its word, for once. Hold me to every line." | acc.trust+6 old-2 @dawa+8
+  re: @dawa: We will. We have copies.
+  re: : An old man in the council row laughs out loud, covers his mouth, and laughs again.
+* "It is the best deal Himavat will ever get. I would sign quickly." | acc.trust-6 old+2 @dawa-5
+  re: : The courtyard goes very quiet. Somewhere a prayer wheel keeps turning.
+  re: @dawa: Then I will sign slowly, Prime Minister, so that everyone can watch me do it.
+
+=== acc_inc_patrol
+bg: border
+title: Shots at Dorje Post
+place: Upper Kherpa valley, Himavat
+---
+: A patrol of the 14th Rifles was fired on at Dorje post before dawn. One soldier is dead, a nineteen-year-old from Panchnad. The ceasefire monitors were forty minutes away.
+@coas: My men want to go up the hill tonight, Prime Minister. I would like to tell them they can.
+@dawa: It was not our people. I do not think it was even Rabten's. Somebody wants this ceasefire dead more than they want to live.
+* "Hold the line. The monitors investigate first." | acc.cf+6 acc.trust+5 @grewal-8 old-2
+  re: @coas: Hold the line. I will tell his mother that, then. In those words.
+  re: @dawa: Thank you. I will find out who it was. I promise you that, and I do not promise often.
+* "A targeted operation. Find the shooters, nobody else." | acc.cf-6 acc.hard-4 stab+1 @grewal+3
+  re: @coas: Nobody else. Understood. We know which village they came down to.
+  re: : By morning there are two arrests and one funeral. The monitors write a long report that nobody reads to the end.
+* "Go up the hill. They broke it, not us." | acc.cf-22 acc.trust-10 acc.hard-12 old+3 @grewal+8 him+4
+  news: Army hits back after Dorje post attack | Troops swept three villages above Kherpa. The HPF said the ceasefire was "broken from both sides now".
+  re: @coas: Thank you, Prime Minister. It will be done properly.
+  re: @dawa: Then it is broken from both sides. Tell me when you want to start again. I may not be the one who answers.
+
+=== acc_inc_market
+bg: street
+title: Grenade in Kherpa Bazaar
+place: Kherpa, Himavat
+---
+: A grenade was thrown into the vegetable market in Kherpa at noon. Seven are dead, most of them women. A splinter group calling itself the Ridge has claimed it, in a statement that calls Dawa Lhamo "Indrapur's servant".
+@home: Sir, the valley wants a curfew. Half the Cabinet wants a curfew. I need a decision before the evening.
+@dawa: They killed my people to kill the talks. Do not give them what they paid for.
+* "No curfew. Joint patrols with the HPF's volunteers." | acc.cf+4 acc.trust+8 stab-1 old-3
+  re: @dawa: My people and your people in the same jeep. That has never happened. We will make it work.
+  re: @home: I will issue the order, sir. I will also keep a copy for the inquiry.
+* "A three-day curfew in Kherpa town. Only the town." | acc.cf-4 acc.trust-3 stab+2
+  re: @dawa: Three days. Then the shops open. I will hold you to the third day.
+  re: : The curfew lifts on the morning of the fourth day. Dawa calls at seven to check.
+* "A curfew across the valley until the Ridge is found." | acc.cf-15 acc.trust-10 stab+3 old+2 him+3
+  re: @dawa: The valley is the Ridge's best recruiter, and you have just locked it indoors with nothing to do but listen.
+
+=== acc_inc_wedding
+bg: mountain
+title: The Wedding at Gyalpo
+place: Gyalpo village, Himavat
+---
+: Soldiers at a checkpoint near Gyalpo fired on a wedding procession they say did not stop. The bride's brother and an uncle are dead. The army says the drivers were warned twice.
+@dawa: A wedding, Prime Minister. They were playing drums. Who stops for a checkpoint with drums playing?
+@coas: The checkpoint followed its orders. If the orders were wrong, they were your orders.
+* "Suspend the unit. An inquiry, in public, in Kherpa." | acc.cf+8 acc.trust+10 @grewal-12 old-3
+  re: @coas: In public. You will have the army's answer in writing, Prime Minister.
+  re: @dawa: In Kherpa. The families will sit in the front row. I will make sure of it.
+* "Pay the families. Quietly." | acc.trust-2 treas-0.05
+  re: @dawa: Money, quietly. Everyone in Gyalpo will know the price by tomorrow.
+* "Back the army. The procession did not stop." | acc.cf-14 acc.trust-14 acc.hard-8 @grewal+8 old+2
+  re: @coas: Thank you, sir. The men needed to hear it.
+  re: @dawa: Then the drums were the crime. I will tell the bride.
+
+=== acc_massacre
+bg: border
+title: The Lhoyul Highway
+place: Lhoyul highway, Himavat
+---
+: A bus of pilgrims from Madhyadesh was stopped on the [Lhoyul] highway and its passengers were taken off. Fourteen were shot. The killers left a flag nobody has seen before.
+: Every channel in the country is showing the bus. Nation First has not cut away from it for six hours.
+@shekhawat: Fourteen Avantis, Prime Minister, butchered while you drink tea with their friends at Sangdo. End the talks today, or the RDP will end them for you in the street.
+@dawa: I have condemned it in three languages. Let me go to Madhyadesh and say it to the families' faces. Please do not let the men who did this decide what happens next.
+* "The talks go on. We find the killers, with the HPF's help." | acc.trust+8 acc.hard+3 mid-4 old-4 @shekhawat-10
+  news: Talks will continue, says PM after pilgrim massacre | Dawa Lhamo flew to Madhyadesh to meet the families. Shekhawat called it "a photo opportunity with the dead".
+  re: @dawa: Thank you. I will be in Madhyadesh tomorrow. They may throw things. I will stand still.
+  re: @shekhawat: Then their blood is on the table you sit at, Prime Minister. I will remind the country every day.
+* "Suspend the talks for a session. Hunt the killers first." | +acc_pause acc.trust-6 acc.cf-8 stab+2 mid+2 old+2
+  news: Himavat talks suspended after pilgrim massacre | The government said dialogue would resume "when the killers are found". The HPF called the pause understandable.
+  re: @dawa: A session. I understand. Make sure it is only a session.
+  re: ?!neha_gone : Neha writes "one session" on the file in red, and underlines it twice.
+  re: ?neha_gone : Desai writes "one session" on the file in red, and underlines it twice.
+* "It is over. Tell the army it can go up the hills." | +acc_quit stab+3 old+5 mid+3 @shekhawat+10 @grewal+10 @dawa-20 him+8
+  news: Kashyap ends Himavat talks after massacre | The army was ordered back on the offensive. The HPF said the killers "got exactly what they wanted".
+  re: @shekhawat: Finally. Late, but finally.
+  re: @dawa: Then they won, Prime Minister. Fourteen bullets and they won. Remember how easy it was.
+
+=== acc_bomb
+bg: street
+title: Bomb in Chowk Bazaar
+place: Chowk Bazaar, Indrapur
+---
+: A bomb went off in Indrapur's Chowk Bazaar at the evening rush. Nine are dead. A caller to Nation First claimed it for "the free mountain" before the fire brigade arrived.
+@home: The investigators are not sure the claim is real, sir. The device does not look like anything the Liberation Army has used.
+@shekhawat: The capital bleeds and the Prime Minister negotiates. The country will remember which of those you chose.
+* "Nobody decides this on a phone call to Nation First. We wait for the investigation." | acc.trust+5 mid-3 old-3 free+1
+  re: @home: Then I will ask them to work fast. The country will not wait long.
+  re: : Four days later the investigators trace the device to a gang with no politics and a grudge against a jeweller. Nation First runs the correction at two in the morning.
+* "Raids on every Liberation Army safe house we know, tonight." | acc.cf-10 acc.hard-10 stab+2 old+2
+  re: @home: Tonight, sir. We have eleven addresses.
+  re: : Nine of the eleven are empty. The tenth is a family who did not know their tenant. The eleventh shoots back.
+* "Suspend the talks until the bombers are found." | +acc_pause acc.trust-6 mid+2 old+3
+  re: @shekhawat: Suspend. Not end. The Prime Minister cannot even be angry properly.
+
+=== acc_rdp
+bg: street
+title: Not One Inch
+place: Samrat Maidan, Indrapur
+---
+: The RDP has filled the Samrat Maidan. The banners say NOT ONE INCH OF HIMAVAT. Shekhawat speaks for ninety minutes and is interrupted by applause forty times.
+@shekhawat: The Prime Minister is selling the mountains our soldiers died for, clause by clause, in a monastery where the cameras cannot follow. I ask him: what is the price of Kherpa?
+?!neha_gone @neha: Every channel is carrying it live, sir. Our MPs from the heartland are asking what to say.
+?neha_gone @desai: Every channel is carrying it live, sir. Our heartland MPs want a line.
+* "Answer him in the House. Read out every clause we have agreed." | pc-1 acc.trust+4 mid+2 @shekhawat-5
+  re: @shekhawat: The Prime Minister has read out his surrender. I thank him for the confession.
+  re: : For once the House listens. The clauses are less frightening read aloud than whispered about.
+* "Let him shout. We do not negotiate with a rally." | old-2
+  re: : The Maidan empties by nightfall. The phrase does not. NOT ONE INCH is painted on a flyover by morning.
+* "Slow the talks down. Give the heartland time." | acc.trust-6 old+3 mid+1
+  re: ?!neha_gone @neha: I will tell Sangdo we need a quieter month, sir. Dawa will understand. She will also remember.
+  re: ?neha_gone @desai: I will tell Sangdo we need a quieter month, sir. They will understand, and they will remember.
+
+=== acc_leak
+bg: press
+title: The Leak
+place: Nation First studios, Saagarpur
+---
+: Nation First has the draft text from Sangdo, every concession highlighted in red. The leak came from inside the Cabinet Secretariat. Rohit Bajaj was on the channel within the hour to call it "a document of surrender".
+@dubey: Bajaj is a fool, Arvind-ji, but he is my fool, and half the Old Guard agrees with him tonight.
+@dawa: My council saw it on television before I could tell them. Some of them are asking who else in Indrapur talks to the cameras.
+* "Suspend Bajaj from the party. Leaking a negotiation is not dissent." | old-6 ref+3 @bajaj-25 @dubey-8 acc.trust+5
+  re: @dubey: Suspended. He will be a martyr by Friday. I hope you have counted the Old Guard lately.
+  re: @dawa: You did that for the talks. My council noticed.
+* "Own it. Tell the country what we are offering, and why." | pc-1 acc.trust+6 old-3 mid-2
+  re: : You give the interview to the Herald, not to Nation First. Zoya Mirza runs it uncut.
+  re: @dawa: You said "we" when you meant Himavat and Indrapur together. Do you know you did that?
+* "Deny it. There is no such text." | acc.trust-10 free-2 old+2
+  re: @dawa: No such text. I have a copy on my desk, Prime Minister. With your initials.
+  re: @dubey: Good. Denial is the oldest policy we have. It still works, mostly.
+
+=== acc_army
+bg: office
+title: The General's Dinner
+place: The Army Chief's residence, Indrapur
+---
+: At a regimental dinner the Army Chief told two hundred officers, and one journalist nobody had invited, that "a ceasefire is a holiday for terrorists" and that the army "will not hand over the valley to men it has fought for thirty years".
+?!neha_gone @neha: The defence correspondents have it, sir. He has not denied it. Nobody has asked him to.
+?neha_gone @desai: The defence correspondents have it, sir. He has not denied it.
+@coas: I spoke to my officers as their chief, Prime Minister. I did not know I needed permission to tell them the truth.
+* "A public rebuke, and an apology to the Cabinet." | @grewal-15 acc.trust+6 free+1 old-2
+  re: @coas: You will have your apology, Prime Minister. You will not have my agreement.
+  re: : The apology is two lines long and delivered standing.
+* "Reassure him quietly. The army will be consulted on every step." | @grewal+6 acc.trust-4
+  re: @coas: Consulted. Thank you. That is all the army has ever asked.
+  re: : The next morning Dawa asks, very politely, which side of the table the army is on.
+* "Let it pass. Generals talk at dinners." | acc.trust-3 @grewal+2
+  re: : It does not pass. Nation First plays the clip forty times, with drums.
+
+=== acc_raid
+bg: night
+title: The Raid at Tsona
+place: Tsona village, Himavat
+---
+: Without clearance from Indrapur, an army unit raided the village of Tsona during the ceasefire and took away six young men. Their families say they are farmers. The unit says they are couriers for Rabten.
+@dawa: Six boys in the back of a truck, Prime Minister, in the middle of your ceasefire. Tell me who gave that order. Tell me it was not you.
+@coas: The intelligence was good. Waiting for Indrapur's paperwork would have cost us the window.
+* "Release them today. Court-martial whoever ordered it." | acc.cf+8 acc.trust+10 @grewal-14 old-3
+  re: @coas: A court-martial for doing his job. The officers will draw their own conclusions.
+  re: @dawa: They are home. Their mothers made them sit in the sun all afternoon, so they could be seen.
+* "Charge them if there is evidence. Release them if not." | acc.cf+2 acc.trust+2 free+1
+  re: : Four are released within a week. Two are charged. Dawa reads the charge sheets herself and says nothing about them, which you take as a verdict.
+* "The army acted on intelligence. It stands." | acc.cf-14 acc.trust-12 acc.hard-8 @grewal+8
+  re: @dawa: Then your ceasefire has a hole in it the size of a truck. Rabten will drive through it.
+
+=== acc_shot
+bg: night
+title: The Window
+place: Northern Command, Himavat
+---
+: Northern Command has Pema Rabten in a stone hut above Tsona, with eleven men, for the next four hours. The drone is already in the air.
+@coas: You asked us to know where he sleeps, Prime Minister. We know. Say the word and the Liberation Army has no head by morning.
+?!neha_gone @neha: Sir, if he dies during the talks, nobody in Himavat will ever believe we did not plan it from the start. Because we did.
+?neha_gone @desai: Sir, if he dies during the talks, nobody in Himavat will believe it was not planned from the start.
+* "Stand the drone down. Erase the file." | -acc_mark acc.hard+6 @grewal-6
+  re: @coas: Stood down. The file stays. Files always stay, Prime Minister.
+  re: : At dawn the drone lands at Lungpa with its weapons unspent. Nobody at Sangdo ever learns how close it was.
+* "Take the shot." | -acc_mark +rabten_dead acc.hard-40 acc.trust-25 acc.cf-30 stab+2 old+4 @grewal+10 @dawa-25
+  news: Liberation Army commander Rabten killed in army strike | The army said it had "neutralised a terrorist leader". The HPF suspended its part in the Sangdo talks within the hour.
+  re: @coas: Done. Clean. You will not regret it, sir.
+  re: @dawa: You were talking to us while you hunted him. Everything you said at Sangdo was cover. Tell me one thing that was not.
+
+=== acc_wei
+bg: office
+title: Ambassador Wei Calls
+place: Hanlong Embassy, Indrapur
+---
+: Ambassador Wei Lun asks for a meeting "on a matter of mutual concern". He brings green tea, and a map of the Lhoyul passes with Hanlong's claim line drawn in very fine ink.
+@wei: My government watches the Sangdo talks with interest, Prime Minister. Any arrangement touching the passes touches Hanlong. We would be sad to learn of it from the newspapers.
+* "Himavat is an internal matter. The passes are ours." | hl-8 old+2
+  re: @wei: Of course. Internal matters are the most interesting kind.
+  re: : A week later the Hanlong press agency runs a long article on "the suffering mountain people of the south". It is translated into Himavati.
+* "Then let us talk about the passes properly, government to government." | hl+6 old-2 +border_talks
+  re: @wei: Properly. Yes. Hanlong is always proper. I will send our people to yours.
+  re: ?!neha_gone @neha: Border talks with Hanlong, opened over tea about Himavat. Sir, you may have just done two things at once.
+  re: ?neha_gone @desai: Border talks with Hanlong, opened over tea about Himavat. Two things at once, sir.
+* "Brief the Concord. Let Hanlong hear about it from them." | cc+5 hl-6 acc.hard-3
+  re: @wei: The Concord. How far away they are, Prime Minister, and how near we are.
+
+=== acc_arms
+bg: border
+title: The Crates at Lungpa
+place: Lungpa Pass, Himavat
+---
+: A patrol has found an arms cache below Lungpa Pass: two hundred rifles still in grease, the Hanlong factory marks sanded off, badly. Someone is supplying the men who did not come to the table.
+@coas: Hanlong is arming the holdouts, Prime Minister. While we talk, they shop.
+@dawa: Those rifles were not for us. Ask Rabten who sent them. Better: let me ask him.
+* "Let Dawa ask Rabten. Quietly." | acc.trust+5 acc.hard+4
+  re: @dawa: I will go up myself. He will tell me the truth, because he likes to watch me hear it.
+  re: : She comes back in a week with a name, a date, and Rabten's word that no more crates will cross while the talks go on.
+* "Show the crates to the world. Hanlong will have to answer." | hl-10 cc+4 old+3 acc.hard-4
+  re: : The photographs run on the front page of every paper in the Concord. Wei Lun's embassy calls them "a crude fabrication" and does not ask for a meeting for a month.
+* "Close the passes, all of them, until further notice." | acc.trust-6 acc.hard-6 hl-4 stab+1
+  re: @dawa: The herders were going to cross in June. Now they will sell the yaks. Thank you for nothing, Hanlong.
+
+=== acc_hl_ambush
+bg: border
+title: Ambush on the Kherpa Road
+place: Kherpa road, Himavat
+---
+: The [Himavat Liberation Army] has ambushed a convoy on the Kherpa road. Seven soldiers are dead. Rabten's men held the ridge for two hours and walked away with the convoy's rifles.
+@coas: They are better armed every season, Prime Minister. Somebody north of the passes is feeding them.
+?acc_failed @dawa: I told you what would happen when the talks died. I take no pleasure in being right.
+?!acc_failed @dawa: Seven soldiers, and seven funerals in the villages next month when your men come looking. That is how this goes. It is how it always goes.
+* "Clear the ridge. Whatever it takes." | acc.hla-8 him+5 stab+1 free-2 old+3 @grewal+6 @dawa-8
+  news: Army clears the Kherpa ridge | Two villages below the ridge were emptied during the operation. Human-rights groups say hundreds are missing.
+  re: @coas: Whatever it takes. I will hold you to that phrase, sir.
+  re: : The ridge is cleared in three weeks. The two villages below it are emptied in four.
+* "Hunt the ambush party. Leave the villages alone." | acc.hla-4 him+1 @grewal+2
+  re: @coas: The villages are where they sleep, sir. But as you say.
+* "Call Dawa. Ask what it would take to talk again." | acc.hla-2 old-2 @dawa+8 +acc_reopen
+  re: @dawa: You want to talk, after seven funerals. Seven funerals is usually when Indrapur wants to talk.
+  re: : She does not say yes. She says, "Send someone in the spring." Spring is three months away.
+
+=== acc_hl_students
+bg: street
+title: The Students from Kherpa
+place: University hostels, Indrapur
+---
+: Three students from Himavat were beaten in an Indrapur hostel by a mob that called them "Rabten's children". One is in intensive care. Five hundred Himavati students have left the capital on the night bus.
+@dawa: Our children came to your capital to study. You are sending them home with stitches. Do you understand what Rabten will do with that bus?
+* "Arrest the mob. Visit the boy in hospital." | min+4 old-2 @dawa+10 acc.hla-4
+  re: @dawa: You went yourself. His mother saw it on television. She will tell the whole of Kherpa, and some of them will believe her.
+* "Leave it to the police. No statements." | acc.hla+4 @dawa-5
+  re: : The police file a report. The night bus to Kherpa runs full for a week.
+* "Ask the hostels to house Himavati students separately, for their safety." | acc.hla+6 min-4 @dawa-12 free-2
+  re: @dawa: Separately, for their safety. That is what they say before every wall, Prime Minister.
+
+=== acc_hl_hanlong
+bg: border
+title: Rifles from the North
+place: Lungpa Pass, Himavat
+---
+: Intelligence says Hanlong has begun to supply the Liberation Army: rifles, radios, and a training camp on its side of the Lhoyul. Wei Lun denies it with a smile.
+@coas: If Hanlong is in the valley, this is no longer an insurgency, Prime Minister. It is the front line.
+@wei: Hanlong has no interest in your mountains, Prime Minister. Only in their peace.
+* "Seal the passes and reinforce the border." | acc.hla-5 hl-8 stab+1 treas-0.1 @grewal+5
+  re: @coas: Sealed by the end of the week, sir. The herders will hate it.
+* "Raise it with Hanlong directly. Quietly." | hl+3 acc.hla-2 +border_talks
+  re: @wei: Quietly. Yes. Hanlong appreciates a quiet voice.
+* "Take it to the Concord, and to the world." | cc+5 hl-10 acc.hla-3
+  re: @wei: The world, Prime Minister, is very far from Lungpa.
+
+=== acc_reopen
+bg: mountain
+title: A Letter from Kherpa
+place: Kherpa, Himavat
+---
+: A letter arrives at your office, handwritten in careful Hindavi. It is from Dawa Lhamo.
+?acc_failed @dawa: "We tried once and it broke in our hands. Some of my council say it will always break. I say it broke because we held it badly. If you want to try again, send someone I can trust."
+?!acc_failed @dawa: "The valley is tired, Prime Minister. So am I. If there is a version of Indrapur that wants to talk, I would like to meet it before I am too old to climb to Sangdo."
+* "Send someone. Open a back channel." | +acc_reopen @dawa+10 old-2
+  news: Centre reaches out to the HPF again | Officials confirmed "informal contact" with Dawa Lhamo's office. The RDP called it "the same mistake, slower".
+  re: : You write the reply yourself. It is three lines long. It takes you an hour.
+* "Not now. The army needs time." | @dawa-5 old+1
+  re: : The letter goes into a drawer. It stays on your mind longer than it stays on your desk.
+
+=== acc_collapse
+bg: mountain
+title: After Sangdo
+place: Kherpa, Himavat
+---
+?acc_betrayed : The Territorial Council building in Kherpa is dark. Someone has painted over the sign. Underneath, in fresh paint, it says ONE WINTER.
+?!acc_betrayed : The monitors' jeeps have left Sangdo. The monks have taken down the long table and stacked the chairs against the wall.
+@dawa: You will want me to say something, Prime Minister. For the cameras, for the record. I have nothing left that would fit in either.
+* "It is not over, Dawa. Not for me." | @dawa+5
+  re: @dawa: It is over for this winter. Ask me again when you have something more than a sentence.
+* "Your side broke it as much as mine." | @dawa-10 old+2
+  re: @dawa: Perhaps. But we did not have the army.
+* Say nothing. | @dawa+1
+  re: : For a long time neither of you speaks. Then she hangs up, gently, as if not to wake someone.
+
+=== acc_done
+bg: mountain
+title: The Last Convoy
+place: Kherpa, Himavat
+---
+: The last army convoy left Kherpa at dawn. The road was lined with people who did not wave and did not throw anything. They only watched, the way you watch weather leave.
+?acc_council : Dawa Lhamo chairs the Territorial Council now. She keeps one office in the old police post, which is a library.
+@dawa: My mother used to say that peace is not a day. It is a habit. We will see whether we can learn it, Prime Minister, both of us.
+@coas: For the record, sir: the men did their duty in this valley for thirty years. I would like that said somewhere.
+* "Say it for them, General. Here, today." | @grewal+10 old+2 @dawa+3
+  re: @coas: Thank you, sir. I will. Briefly.
+  re: : The General speaks for two minutes. Dawa stands for all of it. So does the valley.
+* "Thank Dawa. Then go home and let Himavat have its day." | @dawa+10 min+2
+  re: @dawa: Go home, Prime Minister. Come back in the summer, without the cameras. We will feed you properly.
+* "Plant a tree where the police post stood." | @dawa+6 him-2
+  re: : The ground is hard and the spade is borrowed. A boy of about sixteen holds the sapling straight while you dig.
+  re: @dawa: Apricot. In ten years it will feed somebody. That is the right kind of monument.

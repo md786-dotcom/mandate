@@ -16,7 +16,9 @@ async def btn(pg,name,exact=False):
     if await b.count():
         for i in range(await b.count()):
             x=b.nth(i)
-            if await x.is_visible() and await x.is_enabled(): await x.click(); return True
+            try:
+                if await x.is_visible() and await x.is_enabled(): await x.click(timeout=15000); return True
+            except Exception as e: print('BTNFAIL',name,str(e)[:80]); return False  # re-rendered under us: the loop comes back
     return False
 async def enabled(loc):
     return [x for x in await loc.all() if await x.is_enabled()]

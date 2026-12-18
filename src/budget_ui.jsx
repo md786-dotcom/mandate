@@ -256,7 +256,7 @@ function Cabinet({ G, bs, act, go, present }) {
   const end = bs.cab === 'back' || (!bs.cab)
     ? <button class="choice cont end" onClick={() => go('draft', b => { b.cab = null; })}>Back to the drafting table</button>
     : <button class="choice cont end" onClick={present}>Present the budget</button>;
-  const roles = { [fin]: 'Finance Minister', [ds.who]: `Minister of ${MINISTRIES[ds.min]?.name || 'State'}` };
+  const roles = { [fin]: 'Finance Minister', [ds.who]: ds.min === 'party' ? 'Party President' : `Minister of ${MINISTRIES[ds.min]?.name || 'State'}` };
   return <Convo G={G} bg="office" title="Cabinet sign-off" place="Cabinet room, South Block" lines={lines} choices={choices} onPick={onPick} decided={decided} end={end} roles={roles} />;
 }
 

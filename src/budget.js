@@ -197,9 +197,11 @@ export function dissent(G, bs) {
   out.sort((a, b) => b.g - a.g);
   if (out[0]?.g > 0.5) return out[0];
   // nobody is hurt: someone objects to the shape of it
-  if (f.defPct > 5.2) return { who: c.ext || c.home, min: c.ext ? 'ext' : 'home', area: 'loose', g: 0, adj: 'trim', adjN: 'trim the biggest increase' };
-  if (f.defPct < 3.8) return { who: c.home, min: 'home', area: 'tight', g: 0, adj: ['wel', 1], adjN: 'add a step of welfare' };
-  return { who: c.agri, min: 'agri', area: 'village', g: 0, adj: ['agr', 1], adjN: 'add a step of Agriculture' };
+  const any = min => c[min] ? min : ['ext', 'home', 'agri', 'def'].find(m => c[m] && c[m] !== finId(G));
+  const mk = (min, area, adj, adjN) => { const m = any(min); return { who: m ? c[m] : 'dubey', min: m || 'party', area, g: 0, adj, adjN }; };
+  if (f.defPct > 5.2) return mk(c.ext ? 'ext' : 'home', 'loose', 'trim', 'trim the biggest increase');
+  if (f.defPct < 3.8) return mk('home', 'tight', ['wel', 1], 'add a step of welfare');
+  return mk('agri', 'village', ['agr', 1], 'add a step of Agriculture');
 }
 export const dissentFac = ds => facOf(ds.min, ds.who);
 const OBJ = {

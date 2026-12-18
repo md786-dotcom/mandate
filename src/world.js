@@ -71,7 +71,16 @@ export const CHARS = {
   amma: { n: 'Sharada Deshpande', r: 'Nandini\u2019s mother', p: 'f 2 bun w 0 rd sari #6b4e3d 0 o', bio: 'Retired schoolteacher in Saagarpur. Asks whether you are eating before she asks anything else.' },
   tara: { n: 'Tara Joseph', r: 'Correspondent, The Avanti Herald', p: 'f 2 long k 0 0 shirt #b8a27a earrings y', bio: 'Covers the Home Ministry for Zoya Mirza. Kabir\u2019s choice, and nobody else\u2019s.' },
   desai: { n: 'Vikram Desai', r: 'Principal Secretary', p: 'm 2 short s 0 rect suit #2a3340 0 m', bio: 'Neha\u2019s successor. Correct, careful, and not yet sure what you are.' },
-  kalai: { n: 'Kalaivani Selvam', r: 'DSK, Finance Minister of Dakshina', p: 'f 3 braid k 0 0 sari #8a6aa8 bindi m', bio: 'Elango\u2019s chosen heir. Forty-one, clean, and better at Hindavi than most northerners.' }
+  kalai: { n: 'Kalaivani Selvam', r: 'DSK, Finance Minister of Dakshina', p: 'f 3 braid k 0 0 sari #8a6aa8 bindi m', bio: 'Elango\u2019s chosen heir. Forty-one, clean, and better at Hindavi than most northerners.' },
+  // world agent additions: the neighbours' leaders
+  lu: { n: 'Chairman Lu Zhenhai', r: 'Leader of Hanlong', p: 'm 1 short g 0 0 suit #26282c 0 o', bio: 'Rules a billion and a half people from a room nobody outside has seen. Patient, precise, and never in a hurry.' },
+  qasimi: { n: 'Field Marshal Daud Qasimi', r: 'Chief Executive of Mehran', p: 'm 3 short w trim 0 uniform #3e4a36 peak o', bio: 'Fought Avanti twice as a young officer. Now he runs Mehran, and says he wants to be remembered for peace.' },
+  jamyang: { n: 'King Jamyang Tsering', r: 'King of Tsenkar', p: 'm 2 short k 0 0 shawl #7a3a2e 0 y', bio: 'Thirty-four, educated in Saagarpur, crowned at twenty-six. Rules a kingdom of mountains between two giants.' },
+  talukdar: { n: 'Roksana Talukdar', r: 'Prime Minister of Nadira', p: 'f 3 bun k 0 rect sari #2f5a4a 0 m', bio: 'Daughter of Nadira\u2019s founder, survivor of two coups. Needs Avanti, and cannot be seen to.' },
+  sarwar: { n: 'Gen. Iqbal Sarwar', r: 'Army Chief of Nadira', p: 'm 3 short k mou 0 uniform #4a5238 peak m', bio: 'A soldier who says he dislikes politics, and has spent his career in it.' },
+  dewapura: { n: 'Ishan Dewapura', r: 'President of Velantra', p: 'm 3 side s 0 rd shirt #f2f2f2 0 m', bio: 'A tea planter turned president, juggling Avanti\u2019s goodwill and Hanlong\u2019s money.' },
+  halpe: { n: 'Varuni Halpe', r: 'Opposition leader, Velantra', p: 'f 3 long k 0 0 blazer #5a2f3a earrings m', bio: 'Velantra\u2019s most gifted speaker. Says Avanti treats her island as a district.' },
+  marsh: { n: 'Ambassador Helena Marsh', r: 'Envoy of the Concord', p: 'f 1 bob w 0 0 suit #2a3340 0 o', bio: 'The Concord\u2019s woman in Indrapur. Charming at dinner, relentless in the morning.' }
 };
 
 // Ministries and candidates: faction, competence (1-10), loyalty (1-10)
@@ -83,7 +92,7 @@ export const MINISTRIES = {
   agri: { name: 'Agriculture', cands: [['mahender', 'ksd', 6, 5], ['patil', 'ref', 8, 8]] }
 };
 
-export const FOREIGN = { hl: ['Hanlong', 'The northern giant. Disputed border in the high passes.'], mh: ['Mehran', 'Western neighbour. Three wars, no peace.'], cc: ['The Concord', 'Western trading bloc. Wants a partner against Hanlong.'] };
+export const FOREIGN = { hl: ['Hanlong', 'The northern giant. Disputed border in the high passes.'], mh: ['Mehran', 'Western neighbour. Three wars, no peace.'], cc: ['The Concord', 'Western trading bloc. Wants a partner against Hanlong.'], ts: ['Tsenkar', 'Himalayan kingdom between Avanti and Hanlong.'], nd: ['Nadira', 'Eastern river-delta republic.'], vl: ['Velantra', 'Island republic across the Pavalam Strait.'] };
 
 // 15 parliamentary sessions, June 2030 to May 2035
 const SES = ['Monsoon', 'Winter', 'Budget'];

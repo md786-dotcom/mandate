@@ -5,6 +5,7 @@ from playwright.async_api import async_playwright
 out=sys.argv[1]; seed=int(sys.argv[2]); pol=sys.argv[3]; SHOTS=len(sys.argv)>4
 rnd=random.Random(seed)
 REACT=[0,0]  # memo reply notes, dialogue clicks with reactions on screen
+WT=[0]; WORLD=[0,0]  # world tab: last visit turn; [actions, summits]
 GOOD=pol in ('good','reform')
 XP={'reform':'good'}.get(pol,pol)  # election screens: reform plays like good
 async def vis(pg,sel):
@@ -397,6 +398,8 @@ async def main():
                     elif await pg.get_by_role('button',name='Call the vote').count():
                         if await pg.get_by_role('button',name='Three-line whip (1)').count() and await pg.get_by_role('button',name='Three-line whip (1)').is_enabled(): await pg.get_by_role('button',name='Three-line whip (1)').click()
                         await pg.get_by_role('button',name='Call the vote').click()
+                    elif await vis(pg,'.wd-sheet'):
+                        await pg.locator('.wd-sheet .sfoot .btn').first.click()
                     elif await vis(pg,'.msheet'):
                         btns=[x for x in await pg.locator('.msheet .mopt .btn, .msheet .mfront .seg button').all() if await x.is_enabled()]
                         if btns: await btns[rnd.randrange(len(btns))].click()
@@ -422,6 +425,26 @@ async def main():
                     elif await pg.locator('.msheet .sfoot .btn').count(): await pg.locator('.msheet .sfoot .btn').first.click()
                     await pg.wait_for_timeout(40)
                 continue
+            # world: one diplomatic visit per session
+            if G and G['ph']=='desk' and WT[0]!=G['t'] and await pg.locator('.nav button',has_text='World').count():
+                WT[0]=G['t']
+                await pg.locator('.nav button',has_text='World').click(); await pg.wait_for_timeout(40)
+                for k in range(2):
+                    wrows=pg.locator('.wd-row')
+                    if await wrows.count(): await wrows.nth(rnd.randrange(await wrows.count())).click(); await pg.wait_for_timeout(30)
+                    acts=await enabled(pg.locator('.wd-act'))
+                    if not acts: break
+                    a=acts[0] if GOOD and G['t']%2 else (acts[-1] if pol=='bad' else acts[rnd.randrange(len(acts))])
+                    await a.click(); await pg.wait_for_timeout(60)
+                    if await vis(pg,'.dialogue'): WORLD[1]+=1; break
+                    if await vis(pg,'.wd-sheet'):
+                        ob=await enabled(pg.locator('.wd-sheet .wd-opt .btn'))
+                        if ob: await ob[0 if GOOD else rnd.randrange(len(ob))].click(); WORLD[0]+=1
+                        else: await pg.locator('.wd-sheet .sfoot .btn').first.click()
+                        await pg.wait_for_timeout(40)
+                    if await vis(pg,'.reactpop'): break
+                    if await vis(pg,'.wd-back'): await pg.locator('.wd-back').click()
+                continue
             # parliament: introduce bills when on desk with nothing left
             if G and G['slots']>1 and G['pc']>=3 and G['ph']=='desk':
                 await pg.locator('.nav button',has_text='Parliament').click()
@@ -446,6 +469,7 @@ async def main():
         print('TERMS',await pg.evaluate("()=>__G&&JSON.stringify(__G.terms)"))
         print('FINAL',await pg.evaluate("()=>__G&&JSON.stringify({over:__G.over,turn:__G.turn,term:__G.term,final:__G.final&&{out:__G.final.outcome,gov:__G.final.gov,jpp:__G.final.tot&&__G.final.tot.jpp}})"))
         print('REACTIONS memo notes',REACT[0],'dialogue steps with reactions',REACT[1])
+        print('WORLD actions',WORLD[0],'summits',WORLD[1],await pg.evaluate("()=>__G&&__G.world&&JSON.stringify({seen:__G.world.seen,rel:__G.foreign,ten:__G.world.ten,align:__G.world.align,side:__G.world.side,jade:__G.world.jadeDone,last:__G.world.last,t:Object.fromEntries(Object.entries(__G.world.n).map(([k,v])=>[k,[v.t,v.fta,v.tr.join('+'),v.is.length,v.lean]]))})"))
         print('AI', json.dumps(aistat), await pg.evaluate("()=>__G&&__G.ai&&Object.entries(__G.ai.ev).map(([t,e])=>t+':'+e.src).join(' ')"))
         print('SCENES',len(seen)); print('LOG',await pg.evaluate("()=>__G&&__G.log.slice(-10).map(l=>l.t+':'+l.s).join(' | ')"))
         print('STUCK' if stuck else 'OK','ERRORS',len(errs),errs[:8]); await b.close()

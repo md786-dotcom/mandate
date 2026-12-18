@@ -1,6 +1,7 @@
 // Economy model for Mandate. State lives in G.econ; the base engine's G.m.gdp/inf/unemp/treas are driven from here.
 // All money is in lakh crore rupees (L Cr). GDP is annual and nominal; budget flows are per session (a third of a year).
 import * as E from './engine.js';
+import { MODS } from './registry.js';
 import { turnInfo, CHARS, CODEX, BLOCS } from './world.js';
 import { runTotal } from './military.js';
 
@@ -203,6 +204,7 @@ export function endSession(G, ctx) {
   // 2. budget flows
   const L = levers(G), f = L.f;
   m.treas = r1(treas0 + f.treasD);
+  m.treas = r1(m.treas + MODS.reduce((x, md) => x + (md.tradeTreas?.(G) || 0), 0)); // trade and aid (World module)
   e.debt = r2(e.debt + f.borrowAmt);
   // 3. growth by sector
   const repoLag = (e.hist[e.hist.length - 2] || prev).repo ?? e.repo;
@@ -218,6 +220,7 @@ export function endSession(G, ctx) {
   const common = L.g - (sh.agri * L.sec.agri + sh.mfg * L.sec.mfg + sh.svc * L.sec.svc) - Math.max(0, e.yld - 8.2) * 0.3 + (m.stab < 40 ? -0.8 : 0) - Math.max(0, debtPct0 - 70) * 0.04 - Math.max(0, i0 - 7.5) * 0.2 - (e.rating <= 1 ? 0.4 : 0) + e.pot + (G.flags.emergency ? -0.3 : 0) - Math.max(0, m.him - 75) * 0.02 - (e.bank < 40 ? 0.5 : 0);
   const gStar = core + common;
   m.gdp = r1(clamp(0.55 * g0 + 0.45 * gStar + lp.gdp, -4, 11));
+  m.gdp = r1(clamp(m.gdp + 0.45 * MODS.reduce((x, md) => x + (md.tradeGdp?.(G) || 0), 0), -4, 11)); // trade (World module)
   const diff = m.gdp - core;
   for (const s of ['agri', 'mfg', 'svc']) e.sg[s] = r1(sg[s] + diff);
   // 4. prices

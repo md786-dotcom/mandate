@@ -1,0 +1,593 @@
+=== dip_sum_hl
+kind: dipl
+bg: hall
+title: Summit with Hanlong
+place: Rashtrapati Sadan, Indrapur
+---
+: Chairman Lu arrives eleven minutes early, which his protocol officers make sure everyone notices. He shakes your hand for exactly as long as the cameras need.
+@lu: Prime Minister. Our two countries hold a third of humanity. It is strange that we talk so little, and through so many ambassadors.
+?dip_jade @lu: Our engineers tell me your ports are being built quickly. I am glad. Good roads make good neighbours.
+?dip_cc_partner @lu: I see the Concord's ships in your harbours. I assume they are tourists.
+?lungpa_lost @lu: About the ridge at Lungpa. Let us not spoil a lunch with geography.
+@ext: The Chairman's side has sent a draft communique, sir. It mentions "one region, one future" four times and the border not once.
+* "Then let us write the border into it. Peace in the passes first, trade after." | hl+4 old+2 mid+1 dip.calm.hl+10
+  re: @lu: You are direct. My predecessor said Avanti's leaders talk for an hour to say one thing. I shall tell him he was wrong.
+  re: : He signals to an aide. The draft goes back for a fifth paragraph, and the lunch runs two hours late.
+  news: Kashyap and Lu agree to talks on the border | The communique promised "early progress" on the high passes. Officials on both sides declined to define early.
+* "Let us talk about trade. Your steel is closing our mills; our medicines cannot get into your hospitals." | hl+2 work+2 biz+1
+  re: @lu: Medicines. Yes. My health minister will call yours. Steel is a harder conversation, Prime Minister. Steel is jobs, on both sides.
+  re: @fin: He did not say no, sir. In Hanlong that is a large word.
+  news: Hanlong to open hospitals to Avanti medicines | The Chairman promised "a fair hearing" for Avanti's drug makers. Steel was not mentioned in the statement.
+* "Sign the communique as it is. A warm photograph is worth more than a cold paragraph." | hl+10 old-3 mid-2 cc-4 @shekhawat-4
+  re: @lu: A wise man. Photographs last longer than paragraphs, and are read by more people.
+  re: : That evening the RDP's spokesman holds up the photograph on television and asks where the border went.
+  news: Kashyap and Lu all smiles; border not mentioned | Opposition leader Shekhawat called the summit "a lunch, not a policy".
+
+=== dip_sum_mh
+kind: dipl
+bg: border
+title: Summit with Mehran
+place: The Dhanauri crossing, western frontier
+---
+: The meeting is held in a hut built exactly on the line, so that neither leader has to visit the other's country. Field Marshal Qasimi is already seated. He stands when you enter, which his staff did not expect.
+@qasimi: Prime Minister. I fought your army twice. I lost the second time. I would like the third time never to happen. That is the whole of my position.
+?dip_vahini_susp @qasimi: My farmers' canals are dry because you have kept the rivers. Every mullah in my country is telling them who to blame.
+?dip_mh_bus @qasimi: The bus to Zarnab runs full every day. My officers ride it in plain clothes to look at your shops. They come back unhappy with ours.
+@sandhu: Sir, the camps across the line are still there. He knows we know.
+@ext: There are three things on the table, Prime Minister. The camps, the rivers, and whether we are seen to talk at all.
+* "Close the camps, and I will open the border to trade." | mh+6 old+1 min+1 dip.calm.mh+12
+  re: @qasimi: You ask a general to arrest his own men's cousins. It will take time. But you will see fewer of them this winter. That much I can promise.
+  re: : He writes something on a small card and hands it to his aide without looking at it.
+  news: Kashyap presses Qasimi on militant camps | The two leaders met for three hours at the frontier. Mehran promised "concrete steps".
+* "Let us start small. Pilgrims, prisoners, cricket. The big things can wait." | mh+9 old-3 min+2 pop+1 dip.calm.mh+8 @shekhawat-4
+  re: @qasimi: Prisoners. Yes. I have forty of your fishermen. You have sixty of my shepherds. Let us send them home before Eid, and before Diwali.
+  re: @sandhu: Shepherds. Some of them carried rifles, sir. But I take the point.
+  news: Avanti and Mehran to swap prisoners | Forty fishermen and sixty shepherds will go home before the festivals.
+* "I came to look you in the eye and tell you: the next attack will be answered across the line." | mh-6 old+5 mid+2 youth+1 dip.calm.mh-6
+  re: @qasimi: Then we understand each other, which is the beginning of something, if not of peace.
+  re: : He stands, salutes, and leaves before the photographers are let in. The hut is very quiet afterwards.
+  news: Kashyap warns Mehran at frontier summit | "The message was delivered," an official said. The summit ended forty minutes early.
+
+=== dip_sum_ts
+kind: dipl
+bg: mountain
+title: Summit with Tsenkar
+place: The royal guest house, Tashigar
+---
+: King Jamyang walks the last kilometre to the guest house because, he says, the road was built by Avanti and he wants to inspect it. He is thirty-four and looks younger, except around the eyes.
+@jamyang: Prime Minister. My grandfather told me that a small country between two large ones has two choices: to be a buffer, or to be a bridge. Buffers get crushed.
+?dip_road_stand @jamyang: Your soldiers stood on the plateau with mine. My people saw it. They will not forget it.
+?dip_road_out @jamyang: When Hanlong's road crews came, I called Indrapur. Indrapur sent a letter. Hanlong sent bulldozers.
+?dip_quake_help @jamyang: Your helicopters were the first over the valley after the earthquake. There are children in Tsenkar named after a pilot from Panchnad.
+@ext: The King wants two things, sir: a fair price for his rivers, and a guarantee that he will not stand alone on the plateau.
+* "Avanti will stand with Tsenkar. Whatever comes over those mountains." | ts+10 hl-6 old+2 dip.sway.ts+15 dip.calm.hl-4
+  re: @jamyang: My grandfather would have asked you to put that in writing. I will just remember that you said it, in my house, with no cameras.
+  re: : Outside, the King's guards are teaching the Avanti security detail to play a dice game neither side fully understands.
+  news: Kashyap: "Avanti will stand with Tsenkar" | The King's office called the summit "the warmest in a generation". Hanlong said nothing, loudly.
+* "Your power, at a fair price. Let us talk about dams, not soldiers." | ts+7 biz+1 treas-0.05 st.sap+1
+  re: @jamyang: Dams. Good. Soldiers are expensive and dams pay for themselves. You think like a king of a small country, Prime Minister.
+  re: @fin: A slightly higher price, sir. The lights in Saptagiri stay on. I can live with it.
+  news: Avanti to pay more for Tsenkar's hydropower | The agreement in principle raises the 1998 tariff by a fifth.
+* "Tsenkar should keep its own counsel. We will not ask you to choose sides." | ts+3 hl+3 dip.sway.ts-5
+  re: @jamyang: That is generous. It is also what one says to someone one does not intend to help.
+  re: : He smiles as he says it, and changes the subject to cricket.
+  news: Avanti and Tsenkar affirm "friendship without conditions" | The communique was short and warm.
+
+=== dip_sum_nd
+kind: dipl
+bg: dinner
+title: Summit with Nadira
+place: Sapta Bhavan, Indrapur
+---
+?!dip_nd_coup : Roksana Talukdar eats almost nothing at dinner and speaks very fast, the way people do who have been interrupted by soldiers more than once in their lives.
+?!dip_nd_coup @talukdar: Prime Minister, I will be honest because I have no time to be anything else. In my country, being Avanti's friend loses elections. Being Avanti's enemy loses rivers. Help me find the third way.
+?dip_nd_coup,!dip_nd_restored : General Sarwar comes in uniform, though the protocol asked for a suit. He thanks you for the dinner as if reading it from a card.
+?dip_nd_coup,!dip_nd_restored @sarwar: Prime Minister. My government is temporary. My country is not. I hope Avanti can tell the difference.
+?dip_ref_push @talukdar: The boats your coastguard turned back. Eleven bodies came ashore at Chandrakul. I buried them myself.
+?dip_ref_camps @talukdar: Gaudadesh took in our people when the cyclone came. My ministers said thank you in private. I want to say it in public.
+@ext: The water, sir. Whatever else they say, it is always the water.
+* "The Meghavati is a river, not a weapon. You will have your share of it." | nd+10 st.gau-1 @ghosh-3 dip.calm.nd+8
+  re: @talukdar: Then I can go home and say that. Do you understand what that means? I can go home and say it.
+  re: ?dip_nd_coup,!dip_nd_restored @sarwar: Good. Water is a matter for soldiers in my country. I am glad it is a matter for diplomats in yours.
+  news: Kashyap promises Nadira "a fair share" of the Meghavati | Gaudadesh's Chief Minister Ghosh said nobody had consulted him.
+* "Open your markets to our power and our cotton, and we will open ours to your garments." | nd+6 biz+2 work-1 dip.open.nd+1
+  re: @talukdar: Garments are our country. Every second woman in the delta sews for a living. You have just made a lot of friends you will never meet.
+  re: @fin: The textile unions in Konkan will make sure we meet some of their members, sir.
+  news: Avanti cuts tariffs on Nadira's garments | Nadira's exporters welcomed the move. Konkan's mill unions did not.
+* "First, the border. The smuggling and the crossings must stop." | nd-2 mid+2 old+2 dip.calm.nd+6
+  re: @talukdar: Always the border. You talk about the border the way my people talk about the monsoon: as if it were our fault.
+  re: : The dessert is served in silence, and eaten in less.
+  news: Kashyap raises border crossings with Nadira | The dinner ended early. Both sides called it "candid".
+
+=== dip_sum_vl
+kind: dipl
+bg: dinner
+title: Summit with Velantra
+place: The President's House, across the strait
+---
+: The flight across the Pavalam Strait takes forty minutes. From the window you can see the island, the reef, and the small dots of fishing boats that cause all the trouble.
+?!dip_vl_halpe @dewapura: Prime Minister. Welcome. My cabinet is divided into those who love Avanti and those who owe Hanlong money. Most of them are both.
+?dip_vl_halpe @halpe: Prime Minister. I said on the campaign trail that Avanti treats my country like a district. I am glad you came to prove me wrong. Please do.
+?dip_vl_caught @halpe: We have read the bank records of the Dewapura campaign. Interesting reading. Avanti's taxpayers are very generous.
+?dip_fish_tit : The airport road is lined with posters of the trawler crews Avanti seized last year.
+@elango: (on the phone from Dakshina, before you land) Remember the fishermen, Prime Minister. My people are watching this trip more closely than the cricket.
+@ext: Their debt to Hanlong is the real subject, sir. If they cannot pay, Hanlong takes the southern port.
+* "We will refinance part of your debt. Avanti does not want your port. We want you to keep it." | vl+10 treas-0.2 hl-5 dip.sway.vl+18
+  re: ?!dip_vl_halpe @dewapura: You have just made my finance minister weep in public. He is a hard man. Thank you.
+  re: ?dip_vl_halpe @halpe: Money with no conditions. Hanlong never offered that. I will have to write a new speech.
+  news: Avanti to refinance Velantra's debt | Indrapur will take over part of Velantra's loans. Hanlong's embassy called it "unnecessary".
+* "The fishermen first. No more arrests in the strait." | vl+3 tr.dsk+5 @elango+5 dip.calm.vl+8
+  re: ?!dip_vl_halpe @dewapura: My navy will hear it from me tonight. Your trawlers must stay off the reef, Prime Minister. That is all we ask.
+  re: ?dip_vl_halpe @halpe: You came all this way for fishermen. That tells me how much Dakshina's votes matter to you. Fine. I respect a politician.
+  re: @elango: You remembered. Good. Dakshina remembers too.
+  news: Velantra agrees to halt fishermen arrests | Elango thanked the Prime Minister "for remembering where Dakshina's boats come from".
+* "Pavalam Island is Avanti's. That must be said, between friends." | vl-8 tr.dsk+6 @elango+6 old+2 dip.calm.vl-6
+  re: ?!dip_vl_halpe @dewapura: Between friends, Prime Minister, it is a rock. Between our parliaments it is a war. Please, let us keep it a rock.
+  re: ?dip_vl_halpe @halpe: Then we disagree, in public, which is the only way I know how to disagree.
+  news: Kashyap restates claim to Pavalam Island in Velantra | The remark drew protests outside the President's House.
+
+=== dip_sum_cc
+kind: dipl
+bg: hall
+title: Summit with the Concord
+place: The Concord Council, across the western sea
+---
+: The Concord's leaders receive you in a hall of glass and old stone. There are nine of them, and they speak in turn, like a jury that has already agreed.
+@marsh: Prime Minister. The Council's position is simple. Hanlong is building a navy to own the southern sea. Avanti sits in the middle of that sea. We would like you to sit with us.
+?dip_jade @marsh: We have read the Jade Road contracts, Prime Minister. All of them. The Council finds it hard to partner with a country that owes Hanlong a port.
+?dip_cc_partner @marsh: Our ships enjoyed Saagarpur. The crews say the food is too spicy and the welcome too warm. Both complaints are compliments.
+@ext: They will offer technology and markets, sir. In return they want a vote in the Assembly of Nations against Hanlong, and their dairy farmers in our markets.
+* "Avanti will be your partner in the southern sea. Not your soldier." | cc+10 hl-6 old+2 ref+2 dip.calm.hl-4
+  re: @marsh: A partner, not a soldier. The Council will repeat that line for years, Prime Minister, and pretend it was ours.
+  re: : Across the city, Hanlong's ambassador cancels a dinner with Avanti's ambassador. Nobody gives a reason.
+  news: Kashyap: Avanti "a partner, not a soldier" for the Concord | The Council called the summit "historic". Hanlong called it "regrettable".
+* "Open your markets to our medicines and software, and we will talk about your dairy." | cc+5 biz+3 farm-2 tr.ksd-2
+  re: @marsh: You bargain like a trader from Saagarpur. I mean that as the highest compliment the Council can pay.
+  re: @mahender: (later, on the phone) Dairy, Prime Minister? You said dairy? My villages have cows, not lawyers.
+  news: Avanti and the Concord open talks on market access | Medicines and software in, dairy "under discussion".
+* "Avanti does not join blocs. We will trade with you, and with everyone." | cc-5 hl+4 pop+2 old-1
+  re: @marsh: Non-alignment. My grandfather wrote his thesis on it. He said it was the luxury of countries nobody was threatening.
+  re: : The rest of the summit is spent on the weather, and the communique on climate.
+  news: Kashyap keeps the Concord at arm's length | The summit produced a communique on climate change.
+
+=== dip_refugees
+kind: dipl
+bg: field
+title: Boats on the Meghavati
+place: Gaudadesh, the eastern border
+---
+: A cyclone has flattened [Nadira]'s southern delta, and the army's crackdown on the coast has finished what the wind began. Since Tuesday, boats have been coming up the [Meghavati] into Gaudadesh. Forty thousand people. More every night.
+@home: The border districts are overwhelmed, sir. Schools are full, the police are sleeping in the stations, and every television channel in Indrapur has found the word "invasion".
+@ghosh: (on the line from Gaudadesh) Prime Minister, these are fishermen and their children. My grandmother came across the same river in 1971. Give me money for camps and I will feed them.
+@ext: Nadira's government is asking us, very quietly, not to make this a crisis. If we push them back, Talukdar falls. If we keep them, she owes us.
+* "Open camps. Feed them, register them, and tell Nadira we expect them to go home when the water does." | treas-0.15 min+3 work-1 old-2 nd+8 @ghosh+8 free+1 +dip_ref_camps
+  re: @ghosh: Thank you. I will remember this, even when I am shouting at you in Parliament, which will be next week.
+  re: @home: Registered and counted, sir. That at least we can do well.
+  news: Avanti opens refugee camps in Gaudadesh | Forty thousand Nadirans will be fed and registered. The RDP called it "an open door".
+* "Seal the border. Register no one. Nadira must take care of its own." | mid+2 old+3 min-4 nd-8 @ghosh-6 free-2 dip.calm.nd-4 +dip_ref_sealed
+  re: @ghosh: You cannot seal a river, Prime Minister. You can only decide who drowns in it.
+  re: @home: Sealed, sir. Or as sealed as eleven hundred kilometres of riverbank can be.
+  news: Avanti seals eastern border to refugees | Border guards were ordered to turn back all boats. Aid agencies protested.
+* "Push the boats back. Every one." | old+4 mid+1 min-6 free-3 nd-15 @ghosh-12 @zoya-5 dip.calm.nd-10 +dip_ref_push
+  re: : There is a long silence on the line from Gaudadesh. Then Ghosh hangs up without a word.
+  re: @ext: Nadira will remember this for a generation, sir. I will draft something for their ambassador. It will not help.
+  news: Coastguard turns back refugee boats on the Meghavati | Witnesses described boats being towed back into the river at night.
+
+=== dip_ref_later
+kind: dipm
+title: The Camps at Mirpara
+place: From: Ministry of Home Affairs
+---
+?dip_ref_camps : The camps opened after the cyclone have become towns. Sixty thousand people, two schools, a cricket ground and a market where Nadiran fish sells for less than Gaudadesh's own.
+?dip_ref_camps : Nadira's army says the coast is safe again. Some families want to go home. Most of the young men have found work in the jute mills.
+?dip_ref_sealed : The sealed border has created a new industry. Smugglers now charge twelve thousand rupees a head to cross the Meghavati at night, and pay the border guards three.
+?dip_ref_sealed : A ferry overloaded with forty people capsized near Saralganj last week. The pictures are on every channel in Nadira.
+?dip_ref_push : One of the boats pushed back last year sank off the Nadira coast. The government there has published the names of the dead and the number of the Avanti coastguard cutter.
+?dip_ref_push : Nadira's parliament has passed a resolution, unanimous, condemning Avanti. Its students are boycotting Avanti goods.
+* Fund a voluntary return, with Nadira, and let those who have work stay with permits | treas-0.1 nd+6 min+2 work+1 old-2 -dip_ref_push
+  re: : Talukdar's ministers sign within a week. It is the first agreement the two countries have signed in public in four years.
+  news: Avanti and Nadira agree on refugee returns | Families may go home with aid, or stay with work permits.
+* Close the camps and send everyone back by spring | old+3 mid+1 min-5 nd-6 free-2
+  re: : The camps are emptied by March. The jute mills of Gaudadesh complain about the labour shortage within a fortnight.
+  news: Refugee camps in Gaudadesh to close | The Home Ministry set a March deadline for returns.
+* Leave it. Time settles these things. | old-1 nd-2
+  re: : Time does settle it, in the way time usually does: unevenly, and without anyone's permission.
+
+=== dip_smuggling
+kind: dipm
+title: The Night Trade on the Meghavati
+place: From: Border Security Force, Eastern Frontier
+---
+: A sting by the Avanti Herald has filmed border guards in Gaudadesh taking cash to let cattle, gold and cartons of cough syrup cross the [Meghavati] at night. Nadira's guards were filmed doing the same on the other bank.
+: The Herald's editor, Zoya Mirza, has asked for an interview. Nadira's High Commissioner has asked for a meeting first.
+* Suspend the commanders, and propose joint patrols with Nadira | nd+5 mid+2 old-1 @zoya+5 dip.calm.nd+6
+  re: : Nadira accepts the patrols within a day. The suspended commanders' union calls the Herald "anti-national".
+  news: Border commanders suspended after Herald sting | Avanti proposes joint river patrols with Nadira.
+* Blame Nadira's side, and build a fence | old+3 mid+1 nd-6 treas-0.1 min-2
+  re: : The fence contract goes to a firm from Madhyadesh. The cattle find a way around it by the first monsoon.
+  news: Avanti to fence the Meghavati | The Home Ministry blamed Nadira's guards for the smuggling.
+* Investigate quietly. Not before the Herald's story runs. | free-1 old+1 @zoya-4
+  re: : The Herald runs the story anyway, with a paragraph noting that the Prime Minister's office declined to comment.
+
+=== dip_fishermen
+kind: dipl
+bg: office
+title: Thirty-Four Fishermen
+place: Your office, South Block
+---
+: [Velantra]'s navy has arrested thirty-four fishermen from Dakshina near [Pavalam Island], and towed their five trawlers to a naval base on the island's north coast. It is the third arrest this year.
+@elango: Prime Minister. Thirty-four of my people are sitting in a Velantra jail because they followed the fish their grandfathers followed. Dakshina is watching what you do. I am watching.
+@ext: Velantra says the trawlers were inside its waters, and they probably were. The bottom-trawling ruins their reef, sir. That is the real quarrel.
+?dip_vl_halpe @ext: President Halpe will use this. She ran on exactly this.
+* "Demand their release, publicly, today." | vl-8 tr.dsk+6 @elango+6 old+2 dip.calm.vl-6
+  re: @elango: Good. Say it in Hindavi and in our language, so both halves of the country hear it.
+  re: @ext: Velantra will release them, eventually. They will also remember being shouted at in public.
+  news: Avanti demands release of Dakshina fishermen | Velantra's foreign ministry called the statement "unhelpful".
+* "Send Menon. Quiet diplomacy, and no cameras." | vl+3 tr.dsk-3 @elango-4 +dip_fish_quiet
+  re: @elango: Quiet. My fishermen's families do not have the luxury of quiet, Prime Minister.
+  re: @menon: Give me two weeks. And keep the Chief Minister off television if you can.
+  news: Avanti seeks quiet release of fishermen | Officials said talks were "in progress".
+* "Seize every Velantran trawler in our waters until our men are home." | vl-15 tr.dsk+8 @elango+8 old+3 dip.calm.vl-12 +dip_fish_tit
+  re: @elango: Now that is a language Velantra understands.
+  re: @ext: I will tell our coastguard, sir. And I will tell our embassy to stock up on tea. It will be a long winter.
+  news: Avanti coastguard seizes Velantran trawlers | Twelve boats were towed into Setupur harbour. Velantra recalled its ambassador.
+
+=== dip_fish_after
+kind: dipm
+title: The Strait, Revisited
+place: From: Ministry of External Affairs
+---
+?dip_fish_quiet : Kiran Menon's two weeks became five. But the thirty-four fishermen came home on Thursday, on a Velantran navy ship, with their trawlers in tow and a letter from the President.
+?dip_fish_quiet : The letter proposes a joint commission on fishing in the strait. Elango has not been told yet.
+?dip_fish_tit : Velantra answered the seizures by arresting sixty more Dakshina fishermen and impounding their boats. Both navies now patrol the strait with their guns uncovered.
+?dip_fish_tit : Hanlong has offered Velantra two patrol ships "for fisheries protection". They are painted grey.
+* Release the Velantran boats and propose a joint fishing commission | vl+8 tr.dsk-2 dip.calm.vl+10 -dip_fish_tit
+  re: : The commission meets for the first time in a hotel in neutral waters, on a cruise ship hired for the purpose. It is the most expensive fishing meeting in history, and the most productive.
+  news: Avanti and Velantra set up fishing commission | Both sides released each other's boats.
+* Tell Elango the credit is his, and let him announce it | tr.dsk+6 @elango+8 vl+2
+  re: : Elango announces it from the beach at Kadalvai, in front of the returned boats. He thanks the Prime Minister twice, which for him is a lot.
+  news: Elango welcomes fishermen home | The Dakshina Chief Minister thanked the Centre "for once".
+* Keep the pressure on | old+2 vl-6 dip.calm.vl-6
+  re: : The guns stay uncovered on both sides of the strait. The fish, for their part, have never been happier.
+
+=== dip_coup
+kind: dipl
+bg: night
+title: Tanks in the Delta
+place: The situation room, South Block
+---
+: At three in the morning, [Nadira]'s army surrounded the parliament. By six, General Iqbal Sarwar was on television in a pressed uniform, reading a statement about "corruption, chaos and the sacred duty of the armed forces". Roksana Talukdar is under house arrest.
+@ext: Sarwar's people called us before dawn, sir. They want recognition by the weekend. Hanlong recognised them an hour ago.
+?!neha_gone @neha: Talukdar's son is in Saagarpur. He is asking for a meeting with you. The cameras will be outside.
+?neha_gone @desai: Talukdar's son is in Saagarpur. He is asking for a meeting with you. The cameras will be outside.
+@def: Their army is not hostile to us. Sarwar trained at our staff college. He still sends the commandant a card at Diwali.
+* "Recognise the council. A stable Nadira matters more than who runs it." | nd+6 free-1 ref-3 old+2 cc-3 dip.sway.nd+8 +dip_coup_recog
+  re: @ext: Sarwar will be grateful, sir. Generals usually are, for a while.
+  re: ?!neha_gone @neha: Talukdar's son has cancelled the meeting. He told the cameras instead.
+  re: ?neha_gone @desai: Talukdar's son has cancelled the meeting. He told the cameras instead.
+  news: Avanti recognises Nadira's military council | Indrapur cited "the need for stability on our eastern border". Democracy groups protested.
+* "Condemn the coup. Suspend aid until Talukdar is free." | nd-12 free+2 ref+3 cc+5 dip.sway.nd-10 +dip_coup_condemn
+  re: @ext: The Concord will applaud. Hanlong will move in with money by the end of the month.
+  re: : Talukdar's son, on the steps outside, thanks Avanti in three languages.
+  news: Avanti condemns coup in Nadira, suspends aid | The Prime Minister called for Roksana Talukdar's "immediate release".
+* "Say nothing in public. Keep every channel open." | nd+2 dip.sway.nd+2 +dip_coup_quiet
+  re: @ext: The diplomat's answer, sir. Nobody will thank us for it, which usually means it was right.
+  news: Avanti "watching closely" in Nadira | The government declined to call the takeover a coup.
+
+=== dip_coup_after
+kind: dipl
+bg: office
+title: The General Calls
+place: Your office, South Block
+---
+: General Sarwar has been in power for nine months. The trains run, the newspapers do not, and the delta's garment factories are working three shifts for Hanlong buyers.
+@sarwar: (on the secure line) Prime Minister. I want to hold elections. I also want to win them, or at least not to lose them to people who will hang me. Perhaps Avanti can help with both.
+?dip_coup_condemn @sarwar: You condemned me. I understood. Hanlong did not condemn me, and has asked for a naval berth at Port Ishanpur in exchange for its friendship.
+?dip_coup_recog @sarwar: You recognised my government when others did not. I have a long memory for that sort of thing.
+@ext: If he holds a real election, Talukdar wins. He knows it. He is asking us to guarantee he does not end up in prison.
+* "Hold the election, release Talukdar, and Avanti will guarantee your safety." | nd+8 free+1 ref+2 cc+3 dip.sway.nd+10 +dip_nd_restore
+  re: @sarwar: A soldier's retirement in Saagarpur. I hear the sea air is good for old men.
+  re: @ext: A deal, sir. If it holds, it is the best thing we will do in the east this term.
+  news: Nadira's army promises elections | General Sarwar named a date and released Roksana Talukdar from house arrest.
+* "Stay as long as you like, General. Just keep Hanlong's navy out of Port Ishanpur." | nd+6 ref-3 free-1 dip.sway.nd+6 hl-3
+  re: @sarwar: Hanlong's ships will find Port Ishanpur's harbour very shallow this year. Shallow harbours are a matter of dredging, Prime Minister, and dredging is a matter of money.
+  news: Nadira's military council postpones elections | The general cited "conditions on the ground". Hanlong's berth at Port Ishanpur was not mentioned.
+* "Avanti does not do deals with juntas." | nd-8 free+1 ref+2 dip.sway.nd-12
+  re: @sarwar: Then I will do mine with Hanlong. Good evening, Prime Minister.
+  re: : The line goes dead. A week later, Hanlong survey ships arrive at Port Ishanpur.
+  news: Hanlong ships dock at Port Ishanpur | Nadira's military council signed a port deal with Hanlong.
+
+=== dip_dam
+kind: dipl
+bg: mountain
+title: The Dam on the Siangma
+place: Saptagiri, the north-east
+---
+: Satellite pictures show it plainly: [Hanlong] is building a dam across the [Siangma], a hundred kilometres upstream of Saptagiri, big enough to hold back a season's flow. It shares no data on the river. It says the dam is "run-of-the-river", which means whatever Hanlong wants it to mean.
+@ext: The Saptagiri government is frightened of two things, sir: a dry summer when they hold the water, and a wall of water when they let it go.
+@wei: (at the reception afterwards) Prime Minister, rivers do not carry passports. Our engineers are the best in the world. You should be grateful someone is managing the water.
+* "Demand a data-sharing treaty. Every flood gauge, every hour." | hl-3 st.sap+1 min+1 dip.calm.hl-2
+  re: @wei: Data. Of course. We will study the request. Studying is something Hanlong does very thoroughly.
+  re: @ext: The treaty is now possible, sir, if relations allow. It will be on the World desk.
+  news: Avanti demands Siangma river data from Hanlong | Saptagiri's Chief Minister welcomed "a firm stand".
+* "Build our own dam downstream. If they hold the water, we will hold it too." | treas-0.3 st.sap+1 min-2 hl-6 work+1 dip.calm.hl-4 +dip_dam_ours
+  re: @ext: Four years to build, sir, and three villages to move. The villages will not thank us.
+  re: @wei: A dam race. How interesting. We have a great many cement factories.
+  news: Avanti to build "counter-dam" on the Siangma | The project will displace three villages in Saptagiri.
+* "Raise it with the Concord and the Assembly of Nations." | cc+5 hl-8 dip.calm.hl-4
+  re: @wei: The Concord does not live on this river, Prime Minister. You do.
+  re: : Ambassador Marsh calls within the hour to promise "full support". It costs her nothing, and both of you know it.
+  news: Avanti takes Siangma dam to the Assembly of Nations | Hanlong called it "megaphone diplomacy".
+
+=== dip_insurgents
+kind: dipl
+bg: mountain
+title: Camps in the Southern Forest
+place: Saptagiri, the north-east
+---
+: Army intelligence has found six rebel camps in [Tsenkar]'s southern forests, a day's walk from the Saptagiri border. The men in them ambushed an Avanti convoy last month. Tsenkar's army has four thousand soldiers. Most of them guard the King.
+@coas: Give me two battalions and seventy-two hours and the camps are ash. The King need not know until it is done.
+@ext: If we cross without asking, sir, we lose the only friend we have on that frontier. Hanlong will have an ambassador in his palace by spring.
+* "Ask the King for a joint operation. His soldiers lead; ours follow." | ts+4 stab+2 st.sap+1 old+1 dip.sway.ts+6
+  re: @coas: Slower. Cleaner, maybe. The camps will be empty by the time his men get there, but they will be empty.
+  re: : Three weeks later the King's soldiers burn the camps. The rebels have moved further south, into the forests of nobody in particular.
+  news: Tsenkar and Avanti clear rebel camps | A joint operation destroyed six camps in Tsenkar's southern forest.
+* "Cross. Tonight. We tell the King afterwards." | ts-15 old+3 stab+2 st.sap+1 dip.sway.ts-12 hl+2 +dip_ts_raid
+  re: @coas: Yes, sir. It will be done by Thursday.
+  re: : It is done by Thursday. On Friday the King summons Avanti's ambassador and keeps him waiting for three hours.
+  news: Avanti troops raid rebel camps inside Tsenkar | The King of Tsenkar protested "a violation of our sovereignty".
+* "Leave it. Strengthen our own side of the line." | st.sap-1 stab-1 treas-0.05
+  re: @coas: The camps will still be there next winter, sir. So will the men in them.
+
+=== dip_trade
+kind: dipl
+bg: office
+title: Steel and Medicines
+place: Your office, South Block
+---
+: Avanti's steelmakers have filed a complaint: [Hanlong] is selling steel in Avanti below what it costs to make it. Three mills in Dandakaranya have closed since Diwali. Meanwhile Hanlong's hospitals have quietly stopped buying Avanti's generic medicines, citing "quality concerns" nobody can find.
+@fin: The steel complaint is real, sir. So is our need for their solar panels and the chemicals our drug makers use. They know exactly how much we need them.
+@mehra: (by phone) Prime Minister, my steel plant in Dandakaranya employs twelve thousand. Hanlong is not competing. It is drowning us.
+@wei: My government hopes Avanti will not choose protectionism. Protectionism is a disease that spreads.
+* "Anti-dumping duties on their steel. Today." | work+3 biz-1 hl-6 inf+0.1 @mehra+4 dip.open.hl-1
+  re: @wei: Then my government will have to examine Avanti's medicines more carefully. And Avanti's cotton. And Avanti's iron ore.
+  re: @mehra: Thank you, Prime Minister. Twelve thousand families thank you.
+  news: Avanti slaps duties on Hanlong steel | Hanlong warned of "consequences for all of Avanti's exports".
+* "Take them to the trade tribunal in the Assembly of Nations." | hl-2 biz+1 ref+2 cc+2
+  re: @fin: It will take three years, sir, and we will probably win. The mills will be closed in three months.
+  re: @wei: A tribunal. Excellent. My government admires the rule of law.
+  news: Avanti files trade complaint against Hanlong | The tribunal will rule in about three years.
+* "Offer a deal: we buy their panels, they buy our medicines. Steel waits." | hl+5 biz+2 work-3 @mehra-6
+  re: @wei: That is how grown-up countries talk. I will send it to the Chairman tonight.
+  re: @mehra: Steel waits. My workers will not wait, Prime Minister.
+  news: Avanti and Hanlong strike panels-for-medicines deal | The steel industry called it "a sell-out".
+
+=== dip_mh_water
+kind: dipl
+bg: border
+title: The Dry Canals of Mehran
+place: Panchnad, the western rivers
+---
+: The rains have failed in [Mehran] for the second year. Its generals say Avanti is holding back the western rivers in breach of the [Vahini Waters Treaty]. Avanti's engineers say Avanti is taking exactly its share and not a drop more.
+@mahender: Panchnad's farmers are short of water too, Prime Minister. If there is extra, it should be ours. And after what Mehran's men did in Himavat, the treaty is a gift we should stop giving.
+@ext: The treaty has survived three wars, sir. If we suspend it, every army officer in Mehran will believe the next war has started.
+@sandhu: And if we keep it, they will believe we are weak. Mehran respects only one thing.
+* "Honour the treaty to the letter, and offer a joint drought commission." | mh+6 farm-2 tr.ksd-3 @mahender-4 old-2 dip.calm.mh+8
+  re: @mahender: To the letter. The letter does not grow wheat, Prime Minister.
+  re: @ext: Qasimi's office says thank you. Privately, of course. Publicly they say we are doing the minimum.
+  news: Avanti rejects Mehran water claims, offers drought talks | The treaty "will be honoured to the letter", the Prime Minister said.
+* "Suspend the treaty. The rivers rise in Avanti." | mh-20 farm+3 tr.ksd+4 @mahender+6 old+4 mid+1 cc-3 dip.calm.mh-20 +dip_vahini_susp
+  re: @mahender: Panchnad will remember this, Prime Minister. So will Mehran.
+  re: @ext: I will draft the notice, sir. I would like it recorded that I advised against.
+  news: AVANTI SUSPENDS VAHINI WATERS TREATY | Mehran's army called the suspension "an act of war". The Concord urged restraint.
+* "Release extra water this summer, as a gesture. Not as an obligation." | mh+10 farm-3 tr.ksd-4 @mahender-6 old-3 min+1 dip.calm.mh+12
+  re: @mahender: A gesture. With my farmers' water. You are very generous with what is not yours, Prime Minister.
+  re: : In Mehran, the first water reaches the dry canals of the south a week later. Children run beside it.
+  news: Avanti releases extra water to drought-hit Mehran | Qasimi called it "a gesture we will not forget".
+
+=== dip_mh_gesture
+kind: dipl
+bg: border
+title: An Invitation from Mehran
+place: Your office, South Block
+---
+: An envelope arrives through the Mehran High Commission, in green ink: Field Marshal Qasimi invites the Prime Minister of Avanti to ride the first bus from Panchnad to Zarnab across the western line in eleven years, "as two old neighbours who have buried enough sons".
+@shekhawat: (on television) If the Prime Minister gets on that bus, he should ask the driver to stop at the graves of our soldiers on the way.
+@ext: It is a real offer, sir. Qasimi needs a peace dividend before his own generals decide he is too soft.
+@sandhu: Or he needs a photograph before the next attack, so that he can say he tried.
+* "I will ride the bus." | mh+12 old-6 min+2 youth+1 @shekhawat-6 dip.calm.mh+15 +dip_mh_bus
+  re: @ext: Then I will tell them tonight. Pack something warm, sir. The bus has no heating, by all accounts.
+  re: : Eight hours later, the photograph of two old men shaking hands on the line is on the front page of every newspaper in both countries.
+  news: Kashyap rides peace bus across the western line | Field Marshal Qasimi met the bus at the border with a garland. Shekhawat called it "a circus".
+* "Send a minister. Peace is built in small steps." | mh+4 old-1
+  re: @ext: A minister on a bus. It will be a smaller photograph, sir. Perhaps that is the right size.
+  news: Avanti sends minister on frontier bus | The Field Marshal was said to be "disappointed".
+* "Decline. Not until the camps are closed." | mh-6 old+3 mid+1 dip.calm.mh-4
+  re: @sandhu: Correct, sir. A bus is not a policy.
+  re: : Qasimi's office releases the invitation to the press, so that everyone can see it was declined.
+  news: Kashyap declines Mehran bus invitation | The government cited "continued militant infiltration".
+
+=== dip_quake
+kind: dipl
+bg: mountain
+title: The Earthquake in Tsenkar
+place: Saptagiri, the north-east
+---
+: A 7.4 tremor has struck [Tsenkar]'s central valleys. The monasteries came down first, then the schools. The King has asked for help on an open line, in a voice his ministers say they have never heard him use.
+@ext: Hanlong has offered three thousand army engineers and a field hospital. They can be in the valleys in two days. So can we, if we decide tonight.
+@coas: Two helicopter squadrons and an engineer brigade, sir. It means pulling them from the northern border for a month.
+* "Send everything. Our helicopters, our engineers, our doctors. Tonight." | treas-0.12 ts+15 dip.sway.ts+15 hl-3 old+2 mid+1 stab-1 +dip_quake_help
+  re: @coas: Wheels up in four hours, sir. The pilots have already volunteered, every one of them.
+  re: : Three days later the first television pictures show Avanti helicopters landing in a valley where the road no longer exists. The King is on the landing ground, carrying stretchers.
+  news: Avanti airlifts relief to quake-hit Tsenkar | Avanti army helicopters flew two hundred sorties in a week. The King thanked "the people of Avanti, who came first".
+* "Send money and medicines. The army stays on the border." | treas-0.08 ts+6 dip.sway.ts+2
+  re: @ext: It will help, sir. It will not be on television.
+  re: : Hanlong's engineers are on television instead, rebuilding the bridge at Dzonglam with their flag on every truck.
+  news: Avanti sends quake aid to Tsenkar | A relief package of eight thousand crore.
+* "Let Hanlong help. They are closer, and we have our own problems." | ts-10 dip.sway.ts-15 hl+3
+  re: @ext: They are not closer, sir. They are faster. In Tsenkar, people will remember the difference for fifty years.
+  news: Hanlong leads quake relief in Tsenkar | Hanlong's army engineers reached the valleys in two days.
+
+=== dip_quake_after
+kind: dipm
+title: A Letter from the King
+place: From: The Royal Secretariat, Tsenkar
+---
+?dip_quake_help : The King writes by hand. The rebuilt schools in the central valleys open next month, and he would like the Prime Minister to open one of them. "Our children have learned the word 'helicopter' before the word 'school'. Perhaps you can help us reverse the order."
+?dip_quake_help : He also proposes a new compact for Tsenkar's rivers, "at a price between friends".
+?!dip_quake_help : The King writes formally. Hanlong's engineers have rebuilt the bridges of the central valleys and are now surveying a road north to the border. "We are grateful to all our friends," he writes. "Some of them are very close."
+* Go to Tsenkar and open the school yourself | ts+8 dip.sway.ts+8 pc-1 old+1
+  re: : The children sing a song in a language you do not speak, about a mountain you cannot pronounce. You will remember it longer than most speeches.
+  news: Kashyap opens quake-rebuilt school in Tsenkar | The King and the Prime Minister planted a tree together. Hanlong's ambassador did not attend.
+* Send a cheque for the schools and the Minister for External Affairs | treas-0.05 ts+4 dip.sway.ts+3
+  re: : The minister is photographed with the children. The King thanks her politely, and asks when the Prime Minister will come.
+* Write back warmly. Nothing more this year. | ts-1
+  re: : The letter is filed in the royal archives, between one from Hanlong's Chairman and one from the Concord's President.
+
+=== dip_ts_road
+kind: dipl
+bg: mountain
+title: Bulldozers on the Plateau
+place: The Sershong plateau, Tsenkar
+---
+: [Hanlong]'s road crews have crossed into land [Tsenkar] calls its own on the [Sershong plateau]. Twelve kilometres of gravel road, a camp of prefabricated huts, and a flag. From the top of the plateau a gun can see Avanti's only road to the north-east.
+@jamyang: (on a secure line) Prime Minister. My soldiers asked them to leave. Their engineers offered my soldiers tea. I am told the tea was excellent. The road is still there.
+@coas: If they finish that road, sir, they can cut Saptagiri off from the rest of the country in an afternoon. I want two battalions on that plateau, standing next to Tsenkar's men.
+@ext: Troops on the plateau could start the war nobody wants. Doing nothing could lose us the north-east without a shot.
+* "Send the battalions. Avanti stands with Tsenkar on the plateau." | ts+12 hl-12 old+4 mid+1 stab-1 dip.sway.ts+15 dip.calm.hl-15 +dip_road_stand
+  re: @jamyang: Thank you. I hope your soldiers like tea. They will be offered a great deal of it.
+  re: @coas: They will be there by Sunday, sir. Nobody will fire first. I give you my word.
+  news: Avanti troops on the Sershong plateau | Two battalions stand beside Tsenkar's army facing Hanlong's road crews. Hanlong called it "an invasion of a third country".
+* "Protest in every capital. Give Tsenkar money for its own patrols." | ts+3 hl-3 treas-0.05 dip.sway.ts+3
+  re: @jamyang: Money. Yes. Thank you. Money does not stand on a plateau, but it can buy a coat for someone who does.
+  news: Avanti protests Hanlong road on the Sershong plateau | Indrapur also announced aid for Tsenkar's border patrols.
+* "Stay out. Tsenkar must settle this with Hanlong." | ts-12 hl+4 dip.sway.ts-20 +dip_road_out
+  re: @jamyang: I see. Then I must settle it. Please understand that I will settle it in the only way a small country can.
+  re: @coas: The road will be finished by spring, sir. I will start planning for that.
+  news: Avanti stays out of Tsenkar road dispute | The Ministry of External Affairs called on "both sides" to show restraint.
+
+=== dip_road_after
+kind: dipm
+title: The Plateau, a Year On
+place: From: Ministry of External Affairs
+---
+?dip_road_stand : Avanti's two battalions and Hanlong's road crews have now spent a winter two hundred metres apart on the Sershong plateau. Nobody has fired. The road has not moved a metre.
+?dip_road_stand : Hanlong proposes that both sides withdraw together. Northern Command thinks it is a trick. External Affairs thinks it is the best offer we will get.
+?dip_road_out : Hanlong's road on the Sershong plateau is finished. Its trucks reach the top in four hours. Tsenkar has signed a border agreement with Hanlong that nobody in Indrapur has been allowed to read.
+?dip_road_out : The King has stopped answering the Ambassador's calls in person.
+* Accept a mutual withdrawal, with Tsenkar at the table | hl+6 ts+4 old-2 dip.calm.hl+15
+  re: : The withdrawal takes nine days. Tsenkar's flag goes back up on the plateau. Nobody's goes up beside it.
+  news: Avanti and Hanlong pull back from Sershong | Tsenkar's King called it "a victory for small countries".
+* Hold the line. Not one step back. | old+3 hl-4 dip.calm.hl-8 ts+2
+  re: : The battalions settle in for a second winter. Their commander asks for better boots, and is told the budget will see to it.
+* Offer the King a new treaty, and more money | treas-0.1 ts+8 dip.sway.ts+12 hl-3
+  re: : The King accepts the money. The treaty, he says, he must think about. In Tsenkar, thinking about something can take a reign.
+  news: Avanti offers Tsenkar new aid package | Fifteen thousand crore for roads, schools and the royal army.
+
+=== dip_vl_election
+kind: dipl
+bg: press
+title: An Election Across the Strait
+place: Your office, South Block
+---
+: [Velantra] votes in four weeks. President Ishan Dewapura is behind in the polls. His challenger, Varuni Halpe, is campaigning on Hanlong's money, Avanti's fishermen, and a slogan everyone on the island can sing: "Our sea, our island, our own."
+@ext: If Halpe wins, sir, Hanlong gets the southern port within a year. That is the assessment, not my opinion.
+?!neha_gone @neha: Dewapura's people have asked, very quietly, whether Avanti might help with "campaign logistics". They mean money.
+?neha_gone @desai: Dewapura's people have asked, very quietly, whether Avanti might help with "campaign logistics". They mean money.
+?dip_fish_tit @ext: The trawler seizures last year did not help. Halpe has the photographs on every billboard.
+* "Find him the money. Quietly. Through people who cannot be traced to us." | treas-0.05 dip.sway.vl+5 +dip_vl_fund
+  re: ?!neha_gone @neha: Everything can be traced, sir. The only question is how long it takes.
+  re: ?neha_gone @desai: Everything can be traced, sir. The only question is how long it takes.
+  re: @ext: I did not hear this conversation, Prime Minister. I would like that recorded somewhere nobody will read it.
+* "Announce a credit line for Velantra now. Let the voters draw their own conclusions." | vl+6 treas-0.1 dip.sway.vl+8 dip.aid.vl+6 hl-3 +dip_vl_credit
+  re: @ext: Generosity in the open. Halpe will call it a bribe. Most voters will call it a hospital.
+  news: Avanti opens credit line for Velantra weeks before polls | The opposition called the timing "an insult to our democracy".
+* "Stay out of it. Whoever wins, we deal with." | ref+1 free+1 +dip_vl_neutral
+  re: @ext: The principled answer, sir. I hope it is still principled in a year.
+  news: Avanti "neutral" in Velantra election | Indrapur said it would work with "whoever the people of Velantra choose".
+
+=== dip_vl_result
+kind: dipm
+title: Velantra Has Voted
+place: From: Ministry of External Affairs
+---
+?dip_vl_dew : Ishan Dewapura has won a second term, by three points. In his victory speech he thanked "friends on every shore", and looked, the cameras noted, north-west.
+?dip_vl_halpe : Varuni Halpe has won the presidency, by four points. In her victory speech she promised "an island that belongs to nobody", and invited Hanlong's ambassador to the inauguration in the front row.
+?dip_vl_caught : There is worse. A Velantran newspaper has published bank records showing Avanti money in Dewapura's campaign. It is the only story on the island.
+* Congratulate the winner warmly and invite them to Indrapur | vl+6 dip.sway.vl+4
+  re: ?dip_vl_halpe : President Halpe accepts the invitation, "after visiting Hanlong first, as promised to my voters".
+  re: ?dip_vl_dew : President Dewapura accepts at once, and asks whether the fishermen question can be on the agenda.
+  news: Kashyap invites Velantra's president to Indrapur | The new term begins with a phone call.
+* Deny everything, if anything needs denying | free-1 vl-4 @zoya-3
+  re: ?dip_vl_caught : Nobody on the island believes the denial. Nobody in Avanti reads about it, which is the point.
+  re: ?!dip_vl_caught : There is nothing to deny, so the denial reads strangely. Zoya Mirza asks, in print, what exactly is not being denied.
+* Offer the new government a fresh start on the strait | vl+8 tr.dsk-2 dip.calm.vl+8 pc-1
+  re: : The fishing negotiators are given a new mandate and a deadline. Dakshina's fishermen are told to be patient. They are not.
+  news: Avanti offers Velantra "a fresh start" | A new round of talks on the Pavalam Strait will begin next month.
+
+=== dip_vl_port
+kind: dipl
+bg: office
+title: Ninety-Nine Years
+place: Your office, South Block
+---
+: [Velantra] cannot pay its debts to [Hanlong]. Its government is negotiating to hand over the southern port of Telvara, sixty miles from Dakshina's coast, on a ninety-nine-year lease. Hanlong would write off a third of the debt.
+@ext: A Hanlong-run port in the strait, sir. Their survey ships, their submarines, sixty miles from our naval base at Kadalvai.
+@kuruvilla: The navy's view is simple, Prime Minister. We cannot allow it. The navy's budget is also simple. We cannot prevent it.
+@wei: (at a reception) It is a commercial port, Prime Minister. For tea. Velantra exports a great deal of tea.
+* "Match Hanlong's offer. Avanti takes on part of the debt, if the port stays Velantran." | vl+10 hl-6 treas-0.3 dip.sway.vl+18 dip.aid.vl+6
+  re: @ext: It is expensive, sir. It is cheaper than a naval base would be.
+  re: @wei: Avanti has become a bank. How modern.
+  news: Avanti rescues Velantra from Hanlong port deal | Indrapur will take over a third of the island's debt. The port stays in Velantran hands.
+* "Warn them, publicly. A Hanlong naval port in the strait is a threat to Avanti." | vl-6 hl-4 old+2 dip.calm.vl-4
+  re: @ext: They will sign anyway, sir, and now they will sign angry.
+  news: Avanti warns Velantra over Hanlong port lease | Velantra's foreign minister said the island "takes no orders from Indrapur".
+* "Let them sign. A port is not a navy." | dip.sway.vl-15 old-2 hl+2 +dip_vl_hlport
+  re: @kuruvilla: It is, sir, the moment a navy uses it.
+  re: : Six months later the first Hanlong survey ship berths at Telvara. It is painted white, and nobody believes it.
+  news: Velantra leases southern port to Hanlong | The ninety-nine-year lease writes off a third of Velantra's debt.
+
+=== dip_cc_ask
+kind: dipl
+bg: hall
+title: The Concord Asks for a Vote
+place: Sapta Bhavan, Indrapur
+---
+: The Assembly of Nations votes next week on a Concord resolution condemning [Hanlong] for its ships in the southern sea. Ambassador Marsh has come in person, without an appointment, which she says is how friends behave.
+@marsh: Prime Minister, we have never asked Avanti for much. We are asking now. Vote with us. One vote.
+@wei: (by letter, delivered an hour later) Hanlong would regard a vote for the resolution as a vote against Hanlong. Hanlong has a long memory, and a large trade surplus.
+@ext: An abstention is the usual answer, sir. Usual answers have a way of pleasing nobody.
+* "Avanti votes yes." | cc+10 hl-12 biz-1 old+2 dip.calm.hl-6
+  re: @marsh: Thank you. My President will call. She will say it better than I can, but she will not mean it more.
+  re: @wei: (by letter) Noted.
+  news: Avanti votes to condemn Hanlong at the Assembly of Nations | The resolution passed. Hanlong recalled its ambassador "for consultations".
+* "Avanti abstains." | cc-3 hl+2
+  re: @marsh: An abstention. The Council will call it understandable. In this building, understandable is a polite word for disappointing.
+  news: Avanti abstains on Hanlong resolution | The vote passed without Avanti.
+* "Avanti votes no." | cc-12 hl+10 pop+1 old-2
+  re: @marsh: I see. I will report it accurately. I am not sure I will report it kindly.
+  re: @wei: (by letter, the same evening) The Chairman has asked me to convey his warm personal regards.
+  news: Avanti votes against Concord resolution on Hanlong | The Concord called Avanti's vote "baffling".
+
+=== dip_jade_due
+kind: dipl
+bg: office
+title: The Jade Road Comes Due
+place: Your office, South Block
+---
+: The [Jade Road] money built two freight lines and half a port. The first repayments are due next year, and the rupee has fallen against Hanlong's currency. Ambassador Wei has a proposal.
+@wei: Prime Minister, Hanlong understands that budgets are difficult. We could reschedule everything. In return, a Hanlong company would manage the new container terminal at Saagarpur. For efficiency.
+@fin: Managing a terminal means their people, their cranes and their computers in our biggest port, sir. Indefinitely.
+@kuruvilla: Their computers in our port can see every ship that comes and goes, including mine.
+* "Pay on schedule. Find the money elsewhere." | treas-0.4 hl-3 old+2 cc+3 -dip_jade
+  re: @fin: I will find it, sir, somewhere it will hurt. Probably in roads we were going to build with the money we borrowed to build roads.
+  re: @wei: Punctual. Hanlong admires punctuality, even when it is expensive.
+  news: Avanti repays Jade Road loans early | The Finance Ministry said it would "take no further loans on these terms".
+* "Accept. Let them run the terminal, and reschedule the debt." | treas+0.2 hl+8 cc-10 free-1 ref-3 biz+1
+  re: @wei: An excellent decision. Our managers are already in Saagarpur. They took the liberty of arriving early.
+  re: @kuruvilla: I will move the submarine berths to Kadalvai, sir. Quietly.
+  news: Hanlong company to run Saagarpur container terminal | The deal reschedules Avanti's Jade Road debts. The Concord called it "a strategic error".
+* "Renegotiate. Ask the Concord to refinance it." | cc+5 hl-6 pc-1
+  re: @wei: You are shopping for a better lender. It is your right. It is also noticed.
+  re: : Ambassador Marsh is on the phone within the hour, promising "a very competitive offer, with fewer cranes".
+  news: Avanti seeks Concord help on Jade Road debts | Hanlong said it was "surprised and disappointed".

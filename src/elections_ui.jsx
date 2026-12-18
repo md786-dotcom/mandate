@@ -263,7 +263,7 @@ function PollNote({ G, sc, act, close }) {
   return <div class="overlay"><div class="memo paperbox ex-memo">
     <div class="kicker">Election Commission of Avanti · Press note</div>
     <h2>{sc.title}</h2>
-    <p>The Commission will hold assembly elections next session. Neha has put the file on your desk with a note: <i>"What we do now matters more than what we do in the last fortnight."</i></p>
+    <p>The Commission will hold assembly elections next session. {G.flags.neha_gone ? 'Desai' : 'Neha'} has put the file on your desk with a note: <i>"What we do now matters more than what we do in the last fortnight."</i></p>
     {sc.states.map(s => { const sh = X.elShares(G, s); const lp = lastStatePolls(G, s).slice(-1)[0]; const a = stateAlly(G, s); return <div class="ex-pn">
       <div class="ex-pnh"><b>{STATES[s].name}</b><span>{X.ASM[s]} seats · {Math.floor(X.ASM[s] / 2) + 1} for a majority · ruled by the {P(G.gov[s]).short} · {X.rsSeats(s)} Rajya Sabha seats at stake</span>{DOS() && <button class="btn small stx-dosbtn" onClick={() => { sfx('page'); setDos(s); }}>Read the dossier</button>}</div>
       <p class="small">{STATES[s].note} {lp ? `Latest poll (${X.FIRMS[lp.firm].n}): ${Object.entries(lp.sh).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p, v]) => `${P(p).short} ${Math.round(v)}`).join(', ')}.` : `Our estimate: JPP ${Math.round(sh.jpp)}%.`}{a ? ` The ${P(a.p).short} is a factor here.` : ''}{STM()?.issueLine ? ` ${STM().issueLine(G, s)}` : ''}</p>
@@ -284,7 +284,7 @@ function StateCampaign({ G, sc, act, close }) {
     // one state campaign at a time: another state's campaign this session must be finished first
     const busy = !!(G.el.sc && G.el.sc.t === G.turn && G.el.sc.st !== st && !G.done.includes('poll_' + G.el.sc.st));
     const begin = () => { sfx('page'); act(g => { const cands = X.localCands(g, st); const rival = Object.entries(X.elShares(g, st)).filter(([p]) => p !== 'jpp' && p !== 'oth').sort((a, b) => b[1] - a[1])[0][0]; g.el.sc = { st, t: g.turn, step: DOS() ? 'dossier' : 'face', cands, face: null, ally: null, issues: [], days: 0, money: 0, evs: [], evd: {}, rival, reg: X.REG[st], before: g.gov[st] }; }); };
-    return <Scene bg="street" who="neha" kicker={head} title={`${S.name} goes to the polls`} sub={`${X.ASM[st]} seats · ${Math.floor(X.ASM[st] / 2) + 1} for a majority · ${X.rsSeats(st)} Rajya Sabha seats ride on it`}
+    return <Scene bg="street" who={G.flags.neha_gone ? 'desai' : 'neha'} kicker={head} title={`${S.name} goes to the polls`} sub={`${X.ASM[st]} seats · ${Math.floor(X.ASM[st] / 2) + 1} for a majority · ${X.rsSeats(st)} Rajya Sabha seats ride on it`}
       line={G.gov[st] === 'jpp' ? `We run ${S.name}, and five years of running it has made us enemies. If we lose here, the Rajya Sabha gets harder and Dubey's people start talking.` : `The ${P(G.gov[st]).name} has held ${S.name} for five years. A win here puts ${X.rsSeats(st)} more of our people in the Rajya Sabha, and tells the country the wind is ours.`}
       foot={<><button class="btn ghost" onClick={close}>Later</button><button class="btn primary" disabled={busy} onClick={begin}>{busy ? `Finish ${STATES[G.el.sc.st].name} first` : 'Open the campaign file'}</button></>}>
       <p class="small muted">{S.note}</p>
@@ -331,7 +331,7 @@ function StateCampaign({ G, sc, act, close }) {
   if (step === 'issues') {
     const iss = X.STATE_ISSUES[st];
     const tog = i => set(s => { s.issues = s.issues.includes(i) ? s.issues.filter(x => x !== i) : s.issues.length < 2 ? [...s.issues, i] : s.issues; });
-    return <Scene bg="press" who="neha" kicker={head} title="What is this election about?" sub="Choose two issues. Each one moves particular voters; the numbers depend on your record."
+    return <Scene bg="press" who={G.flags.neha_gone ? 'desai' : 'neha'} kicker={head} title="What is this election about?" sub="Choose two issues. Each one moves particular voters; the numbers depend on your record."
       line={`Our survey people say ${S.name} votes on ${['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][iss.length] || iss.length} things. We can only shout about two of them.${STM() ? ' The ones that speak to what people are angry about right now will carry furthest.' : ''}`}
       foot={<button class="btn primary" disabled={c.issues.length < 2} onClick={() => { sfx('stamp'); act(g => { for (const i of g.el.sc.issues) if (X.ISSUES[i].fx) E.applyFx(g, X.ISSUES[i].fx); g.el.sc.step = 'spend'; }); }}>Print the posters</button>}>
       <div class="ex-opts">{iss.map(i => { const I = X.ISSUES[i]; const mi = STM()?.matchInfo?.(G, st, i); const v = X.issueVal(G, st, i) * 0.6 + (mi?.v || 0); return <Opt sel={c.issues.includes(i)} dis={!c.issues.includes(i) && c.issues.length >= 2} onClick={() => tog(i)} title={I.t} right={<Eff v={v} />}>
@@ -359,7 +359,7 @@ function StateCampaign({ G, sc, act, close }) {
     if (!ev) return <Scene kicker={head} title="A quiet fortnight" foot={<button class="btn primary" onClick={() => act(g => { g.el.sc.step = 'poll'; })}>Polling day</button>} />;
     const ctx = { ...c, money: MONEY[c.money].f };
     const go = ch => { sfx('choice'); showReaction(G, ch[0], ch[6]); act(g => { const s = g.el.sc; s.evd[ev.id] = ch[1]; if (ch[2]) E.applyFx(g, ch[2]); if (ch[3] === 'pc') E.applyFx(g, `pc-${ch[4]}`); if (ch[3] === 'f') g.el.funds -= ch[4]; s.evc = { ...(s.evc || {}), [ev.id]: ch[0] }; s.step = i === 0 && s.evs[1] ? 'ev1' : 'poll'; }); };
-    return <Scene bg={ev.id === 'riot' || ev.id === 'star' ? 'street' : ev.id === 'flood' ? 'field' : 'press'} who={ev.who} kicker={`${head} · Day ${i ? 11 : 4} of the campaign`} title={ev.t}>
+    return <Scene bg={ev.id === 'riot' || ev.id === 'star' ? 'street' : ev.id === 'flood' ? 'field' : 'press'} who={ev.who === 'neha' && G.flags.neha_gone ? 'desai' : ev.who} kicker={`${head} · Day ${i ? 11 : 4} of the campaign`} title={ev.t}>
       <p class="ex-narr">{ev.l(G, ctx, S)}</p>
       <div class="ex-opts">{ev.ch.map((ch, k) => { const dis = (ch[3] === 'pc' && G.m.pc < ch[4]) || (ch[3] === 'f' && G.el.funds < ch[4]); return <button class="choice" disabled={dis} onClick={() => go(ch)}><span class="num">{k + 1}.</span><span>{ch[0]}{ch[3] ? <span class="cost"> [{ch[3] === 'pc' ? `${ch[4]} political capital` : cr(ch[4])}]</span> : null}<span class="ex-ev">JPP in {S.name} <Eff v={ch[1]} /></span><Hints fx={ch[2]} /></span></button>; })}</div>
     </Scene>;

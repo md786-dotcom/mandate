@@ -3,7 +3,7 @@
 import * as E from './engine.js';
 import { STATES, SORDER, PARTIES, CHARS, STATE_POLLS } from './world.js';
 import * as X from './elections.js';
-import { PROFILES, ISSUES, ISSUE, BY_STATE } from './statedata.js';
+import { PROFILES, ISSUES, ISSUE, BY_STATE, ISSUE_RE } from './statedata.js';
 
 export { PROFILES, ISSUES, ISSUE, BY_STATE };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -66,7 +66,16 @@ export const hotIssues = (G, n = 8) => SORDER.flatMap(st => issuesOf(G, st).map(
 
 /* ---------- campaign events ---------- */
 // one issue event per state campaign, for the hottest issue that has one
-for (const I of ISSUES) if (I.ev) X.SEVENTS.push({ id: 'iss_' + I.id, issue: I.id, if: () => false, t: I.ev.t, who: I.ev.who, l: (G, c, S) => I.ev.l(S.name), ch: I.ev.ch });
+// reactions ride as the 7th element of each choice tuple (elections_ui.jsx shows them with showReaction)
+const reSp = (G, sp) => {
+  const cs = G.flags.neha_gone ? 'desai' : 'neha';
+  const id = sp === 'cs' ? cs : sp === 'rival' ? X.LEAD[G.el?.sc?.rival] : sp;
+  return id && CHARS[id] ? id : cs;
+};
+for (const I of ISSUES) if (I.ev) {
+  const ch = I.ev.ch.map((c, k) => { const x = [...c]; while (x.length < 6) x.push(undefined); const r = ISSUE_RE[I.id]?.[k]; if (r) x[6] = G => [[reSp(G, r[0]), r[1]]]; return x; });
+  X.SEVENTS.push({ id: 'iss_' + I.id, issue: I.id, if: () => false, t: I.ev.t, who: I.ev.who, l: (G, c, S) => I.ev.l(S.name), ch });
+}
 export const stateEvent = (G, c) => { const x = issuesOf(G, c.st).find(y => y.I.ev); return x ? 'iss_' + x.I.id : null; };
 
 /* ---------- lifecycle ---------- */

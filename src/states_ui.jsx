@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks';
 import { register } from './registry.js';
 import { PARTIES, STATES, CHARS, BLOCS, turnInfo } from './world.js';
 import { Bar, pct, Portrait, sfx, E } from './ui.jsx';
-import { Board, Shares, lastStatePolls } from './elections_ui.jsx';
+import { Board, Shares, lastStatePolls, scMods } from './elections_ui.jsx';
 import * as X from './elections.js';
 import * as S from './states.js';
 import css from './states.css';
@@ -62,6 +62,9 @@ export function Dossier({ G, st, rival, label = 'Close', onDone }) {
         <div class="mrow"><span>Last time</span><b class="small">{lr.t}</b></div>
         <div class="mrow"><span>{lp ? X.FIRMS[lp.firm].n : 'Our estimate'}</span><b class="small">{shLine(lp ? lp.sh : est)}</b></div>
         <div class="mrow"><span>Your record here</span><b class={recCls(stand / 3)}>{sg(stand)} pts</b></div>
+        <div class="mrow"><span>Language</span><b class="small">{Pr.lang}</b></div>
+        <div class="mrow"><span>With the Centre</span><b class={'small ' + S.relCentre(G, st)[1]}>{S.relCentre(G, st)[0]}</b></div>
+        <p class="small muted stx-hist">{Pr.hist}</p>
       </section>
       <section>
         <div class="kicker">Live issues</div>
@@ -122,4 +125,19 @@ export function StatePanel({ G, st, setSel }) {
 }
 
 register({ ...S.MOD, dossier: Dossier, statePanel: StatePanel });
-if (DEBUG && typeof window !== 'undefined') window.__ST = S;
+if (DEBUG && typeof window !== 'undefined') {
+  window.__ST = S;
+  // counterfactual for the test bot: the same count without theme matching and without your issue record
+  window.__STcf = G => {
+    const c = G.el?.sc; if (!c || !c.res || !c.sh) return null;
+    const st = c.st, ally = c.ally && (c.ally.how === 'full' || c.ally.how === 'counter') ? c.ally : null;
+    const m = scMods(G, c), bonus = S.themeBonus(G, st, c.issues), stand = S.standing(G, st);
+    const noise = X.nrm(G, 'sv' + st + G.turn) * 1.4;
+    const cfSh = X.elShares(G, st, { d: m.d + noise - bonus - stand, bl: m.bl });
+    const cf = X.assemblyCount(G, st, cfSh, 'ac' + st + G.turn, ally);
+    const side = r => (r.tot.jpp || 0) + (ally ? r.tot[ally.p] || 0 : 0);
+    const iev = (c.evs || []).filter(e => String(e).startsWith('iss_'));
+    return { st, t: G.turn, themes: c.issues, bonus: Math.round(bonus * 10) / 10, stand: Math.round(stand * 10) / 10, iev, ievPts: iev.reduce((a, e) => a + (c.evd?.[e] || 0), 0),
+      jpp: Math.round(c.sh.jpp * 10) / 10, jppCf: Math.round(cfSh.jpp * 10) / 10, seats: c.res.tot.jpp || 0, seatsCf: cf.tot.jpp || 0, side: side(c.res), sideCf: side(cf), maj: c.res.maj, N: c.res.N };
+  };
+}

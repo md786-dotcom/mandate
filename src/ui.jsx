@@ -57,7 +57,7 @@ const TABS = [['desk', 'Desk'], ['parl', 'Parliament'], ['cab', 'Cabinet'], ['na
 /* ---------- desk ---------- */
 export { Portrait, SceneBg, Hemicycle, E, sfx };
 const KIND = { story: 'Meeting', memo: 'Memo', cabinet: 'Cabinet', budget: 'Budget', poll: 'Election', noconf: 'Urgent', challenge: 'Urgent', alliance: 'Strategy' };
-function firstSpeaker(G, sc) { const l = sc.nodes?.start.lines.find(l => l.sp && E.cond(G, l.cond)); return l ? E.speakerId(G, l.sp) : sc.kind === 'budget' ? E.speakerId(G, 'fin') : sc.kind === 'cabinet' ? 'dubey' : sc.kind === 'poll' ? 'neha' : sc.kind === 'noconf' ? 'shekhawat' : sc.kind === 'challenge' ? 'dubey' : sc.kind === 'alliance' ? 'neha' : null; }
+function firstSpeaker(G, sc) { const l = sc.nodes?.start.lines.find(l => l.sp && E.cond(G, l.cond)); return l ? E.speakerId(G, l.sp) : sc.kind === 'budget' ? E.speakerId(G, 'fin') : sc.kind === 'cabinet' ? 'dubey' : sc.kind === 'poll' ? (G.flags.neha_gone ? 'desai' : 'neha') : sc.kind === 'noconf' ? 'shekhawat' : sc.kind === 'challenge' ? 'dubey' : sc.kind === 'alliance' ? 'neha' : null; }
 function Desk({ G, open, act }) {
   const ag = E.agenda(G), left = E.pending(G).length;
   const ti = turnInfo(G.turn);

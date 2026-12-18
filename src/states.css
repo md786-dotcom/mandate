@@ -28,3 +28,4 @@
 .stx-pitch{margin:.2em 0;display:flex;gap:.4em;align-items:baseline}
 .stx-pitch .sw{flex:none}
 @media (max-width:900px){.nation:has(.stp){grid-template-columns:minmax(0,1fr) 19em}.stx-dgrid{grid-template-columns:1fr 1fr}.stx-dgrid section:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:1em}.stx-dgrid section:first-child .kicker,.stx-dgrid section:first-child .stx-cm{grid-column:1/-1}.stx-brief .ex-line{font-size:.85em}}
+.stx-hist{margin:.5em 0 0;line-height:1.35}

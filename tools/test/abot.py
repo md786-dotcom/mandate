@@ -25,6 +25,7 @@ async def effv(x):
     if not m: return 0
     s,v=m[-1]; return (-1 if s=='\u2212' else 1)*float(v)
 NEXTS=[0]
+STCF_SEEN=set()  # state counts already logged with their no-issue-matching counterfactual
 async def ex(pg,pol,rnd,out,G):
     """drive the elections module screens; True if it acted"""
     if await vis(pg,'.ex-memo'):
@@ -41,6 +42,9 @@ async def ex(pg,pol,rnd,out,G):
         if await btn(pg,n): NEXTS[0]=0; return True
     # counting day: reveal a few results one by one, then skip to the end
     if await vis(pg,'.cn-main'):
+        cf=await pg.evaluate("()=>window.__STcf&&__STcf(__G)")
+        if cf and (cf['st'],cf['t']) not in STCF_SEEN:
+            STCF_SEEN.add((cf['st'],cf['t'])); print('STCF',json.dumps(cf))
         if NEXTS[0]<4 and await btn(pg,'Next result'): NEXTS[0]+=1; return True
         if await btn(pg,'Skip to the end'): return True
     head=(await pg.locator('.ex-scene h2').first.inner_text()).strip()

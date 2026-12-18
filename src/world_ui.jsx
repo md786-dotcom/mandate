@@ -142,7 +142,7 @@ const INTRO = {
 };
 function Sheet({ G, k, a, act, close }) {
   const opts = D.options(G, a, k);
-  const go = o => { sfx('stamp'); showReaction(G, o.t, o.re); act(g => D.doOption(g, k, a, o)); close(); };
+  const go = o => { sfx(a === 'aid' || a === 'jade' ? 'cash' : a === 'treaty' || o.id === 'fta' || o.id === 'partner' ? 'seal' : 'stamp'); showReaction(G, o.t, o.re); act(g => D.doOption(g, k, a, o)); close(); };
   const who = a === 'mission' ? 'menon' : a === 'jade' ? 'wei' : D.leader(G, k);
   return <div class="overlay" onClick={close}><div class="sheet wd-sheet" onClick={e => e.stopPropagation()}>
     <div class="shead"><Portrait id={who} /><div style="flex:1"><div class="kicker">{C[k].n} · {TITLES[a]}</div><h2>{TITLES[a]}{a === 'mission' ? ` to ${short(k) === 'Concord' ? 'the Concord' : short(k)}` : ''}</h2><p class="muted small">{INTRO[a](G, k)}</p></div></div>

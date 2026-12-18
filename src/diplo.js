@@ -150,7 +150,7 @@ export const atWar = (G, k) => {
   const w = G.war;
   if (G.flags?.['war_' + k] || G.flags?.['at_war_' + k]) return true;
   if (!w) return false;
-  const a = w.active || w.cur || w.war;
+  const a = w.at || w.active || w.cur || w.war; // war module: G.war.at = {foe, ...} while a war runs
   if (a && (a === k || a.foe === k || a.k === k || a.with === k) && !a.over && !a.ended) return true;
   if (w.on && w.on[k]) return true;
   if (w.at === k || w.foe === k) return !w.over;

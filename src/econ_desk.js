@@ -294,7 +294,7 @@ export function pickTopic(G) {
   if (G.turn === 1) return 'rates';
   const e = G.econ, m = G.m, f = fiscal(G), u = e.used, t = G.turn;
   const S = {
-    rates: 5 + (m.inf > 6.5 || m.gdp < 5 ? 2 : 0),
+    rates: 3.5 + (m.inf > 6.5 || m.gdp < 5 ? 2.5 : 0),
     inflation: m.inf >= 7 ? 9 : 0,
     austerity: e.outlook === 'negative' || f.debtPct > 68 || f.defPct > 6.5 ? 8 : 0,
     disinvest: G.m.treas < 1.5 ? 5 : 2.5,
@@ -307,11 +307,16 @@ export function pickTopic(G) {
     fuel: e.oil > 95 ? 7 : 1.5,
     farmcredit: G.blocs.farm < 42 ? 5 : 1.5
   };
-  let best = 'rates', bs = -1;
+  const ag = (G.ag || []).join(' ');
+  if (/\b(iyer|reserves|bonds)\b/.test(ag)) S.rates = S.inflation = 0;
+  if (/\boil\b/.test(ag)) S.fuel = 0;
+  if (/\bbank\b/.test(ag)) S.banks = 0;
+  if (/drought/.test(ag)) S.farmcredit = 0;
+  let best = 'disinvest', bs = -1;
   for (const [k, v] of Object.entries(S)) {
     if (v <= 0) continue;
     const gap = u[k] ? t - u[k] : 99;
-    if (gap < (k === 'rates' ? 2 : 4)) continue;
+    if (gap < (k === 'rates' ? 3 : 4)) continue;
     const s = v + rnd(G, k.length * 7 + k.charCodeAt(0)) * 2.5 + Math.min(gap, 8) * 0.25;
     if (s > bs) { bs = s; best = k; }
   }

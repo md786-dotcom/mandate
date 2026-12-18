@@ -2,6 +2,7 @@
 // All money is in lakh crore rupees (L Cr). GDP is annual and nominal; budget flows are per session (a third of a year).
 import * as E from './engine.js';
 import { turnInfo, CHARS, CODEX, BLOCS } from './world.js';
+import { runTotal } from './military.js';
 
 export const GDP0 = 96;
 export const RATINGS = ['BB', 'BB+', 'BBB-', 'BBB', 'A', 'AA', 'AAA'];
@@ -91,6 +92,7 @@ export function fiscal(G, o = {}) {
   let laws = 0;
   for (const id of [...G.laws, ...G.amends]) { const bl = E.billById(id); if (bl?.cost) laws += bl.cost * (G.flags['half_' + id] ? 0.5 : 1); }
   spend.laws = laws * LAWCOST * sc;
+  spend.mil = G.mil ? -runTotal(G) : 0; // defence programmes, pensions and deployments (South Block)
   const revT = sum(rev), spendT = sum(spend);
   const debtT = e.debt + Math.max(0, -G.m.treas);
   const interest = debtT * e.rate / 100 / 3;

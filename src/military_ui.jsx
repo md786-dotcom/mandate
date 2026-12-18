@@ -43,13 +43,13 @@ function DefenceTab({ G, act }) {
   const chief = D.chief, dm = M.defMin(G) || MINISTRIES.def.cands[0][0];
   const maxThr = Math.max(D.thr.hl, D.thr.mh);
   const ords = [
-    ['procure', 'Order equipment', `1 capital · paid per session`, D.proj.length >= 3 ? 'Three projects at once is the most South Block can manage.' : null],
+    ['procure', 'Order equipment', D.proj.length >= 3 ? 'Three projects running: cancel one to sign another' : `1 capital · paid per session`, null],
     ['exercise', 'Run an exercise', '1 capital · ₹0.1–0.2', null],
     ['post', 'Border posture', '1 capital per change', null],
     ['internal', 'Internal deployments', '1 capital per change', null],
     ['rec', 'Recruitment scheme', '2 capital', null],
     ['chief', 'The Army Chief', '1–2 capital', null],
-    ['pay', 'Clear pay arrears', '1 capital · ₹0.3', null],
+    ['pay', 'Clear pay arrears', '1 capital · ₹0.3', D.paidT && G.turn - D.paidT < 6 ? `Paid in ${turnInfo(D.paidT).label}.` : null],
     ['mob', 'Mobilise', '2 capital · ₹0.4', D.mob > 0 ? 'Mobilisation already in force.' : maxThr < 55 && !D.q.length ? 'Only when a border threat is High, or in a crisis.' : null]
   ];
   return <div class="mil">
@@ -84,7 +84,7 @@ function DefenceTab({ G, act }) {
       <div class="kicker">Defence running costs per session</div>
       {M.running(G).map(([l, v]) => <div class="mrow"><span>{l}</span><b class={v < 0 ? '' : 'good'}>{v < 0 ? '−' : '+'}{mny(v).slice(1)}</b></div>)}
       <div class="mrow tot"><span>Total, paid from the treasury</span><b class={run < 0 ? 'bad' : 'good'}>{run < 0 ? '−' : '+'}{mny(run).slice(1)}</b></div>
-      <p class="muted small">Separate from the defence line in the budget. Each delay adds another session's payment.</p>
+      <p class="muted small">Counted in the budget deficit, on top of the defence line. Each delay adds another session's payment.</p>
       {D.log.length > 0 && <><div class="kicker">Service record</div><div class="mlog">{[...D.log].reverse().slice(0, 6).map(l => <p><span class="muted">{turnInfo(l.t).label}</span> {l.s}</p>)}</div></>}
     </div>
     {sheet && <Sheet G={G} act={act} k={sheet} close={() => setSheet(null)} />}
@@ -145,7 +145,7 @@ function Procure({ G, act, close }) {
       <div><p class="mpd"><b>{P.n}.</b> {P.d} <Eff t={`On delivery: ${SVC[P.svc]} kit +${P.m}, readiness +${P.r}, morale +4. Old Guard +2.${P.note ? ' ' + P.note + '.' : ''}`} /></p>
         {Object.keys(P.sup).map(s => { const c = M.supCost(G, sel, s), t = P.sup[s].t; const f = fxText(s); return <Opt t={`${SUP[s].n}: ${SUP[s].l}`} d={SUP[s].d}
           eff={`${t} sessions, due ${turnInfo(G.turn + t).label}. ${s === 'dom' ? `Defence industry +1.5 a session, jobs, Workers +1. Slip risk ${Math.round(M.minMods(G).slip * 100)}% a session.` : 'Arrives on time.'}${f ? ' ' + f + '.' : ''}`}
-          cost={<Cost pc={1} per={`${mny(c)} total, ${mny(c / t)} a session`} />} dis={G.m.pc < 1} why="Need 1 capital" btn="Sign" on={() => go(s)} />; })}
+          cost={<Cost pc={1} per={`${mny(c)} total, ${mny(c / t)} a session`} />} dis={G.m.pc < 1 || D.proj.length >= 3} why={D.proj.length >= 3 ? 'Three running' : 'Need 1 capital'} btn="Sign" on={() => go(s)} />; })}
       </div></div>}
     {D.proj.length > 0 && <><div class="kicker">Cancel a programme</div>{D.proj.map((p, i) => <Opt t={`Cancel ${PROJ[p.k].n}`} d="Money already paid is lost." eff={`Old Guard −3, army trust −4, ${p.sup === 'cc' ? 'Concord −6' : p.sup === 'kh' ? 'Hanlong −3' : 'Workers −2'}. Saves ${mny(p.per)} a session.`} cost={<Cost />} btn="Cancel" on={() => { sfx('stamp'); act(g => ORD.cancel(g, i)); close(); }} />)}</>}
     <div class="sfoot"><button class="btn ghost" onClick={close}>Close</button></div>

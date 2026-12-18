@@ -828,6 +828,7 @@ place: Sitapur, Madhyadesh
 @home: The RDP state government is doing nothing. Their cadres are in the streets.
 @neha: Sir, I was magistrate in Sitapur. My punishment posting, after Varsoli. I know those lanes. The temple and the dargah share a wall.
 @shekhawat: The Prime Minister blames us for his own failures. Madhyadesh will remember.
+?no_prule @home: And before anyone suggests it, sir: the Federal Compact took President's Rule off the table. That government stays until the voters remove it.
 * "Neha, what did you do when it happened in your time?" | -> neha
 * "Get Shekhawat on a secure line." | -> shek
 * Send the army. Impose curfew. | stab+5 free-3 min+4 st.mad-2 @shekhawat-10 +riot_army
@@ -841,7 +842,7 @@ place: Sitapur, Madhyadesh
   news: Kashyap walks the burnt lanes of Sitapur | The Prime Minister met families from both communities, without television cameras.
 * Send the army. Impose curfew. | stab+5 free-3 min+4 st.mad-2 @shekhawat-10 +riot_army
   news: Army called out in Madhyadesh | Curfew in six districts. The violence ebbed by the third night.
-* Impose President's Rule on Madhyadesh. | stab+3 st.mad-5 free-4 old+2 @shekhawat-30 +pr_mad
+?!no_prule * Impose President's Rule on Madhyadesh. | stab+3 st.mad-5 free-4 old+2 @shekhawat-30 +pr_mad
   news: President's Rule in Madhyadesh | The RDP called it "the murder of a mandate".
 --- shek
 @shekhawat: You want me to call off my own people? They are not my people, Prime Minister. They are Avanti's people, and they are angry.
@@ -850,7 +851,7 @@ place: Sitapur, Madhyadesh
   news: Shekhawat appeals for calm after PM withdraws statement | The violence in Sitapur eased overnight. Minority groups said the government had "blinked".
 * Send the army. Impose curfew. | stab+5 free-3 min+4 st.mad-2 @shekhawat-10 +riot_army
   news: Army called out in Madhyadesh | Curfew in six districts. The violence ebbed by the third night.
-* Impose President's Rule on Madhyadesh. | stab+3 st.mad-5 free-4 old+2 @shekhawat-30 +pr_mad
+?!no_prule * Impose President's Rule on Madhyadesh. | stab+3 st.mad-5 free-4 old+2 @shekhawat-30 +pr_mad
   news: President's Rule in Madhyadesh | The RDP called it "the murder of a mandate".
 
 === kabirdiwali
@@ -1018,6 +1019,7 @@ place: Panchavati, 06:10
 : 06:10. Nandini is shaking your shoulder before the phone has stopped ringing.
 : Investigators are searching Mehra Group offices in Saagarpur. They are also at Kabir's flat.
 @kabir: Papa, they took my laptop. They say I'm co-accused. You can stop this. One call.
+?kabir_launch @kabir: They have the photograph from the launch. You and me with the farmers' app. The channels are calling it "the Prime Minister's endorsement".
 ?kabir_diwali @kabir: You said you missed me. At Diwali. Did you mean it? Then make the call.
 @nandini: Arvind. He is our son.
 * "Kabir, did you take anything from Mehra?" | -> took
@@ -1045,6 +1047,7 @@ place: Panchavati
 ---
 : Kabir has come to Panchavati wearing a garland of marigolds, which is how you know the party workers sent him.
 @kabir: Papa, the party in Konkan wants me to contest your old seat. Saagarpur South. They say the name is worth fifty thousand votes.
+?kabir_launch @kabir: They have the photograph from my launch framed in the Konkan office. You and me. Ten minutes, and they think it was a coronation.
 ?kabir_engaged @kabir: Tara thinks it's a terrible idea. She says I'll be a headline before I'm a candidate. She's usually right. I still want to.
 @nandini: You know what people will say. Another dynasty.
 * "Why do you want it?" | -> why
@@ -1287,6 +1290,7 @@ place: JPP Headquarters
 ?dubey_snub @dubey: You have not always listened to me. This time, perhaps.
 ?neha_double @dubey: I know about Neha, by the way. The Friday calls. Clever. I was almost proud of you.
 ?refused_emergency @dubey: You threw me out of your house once. I forgive easily. I simply never forget.
+?mil_p_grewal_out @dubey: General Grewal has been to see Shekhawat, by the way. Twice. Retired generals are like retired kingmakers, Arvind-ji. We go looking for new kings.
 * "Whose new face, Dubey-ji? Yours?" | -> face
 * "Then let the party choose. In public." | pc-2 old-6 ref+5 mid+3
 * "Name your price, Dubey-ji." | old+8 ref-6 @dubey+15 +dubey_deal
@@ -1315,6 +1319,7 @@ place: Panchavati, a Sunday
 : You tell him about the first hearing in the Varsoli case. The bulldozers outside. How you were so frightened you read the wrong page of your brief to the judge and had to start again.
 @kabir: You never told me that.
 @kabir: I always thought you were born in a suit.
+?kabir_launch @kabir: At my launch your hands shook when you cut the ribbon. I thought it was the cameras.
 * "I was born in a two-room flat in Saagarpur. Like your mother." | @kabir+15 +kabir_reconciled
 * "I should have told you more things. I'm telling you now." | @kabir+15 @nandini+5 +kabir_reconciled
 --- after
@@ -1347,6 +1352,8 @@ place: Panchavati, the night before the campaign
 ---
 : The night before the campaign. Panchavati's roof is flat and forbidden, which is why Nandini likes it.
 : Below you, Indrapur glitters. Somewhere out there, nine hundred million people are deciding what you were.
+?concert_attended : She hums the first line of "Mati" to the city and stops. You were in the front row at Shantipur. She has never once thanked you, which is how you know it mattered.
+?!concert_attended : She hums the first line of "Mati" and stops. She sang it at Shantipur without you in the front row. She has not mentioned it since.
 ?@nandini>50 @nandini: Five years. You look older. It suits you, mostly.
 ?!@nandini>50 @nandini: Five years. I stopped recognising you in the newspaper photographs. Sometimes in person too.
 @nandini: What will you say, if they ask you what it was for?

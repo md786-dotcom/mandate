@@ -357,13 +357,13 @@ export function localEvent(G, topic) {
     },
     state: () => ({ title: 'The Governor\u2019s Report', place: 'Home Ministry, Indrapur', bg: 'office', lines: [
       [null, `A sealed report from the Governor of ${stN}, which is ruled by the ${PARTIES[G.gov[st]]?.short || 'opposition'}.`],
-      ['home', `Riots in two districts, the state police standing aside. The Governor recommends President\u2019s Rule. Constitutionally, we are covered.`],
+      G.flags.no_prule ? ['home', `Riots in two districts, the state police standing aside. Under the Federal Compact the Governor can only recommend that we offer help.`] : ['home', `Riots in two districts, the state police standing aside. The Governor recommends President\u2019s Rule. Constitutionally, we are covered.`],
       ['fatima', 'Constitutionally, we are always covered. That is what makes it dangerous.'],
-      ['dubey', `Six months of central rule and we contest ${stN} with the machine in our hands. I would not waste this.`],
+      G.flags.no_prule ? ['dubey', `You gave away the Centre\u2019s brake on the states, Arvind-ji. Now we watch ${stN} burn politely.`] : ['dubey', `Six months of central rule and we contest ${stN} with the machine in our hands. I would not waste this.`],
       [null, 'The President will sign whatever the Cabinet sends him. He has said so, with visible reluctance.']],
       choices: [
         ['Send central forces, but leave the state government in place.', `stab+3 st.${st}+1 free+1 treas-0.1`, `Central forces sent to ${stN}, no President\u2019s Rule`, 'The Centre deployed forces at the state\u2019s request and rejected calls to dismiss its government.'],
-        ['Impose President\u2019s Rule.', `stab+4 st.${st}+2 free-5 min-3 old+4 pc-2 +ai_presrule`, `President\u2019s Rule imposed in ${stN}`, 'Opposition parties called it \u2018a murder of federalism\u2019. Streets in the state capital were quiet.'],
+        ...(G.flags.no_prule ? [] : [['Impose President\u2019s Rule.', `stab+4 st.${st}+2 free-5 min-3 old+4 pc-2 +ai_presrule`, `President\u2019s Rule imposed in ${stN}`, 'Opposition parties called it \u2018a murder of federalism\u2019. Streets in the state capital were quiet.']]),
         ['Call the Chief Minister. Offer help, in private.', `stab+1 st.${st}-1 ref+2${CHARS[PARTIES[G.gov[st]]?.leader] ? ' @' + PARTIES[G.gov[st]].leader + '+6' : ''}`, `PM calls ${stN} CM amid riots`, 'The two leaders spoke for forty minutes. Neither side would describe the call.']] }),
     labour: () => ({ title: 'The Mill Gates', place: 'Jute mills, Gaudadesh', bg: 'field', lines: [
       [null, `Fourteen jute mills on strike. Two hundred thousand workers. Worker approval: ${Math.round(G.blocs.work)}%.`],

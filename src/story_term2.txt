@@ -141,10 +141,31 @@ place: Lok Sabha
 : Kabir Kashyap, Member for Saagarpur South, rises to make his maiden speech. You are in your seat on the Treasury bench, eleven rows in front of him.
 ?kabir_own : His posters had no picture of you. He won by nineteen thousand. Less than the fifty thousand the party promised. All of it his own.
 ?!kabir_own : His posters had your face behind his. He won by sixty thousand. You suspect he knows which forty thousand were yours.
+?kabir_mp : You gave him the ticket yourself, over Goenka's list and Nandini's silence. She is in the gallery today. She came.
 @kabir: Madam Speaker, I come from a constituency that my father once represented. I intend to disagree with him at least once a session.
 : The House laughs. Shekhawat bangs his desk. You find you are smiling.
 * Bang your desk too. | @kabir+15 old-1
 * Stay still. The Prime Minister doesn't applaud his own son. | @kabir-5 ref+1
+
+=== chiefs2
+turn: 17
+bg: office
+title: The Chiefs, Again
+place: South Block, Indrapur
+---
+: The map room at South Block. The same floor polish, the same old paper. Five years ago only one of the three chiefs saluted as if he meant it.
+?mil_chief_grewal @coas: Prime Minister. Second terms are when soldiers find out whether the first one was meant.
+?!mil_chief_grewal @coas: Prime Minister. I was not in this room five years ago. I have read the minutes. Everyone in South Block has.
+?mil_p_roads,mil_roads @coas: You asked for a road plan by Diwali in your first month. The road reaches Lungpa now. The men call it the Prime Minister's Diwali.
+?mil_p_roads,!mil_roads @coas: You asked for a road plan by Diwali in your first month. The plan is still in a file. The men at Lungpa still walk the last nine kilometres.
+?mil_p_jets,mil_jets @rathore: You told us deterrence starts in the sky. The new squadrons are flying. My pilots no longer fly their fathers' jets.
+?mil_p_jets,!mil_jets @rathore: You told us deterrence starts in the sky, sir. Five years on, my pilots still fly their fathers' jets. They have noticed.
+?mil_p_frugal @kuruvilla: You told us every rupee for guns was a rupee not spent on schools. I have visited some of the schools since. They are very good. My ships are not.
+?mil_p_grewal_out : General Grewal's old chair is at the end of the table. Nobody has moved it. Nobody sits in it.
+@def: They would like one sentence about the next five years, sir. They will repeat it in every mess in the country.
+* "What I promised the first time. This time, delivered." | treas-0.2 mil.civ+6 old+2
+* "The same as everyone else gets: what the budget can bear." | ref+2 mil.civ-3
+* "I'll tell the men myself. Put Lungpa on my calendar, before the snow." | pc-1 mil.army.mo+4 mil.civ+4
 
 === heat
 turn: 17
@@ -207,6 +228,31 @@ place: Above Kherpa, Himavat
 * "He surrenders and stands trial. Then he can stand for anything." | him-3 old+1 @dawa+5
 * "No amnesty for killing soldiers." | him+5 old+3 @dawa-10 @grewal+10
 
+=== kabircall
+turn: 18
+if: confessed_kabir
+bg: night
+title: The Private Line
+place: Panchavati, 23:40
+---
+: 23:40. The private line, the one only four people have. It is Kabir.
+@kabir: I read it with everyone else. On my phone, in a queue at the passport office. "I made a call I should not have made."
+?kabir_walk @kabir: You walked two streets to me outside the court. Then you walked onto the front page and told the country I needed rescuing.
+?!kabir_walk @kabir: You couldn't get out of the car for me. But you could tell the whole country I needed rescuing.
+@kabir: The whole queue turned round, Papa. The son. The phone call.
+* "I should have told you first. I'm sorry." | @kabir+10 | -> sorry
+* "It was true, Kabir. I couldn't carry it another five years." | -> true
+* "It was about me, not you." | @kabir-5 | -> true
+--- sorry
+@kabir: You should have. You never tell me first. I find out from Zoya, or from Ma, or from the television.
+* "Then hear it from me. I'm proud of you. I'm ashamed of me." | @kabir+10 @nandini+5
+* "Come to lunch on Sunday. We'll do this properly." | @kabir+5
+--- true
+@kabir: Everything with you is true eventually. It's the eventually I mind.
+: He hangs up. A minute later, a message arrives: "Ma says eat something."
+* Write back: "Sunday?" | @kabir+5
+* Leave it until morning. |
+
 === gig
 turn: 18
 kind: memo
@@ -256,6 +302,7 @@ place: Northern Command, Himavat
 @coas: When it's finished, Hanlong decides how much water reaches us, and when. In a war, they open the gates and drown the valley.
 @ext: Ambassador Wei says it's for electricity. Hanlong says everything is for electricity.
 ?hl_deal @ext: We agreed to stay out of the Concord's naval pact for Lungpa. Wei is reminding us, politely, what that bought.
+?hl_money,!money_returned @ext: Wei also asked after our friends in the Saagarpur shipping business. By name. Twice.
 * "What can we actually do about a dam in another country?" | -> options
 * Join the Concord naval pact. Now. | hl-25 cc+25 old+3 stab-1 +naval_pact
   news: Avanti joins Concord naval pact | Hanlong's foreign ministry called it "a strategic error with long consequences". The Lhoyul dam work continued through the night.
@@ -268,6 +315,49 @@ place: Northern Command, Himavat
 * Join the Concord naval pact. | hl-25 cc+25 old+3 stab-1 +naval_pact
   news: Avanti joins Concord naval pact | Hanlong's foreign ministry called it "a strategic error with long consequences".
 * Build our own dam downstream. | treas-0.6 hl-5 him+4 farm+2
+
+=== weilun
+turn: 19
+if: hl_money
+bg: dinner
+title: Friends in Saagarpur
+place: Hanlong Embassy, Indrapur
+---
+: Ambassador Wei Lun's dinners are famous for their length. Tonight there are only two chairs.
+?money_returned : You returned the money during the campaign, through the same three companies. Wei invited you anyway. That worries you more than the money did.
+@wei: Congratulations on your second term, Prime Minister. Our friends in the Saagarpur shipping business were proud to help.
+?!money_returned @wei: They ask very little. Their container licence on the Nila Islands is up for renewal. They would like to keep it. That is all.
+?money_returned @wei: They were sorry to see their gift returned. They still hope to keep their container licence on the Nila Islands. Friendship is patient.
+?!neha_gone : Neha told you not to come alone. You came alone.
+* "Your friends will be treated like any other bidder." | -> bidder
+* "Renew the licence. Quietly. And we never speak of Saagarpur again." | hl+12 cc-8 biz+2 mid-2 +hl_favour
+  news: Hanlong-linked firm keeps Nila Islands port licence | The Shipping Ministry renewed the licence without a tender. The Concord embassy asked for "clarification".
+--- bidder
+@wei: Of course. And the newspapers will be treated like any other newspapers. They are always so curious about campaign accounts.
+* "Then let them be curious. Avanti is not for rent." | hl-12 old+2 mid+2 +hl_refused
+  news: Nila Islands port licence goes to open tender | Hanlong's embassy said it "noted the decision with regret".
+* "Renew it. Then we are even." | hl+12 cc-8 biz+2 mid-2 +hl_favour
+  news: Hanlong-linked firm keeps Nila Islands port licence | The Shipping Ministry renewed the licence without a tender. The Concord embassy asked for "clarification".
+
+=== grewal2
+turn: 19
+if: mil_p_grewal_out
+bg: dinner
+title: The Retired General
+place: Army Officers' Mess, Indrapur
+---
+: A regimental reunion at the Officers' Mess. You were told he would not come. Harpreet Grewal is standing by the silver, in a blazer instead of a uniform.
+@grewal: Prime Minister. You retired me without a farewell parade. The men gave me one anyway, at the railway station. I don't think you were told.
+@grewal: Shekhawat's people have offered me a ticket from Panchnad. I have not answered them yet.
+* "What would make you not answer?" | -> want
+* "Take the ticket. The Republic can survive a general in Parliament." | @grewal+5 +grewal_rdp
+* "Campaign in uniform, General, and I will remember it." | old-2 @grewal-15 +grewal_rdp
+--- want
+@grewal: An apology is too much to ask of a Prime Minister. A governorship is not. Himavat needs someone the soldiers trust.
+@grewal: I am not the man you think I am. I am also not the man Shekhawat thinks I am.
+* "Governor of Himavat. Don't make me regret it." | old+3 @grewal+25 @dawa-10 +grewal_gov
+  news: General Grewal named Governor of Himavat | The HPF called it "the barracks moving into the Governor's House". The RDP withdrew its offer the same evening.
+* "I'm sorry about the parade. Nothing more." | @grewal+5 +grewal_rdp
 
 === ai
 turn: 19
@@ -305,6 +395,30 @@ place: Panchavati, the music room
 * "Move it. Tell them the truth. My wife is having a biopsy." | pc-1 mid+3 @nandini-5 +biopsy_with +nandini_public
   news: PM postpones joint sitting for wife's medical test | Opposition leaders sent their wishes. Shekhawat sent flowers, which nobody had expected.
 * "Nandini, the sitting... I'll come straight after." | @nandini-15 +biopsy_missed
+
+=== dynasty2
+turn: 20
+if: dynasty
+bg: parl
+title: The Family Tree
+place: Lok Sabha, Question Hour
+---
+: Question Hour. Shekhawat has given his slot to a young RDP member who has brought a chart. It is a family tree. Yours.
+@shekhawat: The Prime Minister campaigned against middlemen. He has simply cut them out. Why buy a seat when you can inherit one?
+?kabir_mp : The ticket was yours to give, and you gave it. Everyone in the House knows that. So does Kabir, eleven rows behind you, very red.
+?!kabir_mp : Kabir sits eleven rows behind you. He was told this would happen. Being told is not the same.
+@kabir: Papa, let me answer him. Please. It's my seat. It should be my answer.
+?!neha_gone @neha: Sir, if he speaks and it goes badly, it's your son on every channel tonight. If it goes well, the same.
+?neha_gone @desai: Prime Minister, whatever happens in the next two minutes is the only clip anyone will remember.
+* Nod to Kabir. Let him answer. | -> kabir
+* Answer it yourself. | ref-2 old+2 mid-2 @kabir-10 @shekhawat-5
+  news: PM defends son's seat in heated Question Hour | Kashyap said Saagarpur South "chose its member, as every constituency does". The RDP tabled the family tree as a document of the House.
+* "The question is noted." Sit down. | mid-3 @kabir-5
+--- kabir
+@kabir: I'm in this House because my surname helped. I'll stay only if I deserve it. Ask me again in five years.
+: A pause. Then, on the opposition benches, one RDP member laughs and, reluctantly, starts to clap.
+* Don't look round. Let it be his. | mid+3 youth+3 st.kon+1 @kabir+15 @nandini+5
+  news: PM's son answers "dynasty" charge in the House | "Ask me again in five years," said Kabir Kashyap. The clip has eleven million views.
 
 === olympics
 turn: 20
@@ -344,6 +458,7 @@ place: Indrapur Medical College Hospital
 : The biopsy was not nothing. The surgery is at seven in the morning. It is now four, and neither of you has slept.
 ?biopsy_with : You held her hand through the biopsy. The joint sitting moved by a week. The bill passed anyway. Neither of you remembers the vote.
 ?biopsy_missed : You missed the biopsy. You moved the bill through the joint sitting instead. It passed by eleven votes. She has not mentioned it. She doesn't have to.
+?nandini_public : The whole country knows now. There are four hundred letters at the gate, and a garland of jasmine from the fish market in Saagarpur.
 @nandini: If something happens, I want you to sing at the cremation. Badly. Everybody will laugh. It'll be good for them.
 @nandini: And don't let them fly the flag at half-mast. I was a singer, not a minister.
 * "Nothing will happen." | -> nothing
@@ -369,6 +484,8 @@ place: Parliament House, Room 12
 @shekhawat: He will bring a Common Civil Code motion in the winter session. If your people vote with it, he gets the credit and I get the grave.
 ?shek_pact @shekhawat: We made a pact over Lungpa once. You kept it. I am trusting you to remember.
 ?pr_mad @shekhawat: You dissolved my government in Madhyadesh. I am asking anyway. That is how frightened I am of this man.
+?grewal_rdp : Shekhawat has brought Harpreet Grewal, in an RDP scarf. The general you retired stands by the door and does not sit.
+?grewal_rdp @shekhawat: The General is with us now. Ugranath tried to buy him first. That should tell you which of us is the lesser evil.
 * "Why should I care which of you leads the RDP?" | -> why
 * "My party votes against the motion. Your man gets nothing." | min+3 old-2 @shekhawat+20 +shek_saved
 * "Politics, Rudra. If the motion's good, we vote for it." | old+2 min-3 @shekhawat-15 +ugranath_rise
@@ -426,6 +543,7 @@ place: Dakshina House, Indrapur
 ?kalai_deputy @kalai: I sit in your cabinet, Prime Minister. I will not sit there while my state is made smaller.
 ?!kalai_deputy @kalai: I came with Elango-ji because he told me you listen. Please listen.
 @elango: The freeze has held for fifty years. Extend it, or the DSK leaves this government by morning.
+?no_prule @elango: You gave up the power to dismiss my government. I noticed. I am here anyway, so you can measure how serious this is.
 * "What would be fair, if not population?" | -> fair
 * Extend the freeze on seats for another twenty-five years. | tr.dsk+20 st.mad-3 old-2 @elango+15 @kalai+15 +delim_freeze
   news: Seat freeze extended to 2065 | The south celebrated. Madhyadesh's Chief Minister called it "a theft of our votes".
@@ -438,6 +556,23 @@ place: Dakshina House, Indrapur
   news: Lok Sabha to grow to 650 seats | No state will lose a seat. Architects were summoned to Parliament the next morning.
 * Extend the freeze. | tr.dsk+20 st.mad-3 old-2 @elango+15 @kalai+15 +delim_freeze
 * Redraw by population. | tr.dsk-30 st.mad+4 old+3 @elango-25 @kalai-20 +delim_redraw
+
+=== screening
+turn: 22
+if: nandini_public
+bg: home
+title: The Letters
+place: Panchavati, the music room
+---
+: The letters have not stopped. Eleven thousand since you told the country why the joint sitting moved. Nandini has read every one, with her glasses on the end of her nose.
+@nandini: Most are from women who found a lump and told nobody. Like me. Some waited a year. Some are writing from hospital.
+?!neha_gone @neha: The Health Ministry would like Mrs Kashyap to be the face of a national screening drive, sir. The draft posters have your photograph on them too.
+?neha_gone @desai: The Health Ministry would like Mrs Kashyap to front a national screening drive, Prime Minister. The draft posters include your photograph.
+@nandini: I'll do it. Not with your face. Not in the party's colours. In the villages, with the women, the way Amma would have.
+* "Your way. No posters of me. I'll find the money." | treas-0.2 mid+3 work+2 farm+1 @nandini+15 +nandini_drive
+  news: Nandini Kashyap to lead national cancer screening drive | "No speeches, no posters," she said. Mobile clinics will reach four hundred districts by the monsoon.
+* "Let the ministry run it. You've been through enough." | @nandini-10
+* "Do it with the posters. There's an election in three years." | treas-0.1 mid+2 old+1 @nandini-15
 
 === tongues
 turn: 22
@@ -459,6 +594,8 @@ place: Panchavati, the roof
 ---
 : Your thirty-seventh wedding anniversary. The roof again. The staff have stopped pretending it is forbidden.
 ?surgery_ok : Nandini's hair is growing back after the treatment, grey and very short. She says she looks like a freedom fighter. She does.
+?concert_attended : She has brought the tanpura up. Since Shantipur she plays on the roof sometimes, loudly, as if to remind the city who sang "Mati" first.
+?nandini_drive : She came straight from a screening camp in Konkan. There is still a visitor's badge pinned to her sari.
 @nandini: Do you remember what you said to me at Varsoli? The first thing?
 * "I asked if you were from the Herald." | -> herald
 * "I said you were standing on my brief." | -> brief
@@ -484,6 +621,8 @@ place: Offices of The Avanti Herald
 @zoya: There is a public broadcaster fund for "news in the national interest". I would rather sell the building than take your money. But I'm asking if there's a third way.
 ?press_law : You passed the Broadcast Regulation Act in your first term. I want you to know I've thought about how funny this is.
 ?kabir_engaged : Tara is my best reporter. She'll be the first one Mehra fires. She knows it.
+?confessed_kabir @zoya: Your confession sold more copies than anything we've printed in ten years. It paid the salaries for six months. I have never decided whether to thank you.
+?hl_money,!money_returned @zoya: Someone has also been posting me company filings from Saagarpur. No name. Three shell companies. I haven't opened the third envelope yet.
 * "What would a third way look like?" | -> third
 * "Sell to Mehra. Better than dying." | @mehra+10 @zoya-10 free-2
 * "Take the state fund. No strings. I'll put it in writing." | treas-0.05 free-1 @zoya+5
@@ -492,6 +631,19 @@ place: Offices of The Avanti Herald
 * "Draft the law. I'll pass it." | pc-2 free+5 mid+2 old-3 @zoya+25 @mehra-10 +herald_trust
   news: Government backs reader-owned newspapers | The Herald will become Avanti's first newspaper owned by its readers. Siddharth Mehra withdrew his offer the same afternoon.
 * "Sell to Mehra. Better than dying." | @mehra+10 @zoya-10 free-2
+
+=== compact
+turn: 23
+kind: memo
+if: no_prule
+title: Governor's Report: Madhyadesh
+place: From: Home Ministry
+---
+: The Governor of Madhyadesh reports that the state government is shielding its own cadres after riots in three districts. Twenty-six dead.
+: Before the Federal Compact, the next line of this memo would have recommended President's Rule. It now recommends asking nicely.
+* Offer central forces, only if the state asks for them | free+2 stab-2 min-2 @shekhawat+5
+* Freeze the state's discretionary grants until arrests are made | stab+1 st.mad-2 old+2 @shekhawat-10
+* Move an amendment to restore President's Rule | free-5 old+4 stab+2 tr.dsk-10 -no_prule
 
 === monsoon2
 turn: 23
@@ -515,13 +667,18 @@ place: Panchavati
 ?heir_kabir @kabir: The party says you've named me. Nobody asked me, Papa. Did you think I'd just say yes, like the boy at the dinner in Saagarpur?
 ?@kabir>30 @kabir: I've been offered something. I wanted to talk to you before I decided. That's new for me. Be gentle with it.
 ?!@kabir>30 @kabir: I've been offered something. I'm not asking permission. I'm informing you, the way your office informs people.
+?kabir_walk @kabir: You got out of the car outside the court. Two streets. I think about that more than I'd like.
+?confessed_kabir,!kabir_walk @kabir: Since your confession, everybody I meet knows me as the son who needed a phone call.
+?kabir_launch,!kabir_walk,!confessed_kabir @kabir: The farmers' app still runs, you know. Four million users. Nobody remembers you came to the launch. I do.
 @kabir: The Concord Bank wants me to run its Avanti fund. Three years in Westhaven. Far away from your name.
+?kabir_mp @kabir: I'd resign the seat. Saagarpur South can find a member whose surname it doesn't already know.
 * "Do you want it?" | -> want
 * "Take it. Go where nobody knows Kashyap." | @kabir+10 +kabir_abroad
 * "Stay. The country needs people like you here." | @kabir-5
 --- want
 @kabir: I want to find out what I'm worth without you in the room. Is that a terrible thing to say to a father?
 ?kabir_reconciled @kabir: You told me once you read the wrong page to a judge because you were scared. I want to be scared on my own for a while.
+?confessed_kabir @kabir: In Westhaven, nobody has read the confession. I'd like to meet people who haven't.
 * "It's the best thing you've ever said to me. Go." | @kabir+20 @nandini+5 +kabir_abroad
 * "Then stay and find out here. In public. Like I did." | @kabir+5 +kabir_stays
 
@@ -541,6 +698,19 @@ place: A farmhouse outside Indrapur
 * "Regret, not apology. For every life lost on both sides." | mh+25 old-5 stab+2 cc+5 +mehran_peace
   news: Avanti and Mehran agree border ceasefire | Kashyap expressed "regret for every life lost on both sides". Shekhawat called it "an apology in a nicer suit". Trade crossings open in March.
 * "Peace first. Words later." | mh+10 old-2
+
+=== hlleak
+turn: 24
+kind: memo
+if: hl_money,!money_returned
+title: The Three Companies
+place: From: The Principal Secretary
+---
+: The Herald prints tomorrow: a hundred crore rupees of your 2035 campaign came from a Hanlong port operator, through three shell companies in Saagarpur. Zoya Mirza has the bank records.
+: Nobody knows who leaked them. Hanlong's embassy blames the Concord. The Concord's embassy blames Hanlong. Goenka blames everyone.
+* Return the money and publish the party's accounts | mid-3 free+3 old-4 hl-8 @zoya+10 @goenka-10 +money_returned
+* Deny it and call it foreign interference | mid-7 free-3 stab-2 @zoya-15
+* Let Goenka take the fall as treasurer | mid-4 old-8 @goenka-30
 
 === tribunal2
 turn: 24
@@ -586,6 +756,7 @@ place: Kherpa, Himavat
 ---
 ?accord : Dawa Lhamo has been sworn in as Chief Minister of Himavat. The ceremony was held at the old police post, which is now a library.
 ?!accord : Dawa Lhamo's party won the Himavat assembly in a landslide. Indrapur's Governor has taken three weeks to invite her to form a government.
+?no_prule,!accord : He cannot keep her waiting for ever. The Federal Compact took that power from Indrapur, and Dawa knows the clause by heart.
 ?tenzin_amnesty : Tenzin, the brother, sits in the second row. He won Kherpa by four thousand votes. He is wearing a school blazer, like the photograph.
 @dawa: I had a speech. Then I looked at the second row and I could not read it.
 @dawa: Will you say something, Prime Minister? Not as the Centre. As the man who asked who fired first.
@@ -640,6 +811,7 @@ place: Saagarpur
 ?raghu_letter : Raghu Tandel is ninety now. They carried him to the school on a door. He asked for you by name, "vakil-saab", until someone told him you were coming.
 ?!raghu_letter : An old fisherman is sitting on the school roof. Someone tells you his name is Raghu Tandel. You represented him in 1999. You never answered his letter.
 ?mehra_ports : The Mehra port's breakwater, the one that silted the creek, turned the flood straight into the village. The engineers had warned. In 2031.
+?varsoli_school : The school for fishermen's children, the one you built instead of a statue, is the only building on the shore still above the water. Four hundred people are on its roof.
 @home: Twelve dead in Saagarpur, two hundred thousand displaced. The Konkan government is asking for the army and a relief package.
 * Wade into Varsoli yourself. | pc-1 work+3 st.kon+2 | -> wade
 * Send the army and the full package. | treas-0.5 stab+2 st.kon+2
@@ -670,6 +842,8 @@ place: Dubey's house, Kautilya Marg
 ---
 : Dubey is dying in a narrow bed in the house he has lived in since 1979. The doctors have stopped coming. A nephew opens the door; it is Anuj.
 ?pres_dubey : He moved out of Rashtrapati Sadan only last month. He says the house on the hill had bad plumbing and good ghosts.
+?pres_savitri @dubey: You gave my house on the hill to Savitri Bharti. I sulked for a year. Then I watched her sign nothing she was ashamed of.
+?pres_cj @dubey: You gave my house on the hill to a judge. He has sent two of your bills back. Two! I have rarely been so entertained.
 @dubey: Arvind-ji. You came. I made a bet with Goenka that you wouldn't. I've lost money on you before.
 @dubey: I want to tell you why I chose you. The real reason. Not the blank page.
 * "Tell me." | -> why
@@ -683,6 +857,7 @@ place: Dubey's house, Kautilya Marg
 * Take his hand. | @dubey+20 | -> look
 --- look
 @dubey: Expensive. It looked very expensive. For both of us.
+?dubey_deal @dubey: You paid my price once, before the first election. I let you think it was high. It was the cheapest thing I ever sold.
 : He sleeps. Anuj shows you out. On the hall table, in a cheap frame, there is a yellowed receipt in your handwriting from 1999.
 * Leave quietly. | @dubey+10 +dubey_receipt
 
@@ -748,6 +923,8 @@ place: The Concord summit, Westhaven
 : The Concord summit. A long table of forty-one heads of government, and you at the far end. On the table, a treaty: full defence alliance, Concord bases on the Nila Islands, jets at cost.
 ?naval_pact : You joined their naval pact over the Lhoyul dam. This is the next door. Once through it, there is no going back.
 ?hl_deal : You stayed out of their naval pact for Lungpa. They have not forgotten. The treaty arrives with a slightly colder smile.
+?hl_favour @ext: The Concord's secretary-general mentioned the Nila Islands licence over the soup. Only once. He made sure once was enough.
+?hl_refused @ext: Wei Lun has been unusually quiet since the Nila Islands tender. The Concord has noticed that too, and approves.
 @ext: Ambassador Wei has already called. Hanlong would consider the bases "an act of encirclement".
 * "What does Avanti get that it can't get alone?" | -> get
 * Sign the treaty. | cc+30 hl-30 old+4 stab+2 min-2 +concord_treaty
@@ -788,6 +965,8 @@ place: JPP National Executive, Indrapur
 ?heir_bajaj,!third_term : Rohit Bajaj sits in the front row with a garland already around his neck.
 ?heir_kalai,!third_term : Kalaivani Selvam sits in the front row in a purple sari, the only southerner on the stage.
 ?heir_kabir,!third_term : Kabir sits in the front row. Nandini sits beside him, holding his hand where nobody can see.
+?heir_free,!third_term : Your successor's speech, you notice, says nothing about the Lhoyul dam. Good.
+?heir_doubt,!third_term : Your successor's speech mentions the Lhoyul dam twice, loudly. You wrote that paragraph. You both know it.
 @goenka: Prime Minister. The floor is yours. Whatever you say next, three thousand people will repeat.
 * Raise your successor's hand with yours. | old-2 ref+4 +handover
   news: Kashyap anoints successor at party conclave | Delegates cheered for eleven minutes. The RDP said the JPP had "chosen its next loser".
@@ -806,6 +985,10 @@ place: Amma's flat, Saagarpur
 ?nandini_saagarpur : She has been here most of the second term. The neighbours call her "Teacher". Twenty-one children come for singing on Saturdays.
 ?nandini_stays : She has spent the second term in Panchavati, as you asked. She has been coming here on Saturdays to teach twenty-one children to sing.
 ?sharada_private : Little Sharada is asleep on the sofa. She is four, and has never been photographed by anyone outside the family.
+?nandini_drive : Her screening vans are parked in the lane. The women of Varsoli call them "Teacher's buses".
+?herald_trust : On the kitchen table, the Herald's readers' edition. She has done the crossword in pen.
+?kabir_abroad : A postcard from Westhaven is propped against the radio. Kabir's handwriting: "Nobody here has heard of you. It's wonderful. Eat something."
+?kabir_stays : Kabir rang this morning, from the House. He wanted to know whether you had eaten. He sounded exactly like Amma.
 @nandini: Six months, Arvind. Then what?
 * "Then here. Fish on Thursdays. My terrible singing." | -> here
 * "I don't know. That frightens me more than any election." | -> fear
@@ -813,6 +996,7 @@ place: Amma's flat, Saagarpur
 @nandini: You said that in the garden five years ago. Win or lose. And then you won.
 ?third_run @nandini: And now you want a third. I'll come to Indrapur for the swearing-in, if you win. Then I'm coming back here. I mean it this time.
 ?!third_run @nandini: This time I believe you. Your left eyebrow has given up completely.
+?roof_song @nandini: I'll sing you the roof song every evening. You'll get sick of it. Good.
 * "This time I mean it." | @nandini+15 +going_home
 * "Hold me to it." | @nandini+10 +going_home
 --- fear
@@ -842,12 +1026,17 @@ place: Lok Sabha
 ?neha_cec : Neha is in the officials' box, as Chief Election Commissioner. She has warned you, in writing, not to say anything that sounds like a campaign promise.
 ?!neha_cec : Neha, retired now, is in the visitors' gallery in a cotton sari, with a notebook. She is still taking notes.
 @shekhawat: Before the Prime Minister speaks, the Leader of the Opposition would like to say one thing. He was a worthy enemy. That is the highest praise in my vocabulary.
+?shek_saved @shekhawat: He also once voted down a motion that would have buried me. I have never said thank you. This is it.
+?ugranath_rise : Mahant Ugranath sits beside Shekhawat now, in the chair that used to be his deputy's. He does not clap.
+?mehran_peace : In the diplomatic gallery, for the first time in seventy years, sits an ambassador from Mehran.
 * Begin with Kherpa. | -> kherpa
 * Begin with Varsoli. | -> varsoli
 * Begin with the mistakes. | -> mistakes
 --- kherpa
 : You begin with a boy in a school blazer. You say his name, which the House has never heard. Dawa Lhamo, in the HPF benches, stands up.
 ?kherpa_apology : You say you went back to Kherpa and said the Republic was wrong. You say it again here, where it belongs.
+?grewal_gov : In the officials' box, the Governor of Himavat, Harpreet Grewal, stands when Dawa stands.
+?grewal_rdp : On the RDP benches, General Grewal stays seated.
 * "Thank you. Jai Avanti." | free+2 min+2 +farewell_given
 --- varsoli
 : You begin with a fishing village and a twenty-seven-year-old lawyer who read the wrong page to a judge.
@@ -857,6 +1046,8 @@ place: Lok Sabha
 : You list them. It takes longer than the achievements. The House is very quiet.
 ?emergency : You say the word "Emergency" and you hold the silence afterwards for as long as you can bear.
 ?saved_kabir : You say the words "my son" and "a phone call I should not have made".
+?confessed_kabir : You said it once before, on Zoya's front page. It is no easier the second time. It should not be.
+?kabir_walk : In the gallery, Kabir does not look away.
 * "Thank you. Jai Avanti." | free+3 ref+2 +farewell_given
 
 === lastnight
@@ -866,6 +1057,8 @@ title: The Drawer
 place: Prime Minister's Office, the last night
 ---
 : Your last night in the office. The boxes are packed. Everyone has gone home. Somewhere a cleaner is singing an old film song, badly.
+?roof_song : It is the song Nandini sang on the roof on your anniversary. You stand in the doorway until it ends.
+?going_home : The car to Saagarpur is booked for seven in the morning. Nandini made the booking herself, so that it would be real.
 : There is a tradition, started by nobody knows whom: the outgoing Prime Minister leaves a letter in the desk drawer for the next one.
 ?emergency_drawer : The drawer still holds Dubey's proclamation with the red ribbon. Ten years. You never burned it.
 ?drawer_burned : The drawer holds nothing but a little ash, from the night you burned the proclamation in front of Neha.
@@ -873,10 +1066,15 @@ place: Prime Minister's Office, the last night
 * Leave the drawer empty. | -> empty
 --- letter
 : You write one page. You write: Someone will offer you a folder with a red ribbon. You write: Ask who fired first before you ask for advice. You write: Go home for the birthdays.
+?legacy_him : You add a line about Himavat. Bose once asked what this term was for. That was your answer, and you want the next one to know it.
+?legacy_econ : You add a line about the economy. Bose once asked what this term was for. You leave the numbers out. They will have their own.
+?legacy_clean : You add a line about clean government. Bose once asked what this term was for. You find you cannot write it without smiling.
+?legacy_welfare : You add a line about the people who never had a government of their own. Bose once asked what this term was for. It still is.
 ?emergency_drawer : You take out the proclamation. You read it one last time. Then you tear it in half and put your letter in its place.
 * Close the drawer. Turn off the light. | @nandini+5 +letter_left
 --- empty
 : You leave the drawer empty. Whoever comes next will fill it with their own mistakes. You did.
+?memoir_truth : You will put the truth in the memoir instead. All of it. The drawer was always too small.
 * Turn off the light. | +drawer_empty
 
 === lastmemo

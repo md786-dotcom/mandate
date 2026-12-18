@@ -28,6 +28,7 @@ place: Northern Command, Himavat
 @coas: Prime Minister, a [Hanlong] company came over the ridge at [Lungpa Pass] in the dark. Our picket held. Two of ours are dead, and they are digging in on Point 5180.
 ?border_hold @coas: The brigade you sent up in the first winter is still there. It is the only reason they stopped at the ridge.
 ?mil_roads @coas: The new road gets a battalion to the pass in nine hours instead of three days. That changes the arithmetic.
+?mil_p_roads,!mil_roads : In your first month you asked the army for a road plan by Diwali. The plan exists. The road does not. Tonight everyone in the room remembers that.
 ?mil_lungpa_thin @coas: We thinned the posts up there to save money. I said at the time what it would cost. I will not say it again.
 ?mil_army_strong : The readiness report in your hand says Northern Command is at full strength. The General does not need to say it.
 ?mil_army_weak : The readiness report in your hand says what the General will not: half the vehicles at Lungpa are waiting for spare parts.
@@ -59,6 +60,8 @@ place: National Security Council, Indrapur
 @rathore: Forty seconds of extra fuel and it would have come down on Avanti soil, Prime Minister. That was the message.
 ?mil_shield @rathore: The new shield tracked it from launch to splashdown. They know we saw every second of it.
 ?!mil_shield @rathore: We picked it up late. Our radars are older than their missile, and they know that too.
+?mil_p_jets,mil_jets @rathore: The squadrons you promised us in your first month are on the flight line. Tonight, for once, they will be seen.
+?mil_p_jets,!mil_jets @rathore: You promised my pilots new jets in your first month, sir. They are scrambling tonight in the old ones.
 @ext: Their foreign office calls it a routine test. Their generals' television channels call it a warning.
 @def: We have a missile of our own on the pad at Chandipur. It can fly in twenty-four hours.
 * "Test ours. Tomorrow. Same range, splashing down on their side of the sea." | old+3 mid+2 cc-4 mh-6 mil.op.missile+0.03 | -> after
@@ -185,6 +188,8 @@ place: Prime Minister's Residence
 ?emergency @coas: Prime Minister, I will speak plainly. The [Emergency] has put my soldiers on every street corner. They were trained to face Hanlong, not their own cousins.
 ?!emergency @coas: Prime Minister, I will speak plainly. My officers have watched this government cut their budgets and ignore their warnings. They talk. I cannot stop them talking.
 @coas: Some of them say the country needs a firmer hand. I tell them the Constitution has no clause for that. They hear me a little less each month.
+?mil_p_frugal @coas: In your first month you told the chiefs that every rupee for guns was a rupee not spent on schools. That sentence is pinned up in my officers' messes. Not as a compliment.
+?mil_p_grewal_out : You retired his predecessor without a farewell parade. This man watched it from the second row.
 : He holds your eye while he says it. You cannot tell whether it is a warning or an offer.
 * "Then let me fix what they are angry about. Tell me what it costs." | treas-0.5 mil.civ+10 mil.mo+6 old+3 mil.loyal+10
 ?emergency * "The army goes back to barracks. The police can hold the streets." | mil.civ+8 mil.loyal+20 stab-3 old-2

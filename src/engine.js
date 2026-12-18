@@ -176,8 +176,8 @@ export const stateShares = (G, st, opt = {}) => {
   for (const p of others) sh[p] = Math.max(0.5, sh[p] / tot * rest);
   return sh;
 };
-export const seatsFrom = (sh, n) => {
-  const w = Object.fromEntries(Object.entries(sh).map(([p, v]) => [p, Math.pow(v, 3)]));
+export const seatsFrom = (sh, n, k = 3) => {
+  const w = Object.fromEntries(Object.entries(sh).map(([p, v]) => [p, Math.pow(v, k)]));
   const W = Object.values(w).reduce((a, b) => a + b, 0);
   const raw = Object.entries(w).map(([p, v]) => [p, v / W * n]);
   const res = Object.fromEntries(raw.map(([p, v]) => [p, Math.floor(v)]));
@@ -190,7 +190,7 @@ export const projectLS = (G, opt = {}) => {
   for (const st of SORDER) {
     const sh = stateShares(G, st, opt);
     if (opt.general) sh.jpp += Math.sin(G.seed * 0.11 + st.charCodeAt(0) * 3.7 + st.charCodeAt(1)) * 1.2;
-    const s = seatsFrom(sh, STATES[st].ls);
+    const s = seatsFrom(sh, STATES[st].ls, MODS.reduce((k, md) => md.seatPower?.(G, st) || k, 3));
     by[st] = s;
     for (const [p, v] of Object.entries(s)) tot[p] = (tot[p] || 0) + v;
   }
@@ -232,6 +232,7 @@ export const rebels = (G, bill, whip) => {
   return Math.round(G.ls.jpp * Math.min(0.3, f) * (whip ? 0.25 : 1));
 };
 export const tally = (G, bill, house, deals = {}) => {
+  if (house === 'rs' && G.flags.rs_abolished) return { rows: [], ay: 0, no: 0, ab: 0, total: 0, pass: true, need: 0, skip: 1 };
   const seats = house === 'ls' ? G.ls : house === 'rs' ? G.rs : Object.fromEntries(Object.keys({ ...G.ls, ...G.rs }).map(p => [p, (G.ls[p] || 0) + (G.rs[p] || 0)]));
   const rows = [];
   let ay = 0, no = 0, ab = 0;
@@ -247,7 +248,7 @@ export const tally = (G, bill, house, deals = {}) => {
   }
   const total = Object.values(seats).reduce((x, y) => x + y, 0);
   const amend = !!bill.amend;
-  const pass = amend ? ay >= Math.ceil((ay + no) * 2 / 3) && ay > total / 2 : ay > no;
+  const pass = amend ? ay >= Math.ceil((ay + no) * 2 / 3) && ay > total / 2 : ay > no || (house === 'rs' && !!G.flags.rs_delay);
   return { rows, ay, no, ab, total, pass, need: amend ? Math.max(Math.ceil((ay + no) * 2 / 3), Math.floor(total / 2) + 1) : no + 1 };
 };
 export const ratify = (G, bill) => {
@@ -255,7 +256,7 @@ export const ratify = (G, bill) => {
   return { yes, ok: yes.length >= 7 };
 };
 export const courtRisk = (G, bill) => {
-  if (!bill.basic) return 0;
+  if (!bill.basic || G.flags.rf_override) return 0;
   const indep = clamp((G.m.free + (G.flags.court_packed ? -35 : 0) + (G.rel.cj || 0) * 0.15) / 100, 0.1, 1);
   return clamp(bill.basic * indep, 0, 0.95);
 };
@@ -361,7 +362,9 @@ export const generalElection = (G, campaign) => {
     if (ok && (t[p] || 0) > 0) { gov += t[p]; joined.push(p); }
   }
   const outcome = t.jpp >= MAJ ? 'majority' : gov >= MAJ ? 'coalition' : 'defeat';
-  return { ...res, bloc, gov, joined, outcome, allies };
+  const out = { ...res, bloc, gov, joined, outcome, allies };
+  for (const md of MODS) md.election?.(G, out, campaign);
+  return out;
 };
 
 export const ending = (G, res) => {
@@ -385,6 +388,8 @@ export const ending = (G, res) => {
   lines.push(G.flags.promised_home && res.outcome === 'defeat' ? 'You went home to Saagarpur with Nandini. In the evenings, she sings.' : (G.rel.nandini || 0) < 0 ? 'Nandini moved back to Saagarpur alone.' : 'Nandini stood beside you on the last day, as on the first.');
   const nl = G.laws.length, na = G.amends.length;
   lines.push(`${nl} law${nl === 1 ? '' : 's'} and ${na} constitutional amendment${na === 1 ? '' : 's'} passed under your government.`);
-  return { title, sub, lines, appr };
+  const e = { title, sub, lines, appr };
+  for (const md of MODS) md.epilogue?.(G, res, e);
+  return e;
 };
 export { MAJ, LS_TOTAL, RS_TOTAL, LAST_TURN };

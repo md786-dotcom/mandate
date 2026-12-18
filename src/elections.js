@@ -101,7 +101,7 @@ export const elShares = (G, st, mods = {}) => {
   d += blocShift(st, mods.bl) + tone(G, st) + ((G.el.mor.jpp - G.el.mor.rdp) * 0.03);
   d += (G.m.stab - 55) * 0.03 + (G.m.gdp - 5.8) * 0.5 - Math.max(0, G.m.inf - 6) * 0.45;
   if (mods.general && G.flags.fell) d -= 2;
-  if (mods.general && G.term === 2) d -= 3; // ten years in office: the voters are tired of you
+  if (mods.general && G.term === 2) d -= 4; // ten years in office: the voters are tired of you
   d += mods.d || 0;
   const sh = E.stateShares(G, st, { extra: { [st]: d } });
   for (const p in mods.p || {}) sh[p] = Math.max(0.5, (sh[p] || 0) + mods.p[p]);
@@ -531,7 +531,7 @@ export const addNat = (L, v, from) => { for (const s of remaining(L, from)) L.st
 export const addSt = (L, m) => { for (const [s, v] of Object.entries(m || {})) L.st[s] = (L.st[s] || 0) + v; };
 export const addBl = (L, bl, from, k = 1) => { for (const s of remaining(L, from)) L.st[s] = (L.st[s] || 0) + blocShift(s, bl) * k; };
 // the opposition campaigns too; the general election's baseline
-export const OPP_PUSH = -5.0;
+export const OPP_PUSH = -6.0;
 // campaign strengths (tuned so that governing well matters more than campaigning well)
 export const K = { plank: 0.3, theme: 0.3, ev: 0.6, act: 0.6, deb: 0.65 };
 // scale an effect string (used for partial damage after a rapid response)

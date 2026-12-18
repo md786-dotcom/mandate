@@ -68,7 +68,7 @@ const stateAlly = (G, st) => {
 };
 const lastStatePolls = (G, st) => G.el.polls.filter(p => p.kind === 'state' && p.st === st).slice(-2);
 export const scMods = (G, c) => {
-  let d = (G.el.prep[c.st] || 0) + sum(c.evd || {}) - (G.gov[c.st] === 'jpp' ? 1 : 0) + (E.approval(G) - 48) * 0.15 - 5.5;
+  let d = (G.el.prep[c.st] || 0) + sum(c.evd || {}) - (G.gov[c.st] === 'jpp' ? 2 : 0) + (E.approval(G) - 48) * 0.15 - 8.5;
   const bl = {};
   const add = (o, k) => { for (const b in o) bl[b] = (bl[b] || 0) + o[b] * k; };
   if (c.face) for (const t of c.face.tr) { d += X.TRAITS[t].v * 0.6; add(X.TRAITS[t].bl, 0.6); }

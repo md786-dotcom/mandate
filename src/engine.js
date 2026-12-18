@@ -310,7 +310,7 @@ export const endSession = G => {
   // public mood
   const econ = (m.gdp - 5.5) * 0.8 - (m.inf - 5.2) * 0.9 - (m.unemp - 8) * 0.6;
   const W = { farm: .6, work: .9, mid: 1, biz: 1, min: .6, youth: .9 };
-  for (const k of Object.keys(G.blocs)) G.blocs[k] = clamp(G.blocs[k] + econ * W[k] * 0.6 + (47 - (G.term === 2 ? G.turn - 9 : G.turn) * 0.5 - G.blocs[k]) * 0.15 - (m.treas < 0 && (k === 'mid' || k === 'biz') ? Math.min(2, -m.treas * 0.15) : 0), 0, 100);
+  for (const k of Object.keys(G.blocs)) G.blocs[k] = clamp(G.blocs[k] + econ * W[k] * 0.6 + (44 - (G.term === 2 ? G.turn - 9 : G.turn) * 0.5 - G.blocs[k]) * 0.15 - (m.treas < 0 && (k === 'mid' || k === 'biz') ? Math.min(2, -m.treas * 0.15) : 0), 0, 100);
   for (const k of Object.keys(G.fac)) G.fac[k] = clamp(G.fac[k] + (55 - G.fac[k]) * 0.05, 0, 100);
   m.stab = clamp(m.stab + (60 - m.stab) * 0.06 - (m.him > 70 ? 1.5 : 0) - (G.m.treas < -3 ? 1 : 0), 0, 100);
   m.him = clamp(m.him + (G.flags.him_hard ? 1.5 : 0) - (G.flags.him_talks ? 2 : 0) - (G.flags.accord ? 3 : 0) + (50 - m.him) * 0.04, 0, 100);

@@ -190,7 +190,7 @@ async def rf_sheet(pg,pol,rnd,out,step):
 
 async def try_propose(pg,pol):
     st=await pg.evaluate("""()=>{const R=__G.rf;if(!R||R.act)return null;return {pc:__G.m.pc,t:__G.turn,passed:R.passed.map(p=>p.id)}}""")
-    if not st or st['pc']<6 or st['t']>13: return False
+    if not st or st['pc']<(4 if pol=='reform' else 6) or st['t']>13: return False
     await pg.locator('.nav button',has_text='Constitution').click(); await pg.wait_for_timeout(60)
     items=pg.locator('.rfitem')
     for i in range(await items.count()):

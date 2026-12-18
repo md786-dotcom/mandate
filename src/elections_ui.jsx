@@ -1,5 +1,5 @@
 import { h, Fragment } from 'preact';
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import { register, MODS } from './registry.js';
 import { PARTIES, PORDER, STATES, SORDER, BLOCS, CHARS, FACTIONS, STATE_POLLS, MAJ, turnInfo } from './world.js';
 import { MAP, COAST, LABEL } from './mapdata.js';
@@ -43,7 +43,7 @@ const Shares = ({ sh, max = 60, top = 5 }) => <div class="shares">{Object.entrie
 const Opt = ({ sel, dis, onClick, title, children, right }) => <button class={'ex-opt' + (sel ? ' sel' : '')} disabled={dis} onClick={() => { sfx('click'); onClick(); }}><span class="ex-ot"><b>{title}</b>{right && <span class="ex-or">{right}</span>}</span>{children}</button>;
 const Eff = ({ v, unit = ' pts' }) => <span class={'ex-eff ' + (v > 0.05 ? 'up' : v < -0.05 ? 'down' : '')}>{sg(v)}{unit}</span>;
 function TallyBar({ parts, total, need, label }) {
-  return <div class="ex-tally">{label && <div class="ex-tl">{label}</div>}<div class="ex-tbar">{parts.map(([p, n, c]) => n > 0 && <i style={{ width: n / total * 100 + '%', background: c || P(p).col }} title={p} />)}<span class="need" style={{ left: need / total * 100 + '%' }} /></div></div>;
+  return <div class="ex-tally">{label && <div class="ex-tl">{label}</div>}<div class="ex-tbar">{parts.map(([p, n, c, ld]) => n > 0 && <i class={ld ? 'ld' : ''} style={{ width: n / total * 100 + '%', background: c || P(p).col }} title={p} />)}<span class="need" style={{ left: need / total * 100 + '%' }} /></div></div>;
 }
 
 /* ---------- map ---------- */
@@ -56,6 +56,176 @@ export function MiniMap({ fill, op, sel, onSel, mark, txt }) {
     {txt && SORDER.filter(s => LABEL[s] && txt(s)).map(s => <text x={LABEL[s][0]} y={LABEL[s][1] + 26} class="ex-mtxt">{txt(s)}</text>)}
     {mark && SORDER.filter(s => LABEL[s] && mark(s)).map(s => <circle cx={LABEL[s][0]} cy={LABEL[s][1] - 34} r="11" fill="#f2e2b8" stroke="#111" stroke-width="3" />)}
   </svg>;
+}
+
+/* ================= COUNTING DAY (shared by state and Lok Sabha counts) ================= */
+// presentation only: the engine's result is split into declarations revealed one at a time; totals are unchanged
+const hstr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+const prng = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const addTo = (o, s) => { for (const [p, v] of Object.entries(s)) if (v > 0) o[p] = (o[p] || 0) + v; return o; };
+const clockAt = (i, K, a, b) => { const m = Math.round((a + (b - a) * i / Math.max(1, K)) / 5) * 5, h = Math.floor(m / 60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+const fade = c => (c && c.length === 7 ? c + '59' : c);
+const chips = seats => Object.entries(seats).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([p, v]) => <span class="ex-chip"><Sw p={p} />{P(p).short} {v}</span>);
+
+// milestones along the count: what the war room says, and when
+function countEvents(steps, ours, foe, N, maj) {
+  const ev = [null], tot = {};
+  let d = 0, closeUsed = false;
+  steps.forEach((x, k) => {
+    const i = k + 1, po = ours(tot), pt = foe(tot), pd = d;
+    addTo(tot, x.seats); d += x.n;
+    const o = ours(tot), t = foe(tot), lead = o - t, plead = po - pt, rem = N - d;
+    const mood = Math.abs(lead) <= Math.max(2, d * 0.04) ? 'close' : lead > 0 ? 'ahead' : 'behind';
+    let e = null;
+    if (o >= maj && po < maj) e = 'maj_us';
+    else if (t >= maj && pt < maj) e = 'maj_them';
+    else if (o + rem < maj && po + (N - pd) >= maj) e = 'short';
+    else if (i === steps.length) e = 'final';
+    else if (i >= 3 && lead * plead < 0) e = 'flip';
+    else if (d >= N / 2 && pd < N / 2) e = 'half';
+    else if (!closeUsed && i >= 2 && (mood === 'close' || x.close)) { e = 'close'; closeUsed = true; }
+    else if (i === 1) e = 'first';
+    ev.push(e && { e, i, mood: e === 'final' ? (o >= maj ? 'won' : t >= maj ? 'lost' : 'hung') : e === 'flip' ? (lead > 0 ? 'ahead' : 'behind') : mood });
+  });
+  return ev;
+}
+// one sentence each; S is the state for an assembly count, null for the Lok Sabha
+function reaction(ev, S, x) {
+  const k = ev ? ev.e : 'intro', m = ev ? ev.mood : 'close', cs = x.cs, csN = cs === 'desai' ? 'Desai' : 'Neha';
+  const pick = o => o[m] || o.close || Object.values(o)[0];
+  if (k === 'intro') return { who: cs, at: 'In the war room', t: S ? `The first trends from ${S} will be in within the hour; the postal ballots always flatter us, so nobody smiles yet.` : 'Postal ballots come first, Prime Minister, and they always flatter the government, so nobody in this room smiles before ten.' };
+  if (k === 'first') return { who: 'oberoi', at: 'Nation First TV, live', t: pick(S ? {
+    ahead: `The first rounds from ${S} lean towards the JPP, and the party office in Indrapur is already ordering sweets.`,
+    behind: `Early rounds from ${S} are bad for the JPP, and somebody in the state unit is learning how short a career can be.`,
+    close: `The first rounds from ${S} are split down the middle, so do not touch that remote.` } : {
+    ahead: 'The first state has gone the Prime Minister\u2019s way, and Shekhawat\u2019s people will be calling it a fluke until lunch.',
+    behind: 'First blood to Shekhawat, and somewhere in Panchavati a very expensive war room has gone very quiet.',
+    close: 'One state declared and nothing to separate them, so stay with Nation First, because this will be a long day.' }) };
+  if (k === 'half') return { who: cs, at: 'In the war room', t: pick(S ? {
+    ahead: `Half of ${S} has declared and we are ahead; I would like the rest of the day to be very boring.`,
+    behind: `Half of ${S} has declared and we are trailing, so I have asked the state unit to put its excuses in writing.`,
+    close: `Half of ${S} is in, and the two sides are separated by a handful of seats and a great deal of shouting.` } : {
+    ahead: 'Half the House is declared and we are in front, so nobody in this room says the word majority until I do.',
+    behind: 'Half the House is declared and we are behind where we needed to be, so I have started a list of phone numbers.',
+    close: 'Half the House is in, and the gap is smaller than the margin of error of every poll we paid for.' }) };
+  if (k === 'close') return { who: 'dubey', at: 'JPP headquarters', t: pick({
+    ahead: 'We are in front by a whisker, Arvind-ji, and whiskers have a way of falling off.',
+    behind: 'We are behind by a whisker, and in forty years I have seen whiskers decide more governments than manifestos.',
+    close: S ? `${S} is a coin toss now, Arvind-ji, and I have never trusted coins.` : 'Every state still counting is a coin toss now, Arvind-ji, and I have never trusted coins.' }) };
+  if (k === 'flip') return { who: 'oberoi', at: 'Nation First TV, live', t: m === 'ahead'
+    ? (S ? `The lead in ${S} has changed hands, and the JPP is in front again.` : 'The lead has changed hands, the Prime Minister is back in front, and somewhere Shekhawat is reaching for the remote.')
+    : (S ? `The lead in ${S} has changed hands, and the JPP\u2019s state office has stopped answering its phones.` : 'The lead has changed hands, and for the first time today the opposition is in front.') };
+  if (k === 'maj_us') return { who: 'nandini', at: x.away ? 'On the phone from Saagarpur' : 'At home', t: S
+    ? (x.away ? `They are saying ${S} is yours on the radio in Amma\u2019s kitchen, and the neighbours are pretending they always voted for you.` : `They are saying ${S} is yours on every channel, and even the cook is pretending he always voted for you.`)
+    : (x.away ? `They are setting off crackers in the lane outside Amma\u2019s flat, and I wanted you to hear it from me before you heard it from ${csN}.` : 'They have just said the number on Oberoi\u2019s channel, and he looked like a man swallowing a fishbone, so come home when you can.') };
+  if (k === 'maj_them') return { who: x.rival, at: S ? `${P(x.rp).short} headquarters` : 'RDP headquarters', t: S ? `${S} has made its choice, Prime Minister, and it was not you.` : 'The country has counted, Kashyap, and I would advise you to leave Panchavati with more dignity than you governed it.' };
+  if (k === 'short') return { who: 'dubey', at: 'JPP headquarters', t: S ? `The arithmetic in ${S} is gone, Arvind-ji, and whatever happens next happens in the Governor\u2019s drawing room or not at all.` : 'Even if we win every seat still being counted we cannot reach the line, Arvind-ji, so think about whose call you will take tonight.' };
+  return { who: cs, at: 'In the war room', t: pick(S ? {
+    won: `${S} is ours, Prime Minister, and the Rajya Sabha has just become a little less hostile.`,
+    hung: `Nobody has a majority in ${S}, so the Governor\u2019s telephone is now the most important instrument in the state.`,
+    lost: `${S} is lost, Prime Minister; the state unit will say it was your fault, and I have already drafted the reply.` } : {
+    won: 'It is done, Prime Minister, and for once the exit polls can say they were not wrong about everything.',
+    hung: 'Nobody has the numbers, which means the next six hours will matter more than the last ninety days.',
+    lost: 'It is over, Prime Minister; I will draft the letter to the President whenever you are ready.' }) };
+}
+/* The board. steps: [{name, sub, n, seats, note, tag, close}]; ours: our side (JPP first); right: parties anchored on the right, centre to edge */
+function CountBoard({ G, kicker, S, steps, N, maj, ours, left, right, rev, setRev, verdict, rival, rp, clock, map, LEADS = 2 }) {
+  const [auto, setAuto] = useState(false);
+  const K = steps.length, done = rev >= K;
+  const won = {}, lead = {};
+  for (const x of steps.slice(0, rev)) addTo(won, x.seats);
+  for (const x of steps.slice(rev, rev + LEADS)) addTo(lead, x.seats);
+  const oursF = t => ours.reduce((a, p) => a + (t[p] || 0), 0);
+  // Lok Sabha: the whole opposing bloc; state: the largest single rival
+  const foe = S ? t => Math.max(0, ...[...right, ...left].filter(p => !ours.includes(p) && p !== 'oth').map(p => t[p] || 0)) : t => right.reduce((a, p) => a + (t[p] || 0), 0);
+  const ev = countEvents(steps, oursF, foe, N, maj);
+  let ri = rev; while (ri > 0 && !ev[ri]) ri--;
+  const R = reaction(ri ? ev[ri] : null, S, { cs: G.flags.neha_gone ? 'desai' : 'neha', away: !!G.flags.nandini_saagarpur, rival, rp });
+  const decl = sum(won), led = sum(lead), ow = oursF(won), ol = oursF(lead);
+  const go = n => {
+    const e = ev[n];
+    sfx(e?.e === 'maj_us' ? 'pass' : e?.e === 'maj_them' || e?.e === 'short' ? 'fail' : n >= K ? 'bell' : 'page');
+    setRev(n);
+  };
+  const next = () => go(Math.min(K, rev + 1));
+  const skip = () => { setAuto(false); go(K); };
+  useEffect(() => {
+    if (!auto || done) return;
+    const id = setTimeout(next, ev[rev] && rev ? 2600 : 1200);
+    return () => clearTimeout(id);
+  }, [auto, rev, done]);
+  // hemicycle and tally: our side builds from the left, the rival from the right, undeclared in the middle
+  const hs = {}, hc = { ...COLS, _: '#2a2b2e' }, hord = [], bar = [];
+  for (const p of left) { hs[p] = won[p] || 0; hs[p + '~'] = lead[p] || 0; hc[p + '~'] = fade(P(p).col); hord.push(p, p + '~'); bar.push([p, won[p] || 0], [p, lead[p] || 0, fade(P(p).col), 1]); }
+  hs._ = N - decl - led; hord.push('_'); bar.push(['_', N - decl - led, 'transparent']);
+  for (const p of right) { hs[p] = won[p] || 0; hs[p + '~'] = lead[p] || 0; hc[p + '~'] = fade(P(p).col); hord.push(p + '~', p); bar.push([p, lead[p] || 0, fade(P(p).col), 1], [p, won[p] || 0]); }
+  const hemi = <Hemicycle seats={hs} order={hord} total={N} colors={hc} majority={`${ow} / ${maj}`} />;
+  const mid = left.filter(p => !ours.includes(p));
+  const cell = (lbl, col, w, l) => <span class="cn-cell"><i style={{ background: col }} />{lbl}<b>{w}</b>{l > 0 && <small>+{l}</small>}</span>;
+  const cur = rev > 0 ? steps[rev - 1] : null;
+  const upcoming = steps.slice(rev, rev + LEADS);
+  const side = map ? map(rev) : <>{hemi}<div class="legend">{[...left, ...right.slice().reverse()].filter(p => won[p] || lead[p]).map(p => <span><i style={{ background: P(p).col }} />{P(p).short} {won[p] || 0}{lead[p] ? <span class="muted"> +{lead[p]}</span> : ''}</span>)}</div></>;
+  return <Board bg="night" kicker={`${kicker} · ${clockAt(rev, K, clock[0], clock[1])}`}
+    title={done ? `All ${N} seats declared` : cur ? `${cur.name} declares` : 'Counting begins'}
+    sub={`${maj} for a majority · ${decl} of ${N} declared${led ? ` · leads in ${led} more` : ''}`}
+    side={side}
+    foot={done ? <button class="btn primary" onClick={() => { sfx('bell'); verdict(); }}>The verdict</button> : <>
+      <button class={'btn ghost cn-auto' + (auto ? ' on' : '')} onClick={() => { sfx('click'); setAuto(!auto); }}>{auto ? 'Auto: on' : 'Auto: off'}</button>
+      <button class="btn" onClick={skip}>Skip to the end</button>
+      <button class="btn primary" onClick={() => { setAuto(false); next(); }}>Next result</button></>}>
+    <div class="cn-main">
+      <div class="cn-top">{map && <div class="cn-hemi">{hemi}</div>}
+        <div class="cn-score">
+          <div class="cn-head"><span>{ours.length > 1 ? 'JPP and allies' : 'JPP'}</span><b class={ow >= maj ? 'good' : ''}>{ow}</b><span class="muted">won{ol ? ` · ${ol} leading` : ''} · {Math.max(0, maj - ow)} short of {maj}</span></div>
+          <div class="cn-parts">{ours.map(p => cell(P(p).short, P(p).col, won[p] || 0, lead[p] || 0))}
+            {mid.length > 0 && cell('Others', P('oth').col, mid.reduce((a, p) => a + (won[p] || 0), 0), mid.reduce((a, p) => a + (lead[p] || 0), 0))}
+            {right.slice().reverse().map(p => cell(P(p).short, P(p).col, won[p] || 0, lead[p] || 0))}</div>
+          <TallyBar parts={bar} total={N} need={maj} />
+        </div></div>
+      {cur ? <div class="cn-decl" key={'d' + rev}>
+        <div class="cn-dh"><b>{cur.name}</b><span class="muted small">{cur.sub}</span>{cur.tag && <span class="cn-tag">{cur.tag}</span>}</div>
+        <div class="cn-seats">{chips(cur.seats)}</div>{cur.note && <div class="cn-note">{cur.note}</div>}
+      </div> : <div class="cn-decl" key="d0"><div class="cn-dh"><b>Early trends</b><span class="muted small">Postal ballots and the first rounds</span></div>
+        <div class="cn-seats">Leading in {led}: {chips(lead)}</div></div>}
+      <div class={'cn-react' + (ri === rev ? '' : ' old')} key={'r' + ri}><Portrait id={R.who} />
+        <div><div class="cn-rw"><b>{nm(R.who)}</b> · {R.at}</div><p class="cn-rl">{R.t}</p></div></div>
+      <div class="cn-log">
+        {upcoming.map(x => <div class="cn-row lead"><span>{x.name} <span class="small">counting</span></span><span>Leading: {chips(x.seats)}</span></div>)}
+        {steps.slice(0, Math.max(0, rev - 1)).map((x, i) => [x, i]).reverse().map(([x]) => <div class="cn-row"><span><b>{x.name}</b> <span class="muted small">{x.short || ''}</span></span><span>{chips(x.seats)}</span></div>)}
+      </div>
+    </div>
+  </Board>;
+}
+// an assembly's regions, each declared over two to five rounds, interleaved across the state
+function stateSteps(c) {
+  const r = c.res, N = r.N, out = [];
+  r.rows.forEach((row, ri) => {
+    const pool = [];
+    for (const p of Object.keys(row.seats).sort()) for (let i = 0; i < Math.max(0, row.seats[p] || 0); i++) pool.push(p);
+    const rn = prng(hstr(c.st + row.name + (c.t || 0)));
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rn() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const k = Math.max(2, Math.min(5, Math.round(pool.length / N * 12))), L = pool.length;
+    for (let j = 0; j < k; j++) {
+      const a = Math.round(L * j / k), b = Math.round(L * (j + 1) / k), seats = {};
+      for (const p of pool.slice(a, b)) seats[p] = (seats[p] || 0) + 1;
+      const top = Object.values(seats).sort((x, y) => y - x);
+      out.push({ ri, j, k, row, n: b - a, seats, close: b - a >= 6 && (top[0] || 0) - (top[1] || 0) <= 1, ord: (j + 1) / k + ri * 1e-3 });
+    }
+  });
+  return out.sort((a, b) => a.ord - b.ord);
+}
+
+// who governs each state, for maps that are not showing a projection or a count
+const govFill = G => s => P(G.gov[s] || 'oth').col;
+const GovLegend = ({ G }) => <div class="legend gov-leg2"><span class="muted">Governing party</span>{PORDER.filter(p => SORDER.some(s => G.gov[s] === p)).map(p => <span><i style={{ background: P(p).col }} />{P(p).short} {SORDER.filter(s => G.gov[s] === p).length}</span>)}</div>;
+// a projection or result map with a switch to the governing-party view
+function MapBox({ G, label, cap, ...m }) {
+  const [gov, setGov] = useState(false);
+  const tab = (on, t, v) => <button class={'ex-tab' + (on ? ' on' : '')} onClick={() => { sfx('click'); setGov(v); }}>{t}</button>;
+  return <div class="ex-mapbox">
+    <div class="ex-mtog">{tab(!gov, label, false)}{tab(gov, 'Governing party', true)}</div>
+    {gov ? <><MiniMap fill={govFill(G)} op={() => 1} sel={m.sel} onSel={m.onSel} mark={m.mark} /><GovLegend G={G} /></> : <><MiniMap {...m} />{cap}</>}
+  </div>;
 }
 
 /* ================= STATE ELECTIONS ================= */
@@ -182,7 +352,7 @@ function StateCampaign({ G, sc, act, close }) {
     const go = ch => { sfx('choice'); showReaction(G, ch[0], ch[6]); act(g => { const s = g.el.sc; s.evd[ev.id] = ch[1]; if (ch[2]) E.applyFx(g, ch[2]); if (ch[3] === 'pc') E.applyFx(g, `pc-${ch[4]}`); if (ch[3] === 'f') g.el.funds -= ch[4]; s.evc = { ...(s.evc || {}), [ev.id]: ch[0] }; s.step = i === 0 && s.evs[1] ? 'ev1' : 'poll'; }); };
     return <Scene bg={ev.id === 'riot' || ev.id === 'star' ? 'street' : ev.id === 'flood' ? 'field' : 'press'} who={ev.who} kicker={`${head} · Day ${i ? 11 : 4} of the campaign`} title={ev.t}>
       <p class="ex-narr">{ev.l(G, ctx, S)}</p>
-      <div class="ex-opts">{ev.ch.map((ch, k) => { const dis = (ch[3] === 'pc' && G.m.pc < ch[4]) || (ch[3] === 'f' && G.el.funds < ch[4]); return <button class="choice" disabled={dis} onClick={() => go(ch)}><span class="num">{k + 1}.</span><span>{ch[0]}{ch[3] ? <span class="cost"> [{ch[3] === 'pc' ? `${ch[4]} political capital` : cr(ch[4])}]</span> : null}<Hints fx={ch[2]} /></span></button>; })}</div>
+      <div class="ex-opts">{ev.ch.map((ch, k) => { const dis = (ch[3] === 'pc' && G.m.pc < ch[4]) || (ch[3] === 'f' && G.el.funds < ch[4]); return <button class="choice" disabled={dis} onClick={() => go(ch)}><span class="num">{k + 1}.</span><span>{ch[0]}{ch[3] ? <span class="cost"> [{ch[3] === 'pc' ? `${ch[4]} political capital` : cr(ch[4])}]</span> : null}<span class="ex-ev">JPP in {S.name} <Eff v={ch[1]} /></span><Hints fx={ch[2]} /></span></button>; })}</div>
     </Scene>;
   }
   /* ----- polling day and exit polls ----- */
@@ -190,7 +360,7 @@ function StateCampaign({ G, sc, act, close }) {
     const sh = scShares(G, c, true);
     const ally = c.ally && (c.ally.how === 'full' || c.ally.how === 'counter') ? c.ally : null;
     const exits = ['janmat', 'pulse', 'pollmitra'].map(f => { const hs = X.FIRMS[f]; const s2 = { ...sh }; s2.jpp += (typeof hs.house === 'object' ? hs.house.jpp || 0 : 0) + X.nrm(G, 'ex' + f + st + G.turn) * 2.2; const r = X.assemblyCount(G, st, s2, 'exn' + f + G.turn, ally); return { f, tot: r.tot }; });
-    const count = () => { sfx('bell'); act(g => { const s = g.el.sc; s.sh = sh; s.res = X.assemblyCount(g, st, sh, 'ac' + st + g.turn, ally); s.rev = 0; s.step = 'count'; }); };
+    const count = () => { sfx('bell'); act(g => { const s = g.el.sc; s.sh = sh; s.res = X.assemblyCount(g, st, sh, 'ac' + st + g.turn, ally); s.rev = 0; s.cr = 0; s.step = 'count'; }); };
     const turnout = Math.round(58 + X.rnd(G, 'to' + st + G.turn) * 16);
     return <Board bg="street" kicker={`${head} · Polling day`} title={`${S.name} has voted. Turnout ${turnout}%.`} sub="Exit polls close at six. Counting begins at eight the next morning."
       foot={<button class="btn primary" onClick={count}>Begin counting</button>}>
@@ -215,26 +385,25 @@ const pickStateEvents = (G, c) => {
 function StateCount({ G, c, act, close, sc }) {
   const st = c.st, S = STATES[st], r = c.res, maj = r.maj;
   const ally = c.ally && (c.ally.how === 'full' || c.ally.how === 'counter') ? c.ally.p : null;
-  const shown = r.rows.slice(0, c.rev);
-  const tot = {}; for (const row of shown) for (const [p, v] of Object.entries(row.seats)) tot[p] = (tot[p] || 0) + v;
-  const counted = shown.reduce((a, x) => a + x.n, 0);
   const side = (r.tot.jpp || 0) + (ally ? r.tot[ally] || 0 : 0);
-  const ord = ['jpp', ...(ally ? [ally] : []), ...Object.keys(r.tot).filter(p => p !== 'jpp' && p !== ally && p !== 'oth').sort((a, b) => r.tot[b] - r.tot[a]), 'oth'];
   const big = Object.entries(r.tot).filter(([p]) => p !== 'oth').sort((a, b) => b[1] - a[1])[0];
-  const done = c.rev >= r.rows.length;
   const finishCount = () => act(g => { const s = g.el.sc; if (side >= maj) settle(g, s, (r.tot.jpp || 0) >= (r.tot[ally] || 0) ? 'jpp' : ally, ['jpp', ...(ally ? [ally] : [])]); else if (big[1] >= maj) settle(g, s, big[0], [big[0]]); else s.step = 'hung'; });
   if (c.step === 'result') return <StateResult G={G} c={c} close={close} sc={sc} act={act} />;
   if (c.step === 'hung') return <StateHung G={G} c={c} act={act} />;
-  return <Board bg="hall" kicker={`${S.name} · Counting day`} title={done ? 'All seats declared' : `Counting: ${counted} of ${r.N} seats declared`} sub={`${maj} seats for a majority`}
-    side={<><Hemicycle seats={tot} order={ord} total={r.N} colors={COLS} majority={`${(tot.jpp || 0) + (ally ? tot[ally] || 0 : 0)} / ${maj}`} />
-      <div class="legend">{ord.filter(p => tot[p]).map(p => <span><i style={{ background: P(p).col }} />{P(p).short} {tot[p]}</span>)}</div></>}
-    foot={done ? <button class="btn primary" onClick={() => { sfx('bell'); finishCount(); }}>The verdict</button> : <><button class="btn" onClick={() => { sfx('page'); act(g => { g.el.sc.rev = r.rows.length; }); }}>All regions</button><button class="btn primary" onClick={() => { sfx('page'); act(g => { g.el.sc.rev++; }); }}>Next region</button></>}>
-    <table class="ptable ex-rt"><thead><tr><th>Region</th><th>Seats</th><th>Result</th><th>Key seat</th></tr></thead><tbody>
-      {r.rows.map((row, i) => i < c.rev ? <tr><td><b>{row.name}</b></td><td>{row.n}</td><td>{Object.entries(row.seats).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([p, v]) => <span class="ex-chip"><Sw p={p} />{P(p).short} {v}</span>)}</td><td class="small">{row.key}: <b style={{ color: P(row.kw).col }}>{P(row.kw).short}</b> by {row.margin.toLocaleString('en-IN')}{i === 0 && c.face ? <span class="muted"> ({c.face.n}'s seat{row.kw === 'jpp' || row.kw === ally ? '' : ', lost'})</span> : ''}</td></tr>
-        : <tr class="muted"><td>{row.name}</td><td>{row.n}</td><td>Counting…</td><td /></tr>)}
-    </tbody></table>
-    <TallyBar parts={ord.map(p => [p, tot[p] || 0])} total={r.N} need={maj} />
-  </Board>;
+  const ours = ['jpp', ...(ally ? [ally] : [])];
+  const others = Object.keys(r.tot).filter(p => !ours.includes(p) && p !== 'oth').sort((a, b) => r.tot[b] - r.tot[a]);
+  const right = others.slice(0, 1), left = [...ours, ...others.slice(1), 'oth'];
+  const prev = [...G.el.sres].reverse().find(x => x.st === st && x.sh)?.sh || S.sh;
+  const steps = stateSteps(c).map(x => {
+    const row = x.row, sw = (row.sh.jpp || 0) - ((prev.jpp || 0) + (X.REG[st][x.ri]?.[2] || 0));
+    const last = x.j === x.k - 1, mine = row.kw === 'jpp' || row.kw === ally, face = last && x.ri === 0 && c.face;
+    return { ...x, name: row.name, short: `round ${x.j + 1} of ${x.k}`, sub: `Round ${x.j + 1} of ${x.k} · ${x.n} seats`, tag: face ? (mine ? `${c.face.n} wins` : `${c.face.n} loses`) : x.close ? 'Photo finish' : null,
+      note: <>JPP vote here {(+row.sh.jpp).toFixed(1)}% <span class={sw > 0.3 ? 'good' : sw < -0.3 ? 'bad' : 'muted'}>({sg(sw)} since last time)</span>{last && <> · Key seat {row.key}: <b style={{ color: P(row.kw).col }}>{P(row.kw).short}</b> by {row.margin.toLocaleString('en-IN')} votes{face ? <span class="muted"> ({c.face.n}'s seat)</span> : ''}</>}</> };
+  });
+  const rev = c.cr ?? (c.rev >= r.rows.length ? steps.length : 0);
+  const rp = right[0] || 'rdp';
+  return <CountBoard G={G} kicker={`${S.name} · Counting day`} S={S.name} steps={steps} N={r.N} maj={maj} ours={ours} left={left} right={right} rev={rev}
+    setRev={v => act(g => { g.el.sc.cr = v; })} verdict={finishCount} rival={CHARS[X.LEAD[rp]] ? X.LEAD[rp] : 'shekhawat'} rp={rp} clock={[480, 930]} />;
 }
 // who governs after a state election, and what it costs or wins
 function settle(g, s, gov, coal) {
@@ -253,7 +422,7 @@ function settle(g, s, gov, coal) {
   if (s.ally) { const p = s.ally.p; if (coal.includes(p) && p in g.trust) E.applyFx(g, before === p && gov !== p ? `tr.${p}-6 @${X.LEAD[p]}-6` : `tr.${p}+5`); if (!coal.includes(p) && gov === p && g.coalition.includes(p) && s.ally.how === 'alone') E.applyFx(g, `tr.${p}-4`); }
   s.out = { gov, before, coal, shift, won };
   s.step = 'result';
-  el.sres.push({ st, t: g.turn, gov, before, tot: s.res.tot, N: s.res.N, coal, face: s.face?.n || null });
+  el.sres.push({ st, t: g.turn, gov, before, tot: s.res.tot, N: s.res.N, coal, face: s.face?.n || null, sh: s.sh });
   const w = P(gov);
   E.addNews(g, gov === before ? `${w.short} holds ${S.name}` : `${w.short} sweeps to power in ${S.name}`, `${coal.map(p => P(p).short).join('-')} ${coal.length > 1 ? 'alliance' : ''} wins ${coal.reduce((a, p) => a + (s.res.tot[p] || 0), 0)} of ${s.res.N} seats.${shift ? ` ${shift} Rajya Sabha seats change hands.` : ''}`, 4);
   E.log(g, `${S.name} election: ${w.name} ${gov === before ? 'held' : 'won'} the state${coal.length > 1 ? ' in coalition' : ''}.`);
@@ -392,7 +561,7 @@ function Controversy({ G, L, act }) {
   const go = ch => { sfx('choice'); showReaction(G, ch[0], ch[6]); act(g => { const l = g.el.lsc; X.addNat(l, ch[1] * X.K.ev, 0); X.addSt(l, Object.fromEntries(Object.entries(ch[5] || {}).map(([s, v]) => [s, v * X.K.ev]))); if (ch[2]) E.applyFx(g, ch[2]); E.log(g, `Ticket row: ${c.t}. ${ch[0]}.`); l.ci++; if (l.ci >= l.cands.length) l.step = 'funds'; }); };
   return <Scene bg="office" who={c.who} kicker={`Candidate selection · ${L.ci + 1} of ${L.cands.length}`} title={c.t}>
     <p class="ex-narr">{c.l}</p>
-    <div class="ex-opts">{c.ch.map((ch, k) => <button class="choice" onClick={() => go(ch)}><span class="num">{k + 1}.</span><span>{ch[0]}<Hints fx={ch[2]} />{Object.entries(ch[5] || {}).map(([s, v]) => <span class={'hint ' + (v > 0 ? 'up' : 'down')}>{STATES[s].name} {v > 0 ? '+' : '−'}</span>)}</span></button>)}</div>
+    <div class="ex-opts">{c.ch.map((ch, k) => <button class="choice" onClick={() => go(ch)}><span class="num">{k + 1}.</span><span>{ch[0]}<VoteFx ch={ch} where="Nationally" /><Hints fx={ch[2]} /></span></button>)}</div>
   </Scene>;
 }
 function Funds({ G, L, act }) {
@@ -420,8 +589,8 @@ function PhasePlan({ G, L, act }) {
   const voted = PH.slice(0, i).flat();
   return <Board bg="street" kicker={`${L.snap ? 'Snap election' : 'General election'} · Phase ${i + 1} of ${PH.length}`} title={`${now.map(x => STATES[x].name).join(', ')} vote${L.snap ? ' next' : ` on ${date[i]}`}`}
     sub={`Political capital ${G.m.pc} · Party funds ${cr(G.el.funds)} · Two campaign stops this phase`}
-    side={<><MiniMap fill={fill} op={x => voted.includes(x) ? 0.3 : now.includes(x) ? 1 : 0.7} sel={sel} onSel={x => rem.includes(x) && (sfx('click'), setSel(x))} mark={x => now.includes(x)} txt={x => voted.includes(x) ? 'voted' : null} />
-      <p class="small muted ex-cap">Colour: projected leader. Marked: voting this phase. Projection JPP+ {X.allySeats(G, pr.tot)} · RDP+ {X.foeSeats(G, pr.tot)}</p></>}
+    side={<MapBox G={G} label="Projected leader" fill={fill} op={x => voted.includes(x) ? 0.3 : now.includes(x) ? 1 : 0.7} sel={sel} onSel={x => rem.includes(x) && (sfx('click'), setSel(x))} mark={x => now.includes(x)} txt={x => voted.includes(x) ? 'voted' : null}
+      cap={<p class="small muted ex-cap">Colour: projected leader; JPP colour where JPP and allies lead. Marked: voting this phase. Projection JPP+ {X.allySeats(G, pr.tot)} · RDP+ {X.foeSeats(G, pr.tot)}</p>} />}
     foot={<button class="btn primary" disabled={!theme} onClick={() => { sfx('page'); act(g => { const l = g.el.lsc; l.sub = 'event'; l.evs[i] = pickLsEvent(g, l); }); }}>{theme ? `Phase ${i + 1}: polling day` : 'Choose the message of the week'}</button>}>
     <div class="ex-sel"><b>{STATES[s].name}</b> <span class="muted">{STATES[s].ls} seats{now.includes(s) ? ' · votes this phase' : ''}</span><span class="ex-proj">{Object.entries(t).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([p, v]) => <span class="ex-chip"><Sw p={p} />{P(p).short} {v}</span>)}</span></div>
     <div class="ex-meths">{Object.entries(X.METHODS).map(([k, M]) => <Opt dis={mine.length >= 2 || (M.pc && G.m.pc < M.pc) || (M.f && G.el.funds < M.f) || !rem.includes(s)} onClick={() => doAct(k)} title={M.n} right={<Eff v={X.methodVal(G, k, s, L)} />}><span class="small">{M.d}</span><span class="small muted">{M.pc ? `${M.pc} political capital` : cr(M.f)}</span></Opt>)}</div>
@@ -438,9 +607,11 @@ function PhaseEvent({ G, L, act }) {
   const go = ch => { sfx('choice'); showReaction(G, ch[0], ch[6]); act(g => { const l = g.el.lsc; X.addNat(l, ch[1] * X.K.ev, i); X.addSt(l, Object.fromEntries(Object.entries(ch[5] || {}).map(([s, v]) => [s, v * X.K.ev]))); if (ch[2]) E.applyFx(g, ch[2]); if (ch[3] === 'pc') E.applyFx(g, `pc-${ch[4]}`); if (ch[3] === 'f') g.el.funds = Math.max(0, g.el.funds - ch[4]); l.sub = 'polls'; const fs = Object.keys(X.FIRMS); for (const k of [0, 1]) { const f = fs[(i * 2 + k + g.turn) % fs.length]; const p = X.takePoll(g, f, 'cp' + g.term + i + k, { st: l.st, nat: X.OPP_PUSH, phase: i + 1 }, 'camp'); p.ph = i + 1; g.el.polls.push(p); (l.pp[i] ||= []).push(p); } }); };
   return <Scene bg={ev.id === 'border' ? 'border' : ev.id === 'rally' || ev.id === 'unity' ? 'street' : 'press'} who={who} kicker={`Phase ${i + 1} · The campaign trail`} title={ev.t}>
     <p class="ex-narr">{ev.l(G, L)}</p>
-    <div class="ex-opts">{ev.ch.map((ch, k) => { const dis = (ch[3] === 'pc' && G.m.pc < ch[4]) || (ch[3] === 'f' && G.el.funds < ch[4]); return <button class="choice" disabled={dis} onClick={() => go(ch)}><span class="num">{k + 1}.</span><span>{ch[0]}{ch[3] ? <span class="cost"> [{ch[3] === 'pc' ? `${ch[4]} political capital` : cr(ch[4])}]</span> : null}<Hints fx={ch[2]} /></span></button>; })}</div>
+    <div class="ex-opts">{ev.ch.map((ch, k) => { const dis = (ch[3] === 'pc' && G.m.pc < ch[4]) || (ch[3] === 'f' && G.el.funds < ch[4]); return <button class="choice" disabled={dis} onClick={() => go(ch)}><span class="num">{k + 1}.</span><span>{ch[0]}{ch[3] ? <span class="cost"> [{ch[3] === 'pc' ? `${ch[4]} political capital` : cr(ch[4])}]</span> : null}<VoteFx ch={ch} where="States still to vote" /><Hints fx={ch[2]} /></span></button>; })}</div>
   </Scene>;
 }
+// a campaign choice's effect on the vote: national points, then state by state
+const VoteFx = ({ ch, where }) => <span class="ex-ev">{where} <Eff v={ch[1] * X.K.ev} />{Object.entries(ch[5] || {}).map(([s, v]) => <> · {STATES[s].name} <Eff v={v * X.K.ev} /></>)}</span>;
 function PhasePolls({ G, L, act }) {
   const PH = X.lsPhases(L), i = L.ph, pp = L.pp[i] || [];
   const prev = L.pp[i - 1] || [];
@@ -449,7 +620,7 @@ function PhasePolls({ G, L, act }) {
   const next = () => { sfx('page'); act(g => { const l = g.el.lsc; if (!l.snap && i === 2 && !l.deb) { l.step = 'debate'; l.deb = { r: 0, v: 0, log: [] }; return; } l.ph++; l.sub = 'plan'; if (l.ph >= X.lsPhases(l).length) X.toExit(g, l); }); };
   const pr = proj(G, L);
   return <Board bg="press" kicker={`After phase ${i + 1}`} title="The polls move" sub={d == null ? 'First polls of the campaign.' : `Average JPP lead ${d >= 0 ? 'up' : 'down'} ${Math.abs(Math.round(d * 10) / 10)} points since the last phase.`}
-    side={<><MiniMap fill={projFill(G, L, pr.by)} op={x => PH.slice(0, i + 1).flat().includes(x) ? 0.35 : 0.85} txt={x => { const v = L.st[x] || 0; return Math.abs(v) >= 0.5 ? sg(v) : null; }} /><p class="small muted ex-cap">Numbers: your campaign's swing in each state so far.</p></>}
+    side={<MapBox G={G} label="Projected leader" fill={projFill(G, L, pr.by)} op={x => PH.slice(0, i + 1).flat().includes(x) ? 0.35 : 0.85} txt={x => { const v = L.st[x] || 0; return Math.abs(v) >= 0.5 ? sg(v) : null; }} cap={<p class="small muted ex-cap">Colour: projected leader. Numbers: your campaign's swing in each state so far.</p>} />}
     foot={<button class="btn primary" onClick={next}>{i + 1 >= PH.length ? 'Polls close' : !L.snap && i === 2 && !L.deb ? 'To the television debate' : `On to phase ${i + 2}`}</button>}>
     <table class="ptable"><thead><tr><th>Agency</th><th>Sample</th><th>JPP</th><th>RDP</th><th>LM</th><th>Others</th><th>Seats JPP+ / RDP+</th></tr></thead><tbody>
       {pp.map(p => <tr><td>{X.FIRMS[p.firm].n}</td><td>{p.n.toLocaleString('en-IN')} ±{p.moe}</td><td>{(+p.sh.jpp).toFixed(1)}</td><td>{(+p.sh.rdp).toFixed(1)}</td><td>{(+p.sh.lm).toFixed(1)}</td><td>{(p.sh.bnp + p.sh.reg + p.sh.oth).toFixed(1)}</td><td><b>{p.seat.jpp}</b> / {p.seat.rdp}</td></tr>)}
@@ -488,31 +659,31 @@ function ExitPolls({ G, L, act }) {
 }
 const COUNT_ORDER = ['ind', 'sap', 'him', 'pan', 'mar', 'sau', 'kon', 'sam', 'dak', 'gau', 'dan', 'pur', 'mad'];
 function Counting({ G, L, act }) {
-  const R = L.res, n = L.rev, shown = COUNT_ORDER.slice(0, n);
-  const tot = {}; for (const s of shown) for (const [p, v] of Object.entries(R.by[s])) tot[p] = (tot[p] || 0) + v;
+  const R = L.res, rev = L.rev || 0;
   const al = ['jpp', ...lsAllies(G)], fo = ['rdp', ...Object.keys(G.el.deals).filter(p => G.el.deals[p].how === 'foe')];
-  const ja = al.reduce((a, p) => a + (tot[p] || 0), 0), ra = fo.reduce((a, p) => a + (tot[p] || 0), 0);
-  const counted = sum(tot);
-  const ord = [...al, ...PORDER.filter(p => !al.includes(p) && !fo.includes(p) && p !== 'nom'), ...fo.slice().reverse()];
-  const last = shown[shown.length - 1];
-  const done = n >= COUNT_ORDER.length;
-  const fill = s => shown.includes(s) ? (al.reduce((a, p) => a + (R.by[s][p] || 0), 0) > STATES[s].ls / 2 ? PARTIES.jpp.col : P(Object.entries(R.by[s]).sort((a, b) => b[1] - a[1])[0][0]).col) : '#2a2b2e';
+  const mid = PORDER.filter(p => !al.includes(p) && !fo.includes(p) && p !== 'nom');
+  const prevF = G.final && G.final.by ? G.final : null; // the last general election, if this game has had one
+  const steps = COUNT_ORDER.map(s => {
+    const seats = R.by[s] || {}, n = sum(seats), a = al.reduce((x, p) => x + (seats[p] || 0), 0), f = fo.reduce((x, p) => x + (seats[p] || 0), 0);
+    const sh = R.sh?.[s], ps = prevF?.sh?.[s] || STATES[s].sh, sw = sh ? (sh.jpp || 0) - (ps.jpp || 0) : null;
+    const pa = prevF ? (prevF.allies || ['jpp']).reduce((x, p) => x + (prevF.by[s]?.[p] || 0), 0) : null;
+    const close = n >= 6 && Math.abs(a - f) <= 2;
+    return { s, name: STATES[s].name, sub: `${n} seats`, short: `JPP+ ${a} of ${n}`, n, seats, close,
+      tag: close ? 'Photo finish' : pa != null && (pa > n / 2) !== (a > n / 2) ? (a > n / 2 ? 'Gain' : 'Loss') : null,
+      note: <>JPP and allies <b class={a > n / 2 ? 'good' : a < f ? 'bad' : ''}>{a}</b> of {n}{pa != null ? ` (${pa} last time)` : ''}{sh ? <> · JPP vote {(+sh.jpp).toFixed(1)}% <span class={sw > 0.3 ? 'good' : sw < -0.3 ? 'bad' : 'muted'}>({sg(sw)})</span> · RDP {(+(sh.rdp || 0)).toFixed(1)}%</> : ''}</> };
+  });
+  const col = s => al.reduce((a, p) => a + (R.by[s][p] || 0), 0) > STATES[s].ls / 2 ? PARTIES.jpp.col : P(Object.entries(R.by[s]).sort((a, b) => b[1] - a[1])[0][0]).col;
+  const map = n => { const at = s => COUNT_ORDER.indexOf(s); return <MapBox G={G} label="Result" fill={s => at(s) < n + 2 ? col(s) : '#2a2b2e'} op={s => at(s) < n ? 0.95 : at(s) < n + 2 ? 0.4 : 0.9} sel={COUNT_ORDER[n - 1]} txt={s => at(s) < n ? al.reduce((a, p) => a + (R.by[s][p] || 0), 0) + '/' + STATES[s].ls : null}
+    cap={<p class="small muted ex-cap">Solid: declared, with JPP and allies' seats. Faint: leading.</p>} />; };
   const fin = () => act(g => { const l = g.el.lsc; const A = X.allySeats(g, R.tot); if (A >= MAJ) finishLs(g, l, []); else l.step = 'post'; });
-  return <Board bg="night" kicker="Counting day" title={done ? 'All 543 seats declared' : last ? `${STATES[last].name} declares` : 'The counting begins'}
-    sub={`Declared ${counted} of 543 · JPP and allies ${ja} · RDP and allies ${ra}`}
-    side={<><MiniMap fill={fill} op={() => 0.9} /></>}
-    foot={done ? <button class="btn primary" onClick={() => { sfx('bell'); fin(); }}>The verdict</button> : <><button class="btn" onClick={() => { sfx('page'); act(g => { g.el.lsc.rev = COUNT_ORDER.length; }); }}>All states</button><button class="btn primary" onClick={() => { sfx('page'); act(g => { g.el.lsc.rev++; }); }}>Next state</button></>}>
-    <div class="ex-hemi"><Hemicycle seats={tot} order={ord} total={543} colors={COLS} majority={`${ja} / ${MAJ}`} w={260} /></div>
-    <TallyBar parts={[...al.map(p => [p, tot[p] || 0]), ['oth', counted - ja - ra, '#6d6a63'], ...fo.map(p => [p, tot[p] || 0])]} total={543} need={MAJ} />
-    {last && <div class="ex-decl"><b>{STATES[last].name}</b> {Object.entries(R.by[last]).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([p, v]) => <span class="ex-chip"><Sw p={p} />{P(p).short} {v}</span>)}</div>}
-    <div class="legend">{ord.filter(p => tot[p]).map(p => <span><i style={{ background: P(p).col }} />{P(p).short} {tot[p]}</span>)}</div>
-  </Board>;
+  return <CountBoard G={G} kicker={L.snap ? 'Snap election · Counting day' : 'Counting day'} S={null} steps={steps} N={543} maj={MAJ} ours={al} left={[...al, ...mid]} right={fo.slice().reverse()} rev={rev}
+    setRev={v => act(g => { g.el.lsc.rev = v; })} verdict={fin} rival="shekhawat" rp="rdp" clock={[480, 1350]} map={map} />;
 }
 function finishLs(g, l, joined) {
   const R = l.res, allies = ['jpp', ...lsAllies(g)];
   const A = X.allySeats(g, R.tot) + joined.reduce((a, p) => a + (p === 'oth' ? l.ind || 0 : R.tot[p] || 0), 0);
   const outcome = (R.tot.jpp || 0) >= MAJ ? 'majority' : A >= MAJ ? 'coalition' : 'defeat';
-  g.final = { tot: R.tot, by: R.by, gov: A, bloc: X.allySeats(g, R.tot), allies, joined: joined.filter(p => p !== 'oth'), outcome, snap: l.snap, term: g.term };
+  g.final = { tot: R.tot, by: R.by, sh: R.sh, gov: A, bloc: X.allySeats(g, R.tot), allies, joined: joined.filter(p => p !== 'oth'), outcome, snap: l.snap, term: g.term };
   for (const md of MODS) md.election?.(g, g.final, l.st || {}); // e.g. a presidential vote after the reform
   E.log(g, `General election: JPP ${R.tot.jpp} seats, government ${outcome === 'defeat' ? 'defeated' : 'formed with ' + A}.`);
   g.phase = 'results';
@@ -550,7 +721,8 @@ function Results({ G, act }) {
     foot={<button class="btn primary resultsgo" onClick={next}>{label}</button>}>
     {r.note && <p class="lede">{r.note}</p>}
     <div class="ex-res">
-      {r.by && <MiniMap fill={s => { const t = r.by[s]; return al.reduce((a, p) => a + (t[p] || 0), 0) > STATES[s].ls / 2 ? PARTIES.jpp.col : P(Object.entries(t).sort((a, b) => b[1] - a[1])[0][0]).col; }} txt={s => { const t = r.by[s]; return al.reduce((a, p) => a + (t[p] || 0), 0) + '/' + STATES[s].ls; }} />}
+      {r.by && <MapBox G={G} label="Result" fill={s => { const t = r.by[s]; return al.reduce((a, p) => a + (t[p] || 0), 0) > STATES[s].ls / 2 ? PARTIES.jpp.col : P(Object.entries(t).sort((a, b) => b[1] - a[1])[0][0]).col; }} txt={s => { const t = r.by[s]; return al.reduce((a, p) => a + (t[p] || 0), 0) + '/' + STATES[s].ls; }}
+        cap={<p class="small muted ex-cap">Lok Sabha result: JPP colour where JPP and allies won most seats, otherwise the largest party. Numbers: your side's seats.</p>} />}
       <div>
         <div class="ex-facts">
           <div><span>JPP</span><b>{r.tot.jpp || 0} seats ({sg((r.tot.jpp || 0) - (G.ls.jpp || 0)).replace(/\.0$/, '')})</b></div>
@@ -620,7 +792,7 @@ function MediaTab({ G, act }) {
   const [mode, setMode] = useState(null);
   const [ad, setAd] = useState('tv');
   const [tgt, setTgt] = useState(null);
-  const spend = (fx, note, f = 0) => { sfx('stamp'); act(g => { g.el.commsT = g.turn; if (f) g.el.funds -= f; E.applyFx(g, fx); E.log(g, note); }); setMode(null); };
+  const spend = (fx, note, f = 0, kind) => { sfx('stamp'); showReaction(G, note, X.COMMS_RE[kind]); act(g => { g.el.commsT = g.turn; if (f) g.el.funds -= f; E.applyFx(g, fx); E.log(g, note); }); setMode(null); };
   const respond = r => { sfx('stamp'); act(g => { const st = g.el.story; st.done = 1; st.pick = r[0]; E.applyFx(g, r[1]); const D = X.scaleFx(S.dmg, 1 - r[2]); if (D) E.applyFx(g, D); E.log(g, `${S.h}: ${r[0]}.`); if (!S.good) E.addNews(g, S.h, `${S.l} The government's answer: ${r[0].toLowerCase()}.`, 2); }); };
   const tone = SORDER.reduce((a, s) => a + X.tone(G, s) * STATES[s].ls, 0) / 543;
   return <div class="ex-media">
@@ -637,15 +809,15 @@ function MediaTab({ G, act }) {
     <div>
       <div class="kicker">Communications · {used ? 'done this session' : 'one action this session'}</div>
       {used ? <p class="small muted">Your press office has used its week. Next session brings another.</p> : !mode ? <div class="ex-opts">
-        <Opt dis={G.m.pc < 1} onClick={() => spend(PRESSER(G) + ' med.awaaz+3 med.murasu+3 med.ledger+3 @zoya+3 @oberoi+2', 'Held a press conference.')} title="Press conference" right="1 capital"><span class="small">Take every question. Middle class and youth like a leader who answers.</span><Hints fx={PRESSER(G)} /></Opt>
+        <Opt dis={G.m.pc < 1} onClick={() => spend(PRESSER(G) + ' med.awaaz+3 med.murasu+3 med.ledger+3 @zoya+3 @oberoi+2', 'Held a press conference.', 0, 'presser')} title="Press conference" right="1 capital"><span class="small">Take every question. Middle class and youth like a leader who answers.</span><Hints fx={PRESSER(G)} /></Opt>
         <Opt onClick={() => setMode('int')} title="An exclusive interview"><span class="small">One outlet, one hour. Its audience listens; its rivals sulk.</span></Opt>
         <Opt onClick={() => setMode('ads')} title="An advertising campaign"><span class="small">Paid from party funds ({cr(G.el.funds)}).</span></Opt>
         <Opt onClick={() => setMode('msg')} title="Message of the week"><span class="small">Every minister repeats one line until the country hears it.</span></Opt>
-      </div> : mode === 'int' ? <div class="ex-opts">{Object.entries(X.OUTLETS).map(([k, O]) => { const fx = Object.entries(O.reach).map(([b, w]) => `${b}+${Math.round(w * 20) / 10}`).join(' ') + (O.who ? ` @${O.who}+8` : ` med.${k}+8`); return <Opt onClick={() => spend(fx + (k === 'nftv' ? ' @zoya-3' : k === 'herald' ? ' @oberoi-3' : ''), `Gave an interview to ${O.n}.`)} title={O.n}><Hints fx={fx} /></Opt>; })}<button class="btn ghost small" onClick={() => setMode(null)}>Back</button></div>
+      </div> : mode === 'int' ? <div class="ex-opts">{Object.entries(X.OUTLETS).map(([k, O]) => { const fx = Object.entries(O.reach).map(([b, w]) => `${b}+${Math.round(w * 20) / 10}`).join(' ') + (O.who ? ` @${O.who}+8` : ` med.${k}+8`); return <Opt onClick={() => spend(fx + (k === 'nftv' ? ' @zoya-3' : k === 'herald' ? ' @oberoi-3' : ''), `Gave an interview to ${O.n}.`, 0, 'int')} title={O.n}><Hints fx={fx} /></Opt>; })}<button class="btn ghost small" onClick={() => setMode(null)}>Back</button></div>
         : mode === 'ads' ? <div><div class="ex-seg">{Object.entries(ADS).map(([k, A]) => <Opt sel={ad === k} onClick={() => setAd(k)} title={A.n}><span class="small">{cr(A.f)}</span></Opt>)}</div>
           <p class="small">Target a state (adds {cr(10)}):</p><div class="ex-stchips">{SORDER.map(s => <button class={'ex-tab' + (tgt === s ? ' on' : '')} onClick={() => setTgt(tgt === s ? null : s)}>{STATES[s].name}</button>)}</div>
-          <div class="sfoot"><button class="btn ghost" onClick={() => setMode(null)}>Back</button><button class="btn primary" disabled={ADS[ad].f + (tgt ? 10 : 0) > G.el.funds} onClick={() => spend(Object.entries(ADS[ad].bl).map(([b, v]) => `${b}+${v}`).join(' ') + (tgt ? ` st.${tgt}+1.2` : ''), `Ran a ${ADS[ad].n.toLowerCase()} campaign${tgt ? ' in ' + STATES[tgt].name : ''}.`, ADS[ad].f + (tgt ? 10 : 0))}>Run it ({cr(ADS[ad].f + (tgt ? 10 : 0))})</button></div></div>
-          : <div class="ex-opts">{X.THEMES.map(t => { const bl = t.bl(G); const fx = Object.entries(bl).filter(([, v]) => Math.abs(v) >= 0.5).map(([b, v]) => `${b}${v >= 0 ? '+' : ''}${Math.round(v * 0.3 * 10) / 10}`).join(' '); return <Opt onClick={() => spend(fx, `Message of the week: ${t.t}.`)} title={t.t}><Hints fx={fx} /></Opt>; })}<button class="btn ghost small" onClick={() => setMode(null)}>Back</button></div>}
+          <div class="sfoot"><button class="btn ghost" onClick={() => setMode(null)}>Back</button><button class="btn primary" disabled={ADS[ad].f + (tgt ? 10 : 0) > G.el.funds} onClick={() => spend(Object.entries(ADS[ad].bl).map(([b, v]) => `${b}+${v}`).join(' ') + (tgt ? ` st.${tgt}+1.2` : ''), `Ran a ${ADS[ad].n.toLowerCase()} campaign${tgt ? ' in ' + STATES[tgt].name : ''}.`, ADS[ad].f + (tgt ? 10 : 0), 'ads')}>Run it ({cr(ADS[ad].f + (tgt ? 10 : 0))})</button></div></div>
+          : <div class="ex-opts">{X.THEMES.map(t => { const bl = t.bl(G); const fx = Object.entries(bl).filter(([, v]) => Math.abs(v) >= 0.5).map(([b, v]) => `${b}${v >= 0 ? '+' : ''}${Math.round(v * 0.3 * 10) / 10}`).join(' '); return <Opt onClick={() => spend(fx, `Message of the week: ${t.t}.`, 0, 'msg')} title={t.t}><Hints fx={fx} /></Opt>; })}<button class="btn ghost small" onClick={() => setMode(null)}>Back</button></div>}
     </div>
   </div>;
 }

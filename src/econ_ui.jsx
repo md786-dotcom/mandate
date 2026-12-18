@@ -37,7 +37,7 @@ function EconPol({ G, sc, act, close }) {
   const all = [...lines.slice(0, shown), ...(picked ? [{ you: 1, text: picked.text }, ...R.shown] : [])];
   const speaking = R.next?.sp || [...all].reverse().find(x => x.sp && !x.you)?.sp || lines.find(x => x.sp)?.sp;
   useEffect(() => { if (ref.current) ref.current.scrollTop = 1e6; }, [shown, picked, R.shown.length, R.typing]);
-  const next = () => { if (picked) { R.step(); return; } if (!atChoices) { sfx('click'); setShown(shown + 1); } };
+  const next = () => { if (picked) { R.step(); return; } if (!atChoices) { sfx('keys'); setShown(shown + 1); } };
   const choose = c => {
     sfx('choice');
     // c.res(G): legacy reaction tuples; c.re: reaction lines in the shared shape (see reLines in ui.jsx)
@@ -119,7 +119,7 @@ function Budget({ G, sc, act, close }) {
   const progT = Object.keys(SPEND).reduce((a, k) => a + f.spend[k], 0) * 3;
   const Step = ({ v, sub, onMinus, onPlus }) => <span class="step"><button class="btn small" onClick={onMinus}>−</button><b>{v}<i>{sub}</i></b><button class="btn small" onClick={onPlus}>+</button></span>;
   const ok = () => {
-    sfx('stamp');
+    sfx('stamp'); sfx('cash');
     const ch = [];
     for (const k of Object.keys(TAX)) if (tx[k] !== e.tax[k]) ch.push(`${TAX[k].n.split(',')[0].replace(/^(?!GST)\w/, c => c.toLowerCase())} ${tx[k] > e.tax[k] ? 'raised' : 'cut'} to ${tx[k]}${TAX[k].u}`);
     for (const k of Object.keys(SPEND)) if ((b[k] || 0) !== (G.budget[k] || 0)) ch.push(`${SPEND[k].n.toLowerCase()} ${(b[k] || 0) > (G.budget[k] || 0) ? 'up' : 'down'}`);

@@ -34,7 +34,7 @@ function Codex() {
 
 /* ---------- top bar & nav ---------- */
 function TopBar({ G, onMenu }) {
-  const ti = turnInfo(Math.min(G.turn, 15));
+  const ti = turnInfo(Math.min(G.turn, G.term === 2 ? 30 : 15));
   const appr = E.approval(G), gs = E.govSeats(G);
   const M = ({ l, v, cls }) => <div class={'metric ' + (cls || '')}><span>{l}</span><b>{v}</b></div>;
   return <header class="top">
@@ -72,7 +72,7 @@ function Desk({ G, open, act }) {
         {done && <span class="stamp">Done</span>}
       </button>;
     })}</div>
-    <div class="deskfoot"><button class="btn primary" disabled={!E.canEnd(G)} onClick={() => { sfx('stamp'); act(g => E.endSession(g)); }}>{G.turn >= 15 ? 'Call the general election' : 'Close the session'}</button></div>
+    <div class="deskfoot"><button class="btn primary" disabled={!E.canEnd(G)} onClick={() => { sfx('stamp'); act(g => E.endSession(g)); }}>{G.turn % 15 === 0 ? 'Call the general election' : 'Close the session'}</button></div>
   </div>;
 }
 
@@ -130,7 +130,7 @@ function Memo({ G, sc, act, close }) {
 }
 
 /* ---------- cabinet formation ---------- */
-function Cabinet({ G, act, close }) {
+function Cabinet({ G, sc, act, close }) {
   const [pick, setPick] = useState({ fin: null, home: null, ext: null, def: null, agri: null });
   const [ports, setPorts] = useState(true);
   const ready = Object.values(pick).every(Boolean);
@@ -146,7 +146,7 @@ function Cabinet({ G, act, close }) {
       E.applyFx(g, ports ? 'tr.dsk+12 old-3 @elango+10' : 'tr.dsk-15 @elango-15');
       E.addNews(g, 'Kashyap names his cabinet', `${E.charName(pick.fin)} at Finance, ${E.charName(pick.home)} at Home. ${ports ? 'The DSK gets Shipping.' : 'The DSK was left out of the big ministries.'}`, 4);
       E.log(g, 'Cabinet sworn in.');
-      g.done.push('cabinet');
+      g.done.push(sc?.id || 'cabinet');
     });
     close();
   };
@@ -416,7 +416,7 @@ function Herald({ G, show }) {
 }
 function Archive({ G }) {
   return <div class="archive cols2">
-    <div><div class="kicker">Chronicle</div><div class="chron">{[...G.log].reverse().map(l => <p><span class="muted">{turnInfo(Math.min(l.t, 15)).label}</span> {l.s}</p>)}</div></div>
+    <div><div class="kicker">Chronicle</div><div class="chron">{[...G.log].reverse().map(l => <p><span class="muted">{turnInfo(Math.min(l.t, 30)).label}</span> {l.s}</p>)}</div></div>
     <div><div class="kicker">Terms</div>{Object.entries(CODEX).map(([k, v]) => <p class="cdx"><b>{k}</b> {v}</p>)}</div>
   </div>;
 }
@@ -511,7 +511,7 @@ export function App() {
   return <div class="game">
     <TopBar G={G} onMenu={() => setMenu(true)} />
     <div class="main"><nav class="nav">{tabs.map(([k, l]) => <button class={tab === k ? 'on' : ''} onClick={() => { sfx('click'); setTab(k); }}>{l}{k === 'desk' && pend ? <i>{pend}</i> : null}</button>)}</nav><section class="view">{view}</section></div>
-    {sc && (MK ? h(MK, { G, sc, act, close }) : sc.kind === 'story' ? <Dialogue G={G} sc={sc} act={act} close={close} /> : sc.kind === 'memo' ? <Memo G={G} sc={sc} act={act} close={close} /> : sc.kind === 'cabinet' ? <Cabinet G={G} act={act} close={close} /> : sc.kind === 'budget' ? <Budget G={G} sc={sc} act={act} close={close} /> : sc.kind === 'poll' ? <Poll G={G} sc={sc} act={act} close={close} /> : sc.kind === 'noconf' ? <NoConf G={G} sc={sc} act={act} close={close} /> : sc.kind === 'challenge' ? <Challenge G={G} sc={sc} act={act} close={close} /> : sc.kind === 'alliance' ? <Alliance G={G} sc={sc} act={act} close={close} /> : null)}
+    {sc && (MK ? h(MK, { G, sc, act, close }) : sc.kind === 'story' ? <Dialogue G={G} sc={sc} act={act} close={close} /> : sc.kind === 'memo' ? <Memo G={G} sc={sc} act={act} close={close} /> : sc.kind === 'cabinet' ? <Cabinet G={G} sc={sc} act={act} close={close} /> : sc.kind === 'budget' ? <Budget G={G} sc={sc} act={act} close={close} /> : sc.kind === 'poll' ? <Poll G={G} sc={sc} act={act} close={close} /> : sc.kind === 'noconf' ? <NoConf G={G} sc={sc} act={act} close={close} /> : sc.kind === 'challenge' ? <Challenge G={G} sc={sc} act={act} close={close} /> : sc.kind === 'alliance' ? <Alliance G={G} sc={sc} act={act} close={close} /> : null)}
     {vote && <Vote G={G} bill={vote} act={act} close={() => setVote(null)} />}
     {G.phase === 'paper' && <Paper p={G.papers[G.papers.length - 1]} onClose={() => { setTab('desk'); act(g => { g.phase = 'desk'; }); }} />}
     {paper && <Paper p={paper} onClose={() => setPaper(null)} label="Close" />}

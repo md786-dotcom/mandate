@@ -4,6 +4,7 @@ import { register } from './registry.js';
 import { PARTIES, PORDER, CHARS, STATES, SORDER, turnInfo } from './world.js';
 import { Hints, Portrait, Hemicycle, E, sfx, showTerm } from './ui.jsx';
 import * as P from './parl.js';
+import { useMood } from './music.js';
 import css from './parl.css';
 
 { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }
@@ -87,7 +88,7 @@ function ParlTab({ G, act }) {
       {(open.length > 0 || past.length > 0) && <div class="pv-obls">
         <div class="kicker">Promises you owe</div>
         {open.map(o => <div class="obl"><Portrait id={o.who} /><span><b>{P.nameOf(o.k)} · {o.short}</b><em class={o.due <= G.turn ? 'bad' : ''}>{o.kind === 'oppose' ? 'Until' : 'By'} {o.by}{o.due <= G.turn ? ' (this session)' : ''}</em></span>
-          {P.canDeliver(o) && <button class="btn small" disabled={o.kind === 'grant' && G.m.treas < o.amt - 3} onClick={() => { sfx('stamp'); act(g => P.deliver(g, g.parl.obl.find(x => x.id === o.id))); }}>{o.kind === 'grant' ? `Release \u20b9${o.amt}` : 'Appoint'}</button>}</div>)}
+          {P.canDeliver(o) && <button class="btn small" disabled={o.kind === 'grant' && G.m.treas < o.amt - 3} onClick={() => { sfx(o.kind === 'grant' ? 'cash' : 'stamp'); act(g => P.deliver(g, g.parl.obl.find(x => x.id === o.id))); }}>{o.kind === 'grant' ? `Release \u20b9${o.amt}` : 'Appoint'}</button>}</div>)}
         {!open.length && <p class="muted small">None outstanding.</p>}
         {past.map(o => <div class="obl past"><span><b>{P.nameOf(o.k)} · {o.short}</b><em class={o.st === 'kept' ? 'good' : 'bad'}>{o.st === 'kept' ? 'Kept' : 'Broken'}</em></span></div>)}
       </div>}
@@ -169,12 +170,12 @@ function Division({ G, bill, t, house, deals, fast, onDone, children }) {
   const ay = sum('a'), no = sum('b'), ab = sum('c');
   const numbers = bill.amend ? t.ay >= Math.ceil((t.ay + t.no) * 2 / 3) && t.ay > t.total / 2 : t.ay > t.no;
   const step = () => {
-    if (ph === 'call') { sfx('bell'); setPh('roll'); return; }
+    if (ph === 'call') { sfx('gavel'); setPh('roll'); return; }
     if (ph !== 'roll') return;
-    if (i < ents.length) { sfx('click'); setI(i + 1); if (i + 1 >= ents.length) setPh('count'); }
+    if (i < ents.length) { sfx('tally'); setI(i + 1); if (i + 1 >= ents.length) setPh('count'); }
   };
   const skip = () => { setI(ents.length); setPh('count'); };
-  useEffect(() => { if (ph === 'count') { const k = setTimeout(() => { sfx(t.pass ? 'pass' : 'fail'); setPh('verdict'); }, 1100); return () => clearTimeout(k); } }, [ph]);
+  useEffect(() => { if (ph === 'count') { const k = setTimeout(() => { sfx(t.pass ? 'pass' : 'fail'); sfx('gavel'); sfx(numbers ? 'cheer' : 'murmur'); setPh('verdict'); }, 1100); return () => clearTimeout(k); } }, [ph]);
   useEffect(() => { if (auto && (ph === 'roll' || ph === 'call')) { const k = setTimeout(step, ph === 'call' ? 900 : fast ? 420 : 750); return () => clearTimeout(k); } }, [auto, ph, i]);
   useEffect(() => { if (ref.current) ref.current.scrollTop = 1e6; }, [i, ph]);
   const motion = bill.amend ? 'Amendment' : 'Bill';
@@ -212,6 +213,7 @@ function Division({ G, bill, t, house, deals, fast, onDone, children }) {
 
 /* ---------- the bill, from lobbying to the statute book ---------- */
 function BillSheet({ G, bill, act, close }) {
+  useMood('parliament');
   const [deals, setDeals] = useState({});
   const [stage, setStage] = useState('lobby');
   const [met, setMet] = useState([]);
@@ -225,7 +227,7 @@ function BillSheet({ G, bill, act, close }) {
   const kicker = `${bill.amend ? 'Constitutional amendment' : bill.money ? 'Money bill' : 'Bill'} · ${bill.amend ? 'Constitution of Avanti' : bill.min || 'Law'}`;
 
   const openMeet = k => {
-    sfx('page');
+    sfx('door');
     act(g => E.applyFx(g, `pc-${P.MEET_PC}`));
     const t = tg.find(x => x.k === k);
     const dm = P.demandFor(G, k, bill);
@@ -239,7 +241,7 @@ function BillSheet({ G, bill, act, close }) {
     const r = E.tally(G, bill, 'ls', d).rows.find(x => x.p === k); return r ? POS[r.pos] : '';
   };
   const choose = how => {
-    sfx('choice');
+    sfx(how === 'trade' ? 'coin' : 'choice');
     const k = m.k, fac = P.isFac(k);
     const eff = P.effect(G, k, bill, how);
     const d = { ...deals, fac: { ...(deals.fac || {}) } };
@@ -264,6 +266,7 @@ function BillSheet({ G, bill, act, close }) {
   };
 
   const finish = (ok, note, r) => {
+    if (ok) sfx('seal');
     const short = P.bshort(bill);
     const hd = ok ? `Parliament passes the ${short} ${bill.amend ? 'Amendment' : 'Bill'}` : `Defeat for government on the ${short} ${bill.amend ? 'Amendment' : 'Bill'}`;
     const ld = ok ? `${bill.d} ${note}` : note;
@@ -334,7 +337,7 @@ function BillSheet({ G, bill, act, close }) {
             <button class="btn small" disabled={deals.whip || G.m.pc < 2} onClick={() => { sfx('click'); act(g => E.applyFx(g, 'pc-1')); setDeals({ ...deals, whip: 1 }); }}>{deals.whip ? 'Whip issued' : 'Three-line whip (1)'}</button></Row>
           {facs.map(t => <Row cls="fac" t={<span class="sw" />} name={P.nameOf(t.k)} seats="" rs="" pos={t.n ? `${t.n} abstain` : 'Loyal'}>{meetBtn(t)}</Row>)}
           {parts.map(t => <Row t={<span class="sw" style={{ background: PARTIES[t.k].col }} />} name={<>{PARTIES[t.k].short}{G.coalition.includes(t.k) ? '*' : ''}</>} seats={t.n} rs={rsr(t.k)} pos={t.pos}>{meetBtn(t)}</Row>)}
-          {oth && <Row t={<span class="sw" style={{ background: PARTIES.oth.col }} />} name="IND" seats={oth.n} rs={rsr('oth')} pos="split"><button class="btn small" disabled={(deals.oth || 0) >= 2 || G.m.treas < -6} onClick={() => { sfx('click'); act(g => E.applyFx(g, 'treas-0.3')); setDeals({ ...deals, oth: (deals.oth || 0) + 1 }); }}>{(deals.oth || 0) >= 2 ? 'Bought' : 'Buy votes \u20b90.3'}</button></Row>}
+          {oth && <Row t={<span class="sw" style={{ background: PARTIES.oth.col }} />} name="IND" seats={oth.n} rs={rsr('oth')} pos="split"><button class="btn small" disabled={(deals.oth || 0) >= 2 || G.m.treas < -6} onClick={() => { sfx('coin'); act(g => E.applyFx(g, 'treas-0.3')); setDeals({ ...deals, oth: (deals.oth || 0) + 1 }); }}>{(deals.oth || 0) >= 2 ? 'Bought' : 'Buy votes \u20b90.3'}</button></Row>}
           {rsT.rows.find(r => r.p === 'nom') && !rsT.skip && <Row t={<span class="sw" style={{ background: PARTIES.nom.col }} />} name="NOM" seats="" rs={rsr('nom')} pos="for" />}
         </div>
         {trades.length > 0 && <div class="pv-tr">If they vote aye, you will owe: {trades.map(x => `${P.nameOf(x.k)} (${x.dm.short})`).join(', ')}.</div>}
@@ -342,7 +345,7 @@ function BillSheet({ G, bill, act, close }) {
     </div>;
     body = <>{body}<div class="sfoot"><button class="btn ghost" onClick={close}>Withdraw</button><button class="btn" disabled={deals.amended} onClick={() => { sfx('click'); setDeals({ ...deals, amended: 1 }); }}>{deals.amended ? 'Bill watered down' : 'Water down the bill'}</button><button class="btn primary" disabled={G.m.pc < 1} onClick={callDivision}>{G.m.pc < 1 ? 'No capital left to call a vote' : 'Call the division'}</button></div></>;
   } else if (stage === 'meet') {
-    body = <Meeting G={G} bill={bill} deals={deals} m={{ ...m, next: () => { sfx('click'); setM({ ...m, shown: m.shown + 1 }); } }} choose={choose} leave={() => { sfx('page'); setM(null); setStage('lobby'); }} />;
+    body = <Meeting G={G} bill={bill} deals={deals} m={{ ...m, next: () => { sfx('keys'); setM({ ...m, shown: m.shown + 1 }); } }} choose={choose} leave={() => { sfx('page'); setM(null); setStage('lobby'); }} />;
   } else if (stage === 'ls') body = <Division key="ls" G={G} bill={bill} t={res.ls} house="ls" deals={deals} onDone={afterLS} />;
   else if (stage === 'rs') body = <Division key="rs" G={G} bill={bill} t={res.rs} house="rs" deals={deals} fast onDone={afterRS} />;
   else if (stage === 'joint') body = <Division key="joint" G={G} bill={bill} t={res.joint} house="joint" deals={deals} fast onDone={afterJoint} />;
@@ -359,7 +362,7 @@ function Card({ who, title, text, next, go, children }) {
 }
 function States({ G, rat, go }) {
   const [n, setN] = useState(0);
-  useEffect(() => { if (n < SORDER.length) { const k = setTimeout(() => { sfx('click'); setN(n + 1); }, 260); return () => clearTimeout(k); } }, [n]);
+  useEffect(() => { if (n < SORDER.length) { const k = setTimeout(() => { sfx('tally'); setN(n + 1); }, 260); return () => clearTimeout(k); } }, [n]);
   const shown = SORDER.slice(0, n), yes = shown.filter(s => rat.yes.includes(s)).length;
   return <div class="pv-card"><div><b>Ratification by the states</b><p class="muted small">Seven of thirteen state assemblies must ratify. {yes} so far.</p>
     <div class="pv-states">{SORDER.map((s, i) => <span class={i < n ? (rat.yes.includes(s) ? 'y' : 'n') : ''}><i style={{ background: PARTIES[G.gov[s]].col }} />{STATES[s].name}</span>)}</div>

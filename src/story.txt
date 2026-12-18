@@ -1,0 +1,530 @@
+=== oath
+turn: 1
+bg: hall
+title: The Oath
+place: Rashtrapati Bhavan, Indrapur
+---
+: June 2030. Under the great dome, two hundred guests fall silent.
+@bose: Arvind Kashyap, do you swear to bear true faith and allegiance to the Constitution of Avanti?
+: You swear. In the front row, Bhagwati Prasad Dubey waits for the cameras before he claps.
+@bose: Then it is done, Prime Minister. May the [Lok Sabha] be kinder to you than it was to your predecessor.
+@neha: The car is waiting, sir. The nation wants a first sentence.
+* "This government belongs to every Avanti." | stab+2 min+4 farm+1
+  news: Kashyap sworn in, promises "a government for every Avanti" | The new Prime Minister struck a note of unity in his first remarks outside Rashtrapati Bhavan.
+* "The age of the middlemen is over." | ref+6 old-6 mid+4 youth+3 +reform_tone
+  news: New PM declares war on "middlemen" | Senior JPP leaders were seen exchanging glances as Kashyap promised to clean up Indrapur.
+* "We will finish what our party began." | old+6 ref-3 +continuity
+  news: Kashyap pledges continuity as he takes oath | The new Prime Minister paid tribute to party elders and promised no sudden turns.
+
+=== dubey1
+turn: 1
+bg: office
+title: The Kingmaker
+place: Prime Minister's Office
+---
+@dubey: Congratulations, Arvind-ji. You were not the obvious choice. You were the safe one. Remember the difference.
+@dubey: Two hundred and thirty-eight seats. Thirty-four short. Elango and Mahender will want their price, and I have told them you are generous.
+* "I set the price, Dubey-ji. Not you." | old-8 ref+3 @dubey-15 +defied_dubey
+* "What exactly did you promise them?" | -> promised
+* "Your counsel is valued. We'll talk after the cabinet." | old+4 @dubey+10
+--- promised
+@dubey: Agriculture for the farmers. Shipping for the south. And for me, nothing. A party president needs nothing. Only to be consulted.
+* "You will be consulted." | old+5 @dubey+10 +consult_dubey
+* "Consulted. Not obeyed." | old-4 ref+2 @dubey-5
+
+=== cabinet
+turn: 1
+kind: cabinet
+bg: office
+title: Forming the Cabinet
+
+=== speaker
+turn: 1
+kind: memo
+title: Election of the Speaker
+place: From: Parliamentary Affairs
+---
+: The new [Lok Sabha] must elect a Speaker. The DSK wants the chair as a sign of respect. The Old Guard wants one of its own.
+* Back a JPP veteran | old+4 tr.dsk-5
+* Offer the chair to the DSK | tr.dsk+10 old-3
+* Offer it to the opposition, as tradition once did | free+3 old-2 @shekhawat+10 @ghosh+10
+
+=== him1
+turn: 1
+bg: mountain
+title: Curfew in Himavat
+place: Kherpa, Himavat
+---
+@home: Prime Minister, three protesters were shot dead at a police post in Kherpa yesterday. The valley has shut down. The [HPF] wants a judicial inquiry.
+?home=thakur @thakur: My advice: extend the curfew and send two more battalions. Weakness invites stones.
+?home=fatima @fatima: My advice: lift the curfew and order an inquiry today. Every hour of silence recruits for the insurgents.
+?home=yadav @yadav: Whatever we do, do it fast. Nation First is already calling it an uprising.
+* Lift the curfew. Announce a judicial inquiry. | him-10 stab-2 min+4 old-3 @dawa+15 +him_soft
+  news: PM orders judicial inquiry into Kherpa firing | The curfew in Himavat was lifted overnight. HPF leader Dawa Lhamo called it "a beginning".
+* Extend the curfew. Order first, then talks. | him+5 stab+2 old+3 min-3 @dawa-10 +him_hard
+  news: Curfew extended in Himavat as Centre sends reinforcements | The government said order would be restored "before any conversation".
+* Send in the army. | him+15 stab+3 free-4 min-6 old+4 @dawa-25 @grewal+10 +him_hard +him_army
+  news: Army deployed in Himavat | Troops took over the valley's main roads. Human-rights groups called it "a dangerous escalation".
+
+=== mehra1
+turn: 2
+bg: dinner
+title: Dinner at Sea View
+place: Mehra House, Saagarpur
+---
+: The Mehra Group's private dining room overlooks the harbour. Your son Kabir is already seated.
+@mehra: Prime Minister. Kabir has been explaining logistics to me. He is very good.
+@kabir: Papa, Siddharth-ji's ports plan is brilliant. Twelve ports, private operators, world-class in five years.
+@mehra: The country needs it. My group could run four of them. Perhaps Kabir's company writes the software.
+* "Draft a ports bill. Open bidding, no favourites." | biz+3 @mehra+5 +mehra_ports
+* "Draft it. And Kabir stays out of it." | biz+2 @mehra-5 @kabir-15 +mehra_ports +kabir_out
+* "Draft it. Kabir knows the business." | biz+3 old+2 @mehra+15 @kabir+15 +mehra_ports +kabir_in
+* "The ports stay public. Thank you for dinner." | biz-4 work+2 pop+2 @mehra-20
+
+=== nandini1
+turn: 2
+bg: home
+title: Dal and Rice
+place: Panchavati, the Prime Minister's residence
+---
+@nandini: You missed Amma's birthday. You have missed everything since June.
+@nandini: Zoya Mirza called me. The Herald wants to know if you'll keep your campaign promise. No new censorship laws.
+* "Tell her yes. That is a promise." | free+2 @nandini+10 @zoya+10 +promise_press
+* "I'm sorry about your mother. I'll call her tonight." | @nandini+15
+* "I can't make promises to a newspaper." | @nandini-10 @zoya-5
+
+=== onion
+turn: 2
+kind: memo
+title: The Price of Onions
+place: From: Consumer Affairs
+---
+: Onion prices have tripled in a month. Television shows housewives weeping in markets. Farmers are finally getting a good price.
+* Ban onion exports | mid+5 farm-6 inf-0.2 tr.ksd-5
+* Import onions from abroad | treas-0.2 mid+3 farm-2 inf-0.2
+* Let the market settle | farm+3 mid-5 ref+2
+
+=== budget3
+turn: 3
+kind: budget
+title: The Union Budget
+
+=== water1
+turn: 3
+bg: office
+title: The Tungara Waters
+place: Prime Minister's Office
+---
+@elango: Madhyadesh has built three new dams on the [Tungara]. In the delta, our paddy fields are cracking.
+@elango: The DSK did not give you twenty-four seats so the heartland could drink our river.
+@neha: Madhyadesh is RDP-ruled, sir. Their Chief Minister says the dams are legal. And it's an election year there.
+* "A tribunal will decide. Both states abide by it." | tr.dsk+5 stab+1 +tribunal
+  news: Centre to set up Tungara tribunal | Dakshina welcomed the move. Madhyadesh called it "interference dressed as justice".
+* "Order Madhyadesh to release water now." | tr.dsk+15 st.mad-3 farm+1 @elango+10 +water_order
+  news: PM orders Madhyadesh to open Tungara sluices | The RDP accused Kashyap of sacrificing the heartland to keep his coalition alive.
+* "This is between two states. The Centre stays out." | tr.dsk-15 st.mad+1 @elango-15
+  news: Centre washes its hands of Tungara dispute | Elango warned that the DSK's support "is not a permanent arrangement".
+
+=== cricket
+turn: 3
+kind: memo
+title: World Champions
+place: From: Sports Ministry
+---
+: Avanti has won the cricket World Cup in a last-ball finish. The team lands in Indrapur tomorrow.
+* Host the team at Panchavati, cameras and all | youth+4 mid+2
+* Announce a national holiday | youth+5 mid+3 biz-3 gdp-0.05
+* Send a message of congratulations |
+
+=== drought
+turn: 4
+bg: field
+title: The Monsoon Fails
+place: Marudesh
+---
+@agri: The rains are thirty-eight percent short. Panchnad, Marudesh and Madhyadesh are in drought. Farmers in Marudesh are selling their cattle.
+@mahender: There is only one answer. Waive their loans. All of them.
+@fin: A full waiver costs one and a half lakh crore. The bond markets will notice.
+* Waive all farm loans. | treas-1.5 farm+12 biz-4 pop+5 ref-4 tr.ksd+15 inf+0.3
+  news: Kashyap waives all farm loans | Farm leaders celebrated in Panchnad. Rating agencies said they were "monitoring the fiscal position".
+* Targeted relief for the worst districts. | treas-0.5 farm+5 tr.ksd+3
+  news: Drought relief package for 140 districts | The government chose a targeted package over a blanket waiver.
+* Insurance payouts only. No waiver. | farm-6 biz+2 ref+3 tr.ksd-15 +msp_demand
+  news: No loan waiver, says Centre | KSD leader Mahender Singh called the decision "a betrayal of the hands that feed Avanti".
+
+=== border1
+turn: 4
+bg: border
+title: Trouble at Lungpa Pass
+place: Northern Command, Himavat
+---
+@grewal: [Hanlong] troops have crossed the line at Lungpa Pass and dug in two kilometres on our side. Twenty tents. Two hundred men.
+@ext: Ambassador Wei calls it an exercise. Exercises don't usually pour concrete.
+@grewal: I can move a brigade up in four days. After that, the snow decides.
+* Move the brigade. Hold the line. | hl-15 stab+2 old+3 mid+3 @grewal+10 +border_hold
+  news: Avanti troops face Hanlong at Lungpa Pass | The government confirmed "mirror deployments" in the high passes.
+* Talk first. Quietly. | hl+5 old-3 +border_talks
+  news: Back-channel talks on Lungpa standoff | The opposition accused the government of "silence while our land is taken".
+* Ask the Concord for satellite intelligence. | cc+10 hl-10 +concord_intel
+  news: Concord shares satellite images of Lungpa incursion | Hanlong called the move "a provocation".
+
+=== prule
+turn: 4
+kind: memo
+title: Governor's Report: Purvanchal
+place: From: Governor of Purvanchal
+---
+: Twelve BNP legislators have defected to the RDP. The Governor reports that Savitri Bharti's government has lost its majority and recommends [President's Rule].
+* Impose President's Rule | old+3 stab+1 free-4 @savitri-30 +pr_pur
+* Order a floor test in the assembly | free+3 @savitri+10 @shekhawat-5
+* Do nothing and let the courts decide | free+1 @savitri+3
+
+=== farmers
+turn: 5
+if: farm_law
+bg: street
+title: Farmers at the Gates
+place: Singhu Border, Indrapur
+---
+: Twenty thousand tractors block the highways into Indrapur. The protest is in its fortieth day.
+@mahender: Repeal the farm law or the KSD leaves your government. I cannot stop my people. I will not.
+?home=thakur @thakur: Let me clear the highways. One night and it is over.
+?!home=thakur @home: They are peaceful, Prime Minister. For now.
+* Repeal the farm law. | farm+10 ref-8 biz-4 tr.ksd+20 -farm_law +farm_repealed
+  news: Government repeals farm law after 40-day siege | Farmers danced on their tractors. Reformists in the JPP called it "a surrender".
+* Offer a committee on a legal price guarantee. | farm+3 tr.ksd+5 +msp_demand
+  news: Talks with farmers, MSP committee announced | The farmers said they would stay on the highways until they saw a bill.
+* Clear the highways. | farm-12 stab-5 free-5 tr.ksd-30 @mahender-30 +farmers_crushed
+  news: Police clear farmer camps overnight; two dead | Water cannon and tear gas ended the forty-day protest. The KSD called an emergency meeting.
+
+=== msp1
+turn: 5
+if: !farm_law
+bg: field
+title: The Price of Wheat
+place: Grain market, Panchnad
+---
+@mahender: Wheat is selling below cost in every [mandi] in Panchnad. We need a legal [MSP]. Bring the bill or explain to my farmers why not.
+* "Bring me the bill." | tr.ksd+10 +msp_demand
+* "We can't afford it." | tr.ksd-15 farm-4 ref+2
+
+=== herald
+turn: 5
+if: mehra_ports
+bg: press
+title: The Herald's Story
+place: Offices of The Avanti Herald
+---
+@zoya: Tomorrow we publish. Kabir Kashyap's firm has been promised the software for four Mehra ports. I'm asking for your comment.
+?kabir_out @zoya: You told him to stay out, I hear. Then someone didn't listen.
+* "No comment." | mid-3 @zoya-5 +kabir_story
+  news: PM's son linked to Mehra ports deal | The Prime Minister's Office declined to comment on a Herald investigation.
+* "Publish it. If he broke rules, he answers for it." | mid+4 free+3 @kabir-20 @zoya+15 +kabir_story +kabir_exposed
+  news: "Publish it," says PM as Herald exposes son's ports deal | Kashyap said his son would face "the same law as everyone else".
+* "Hold the story. For the country's sake." | free-6 @zoya-30 +herald_pressured
+  news: Herald pulls investigation after "pressure from the top" | The paper ran a blank space on page one where the story should have been.
+
+=== smog
+turn: 5
+kind: memo
+title: The Air in Indrapur
+place: From: Environment Ministry
+---
+: The air quality index in the capital has crossed 600. Schools are closed. Doctors call it a public health emergency.
+* Ban construction and trucks for a month | youth+3 mid+3 biz-4 gdp-0.05
+* Order cloud seeding and wait for wind | treas-0.05
+* Blame stubble burning in Panchnad | mid+1 farm-3 tr.ksd-5
+
+=== budget6
+turn: 6
+kind: budget
+title: The Union Budget
+
+=== bank
+turn: 6
+bg: bank
+title: Run on Avanti Cooperative
+place: Reserve Bank of Avanti, Saagarpur
+---
+@iyer: Avanti Cooperative Bank has frozen withdrawals. Forty million depositors. Its largest borrower is the Mehra Group.
+@fin: If it falls, three more banks follow by Friday.
+@iyer: I can guarantee the deposits. I need the government to guarantee me.
+* Bail it out. Every depositor protected. | treas-1.2 mid+5 biz+3 @mehra+10 @iyer+5
+  news: Government rescues Avanti Cooperative | Queues outside branches melted away. Critics asked why Mehra's loans were covered too.
+* Protect small savers only. Mehra takes the losses. | treas-0.4 mid+2 biz-4 pop+4 @mehra-25 +mehra_hit
+  news: Small savers safe, big borrowers on their own | The Mehra Group's shares fell eighteen percent.
+* Nationalise the bank. | treas-0.8 biz-8 work+4 pop+5 ref-4 @mehra-20
+  news: Avanti Cooperative nationalised | The first bank nationalisation in forty years.
+
+=== dubey2
+turn: 6
+bg: office
+title: Dubey's Price
+place: JPP Headquarters
+---
+@dubey: Rajya Sabha nominations are due. My nephew Anuj has served the party faithfully.
+@dubey: And the ticket list for the coming polls. I have made some notes. You needn't read them.
+* "Anuj gets his seat." | old+8 ref-5 mid-2 @dubey+15
+* "The Reformists choose this time." | old-8 ref+8 @dubey-20 +dubey_snub
+* "Anuj gets a seat. The ticket list is mine." | pc-1 old+2 ref+2 @dubey-5
+
+=== steel
+turn: 6
+kind: memo
+title: Cheap Steel
+place: From: Commerce Ministry
+---
+: Hanlong steel is flooding Avanti's ports at prices below cost. Our mills in Dandakaranya are laying off workers.
+* Impose anti-dumping duties | hl-10 work+3 biz+2 inf+0.1
+* Allow it. Cheap steel builds roads. | biz+2 work-4 hl+5 inf-0.1
+
+=== attack
+turn: 7
+bg: night
+title: Night at Chandni Market
+place: Indrapur
+---
+: 21:40. A bomb at Chandni Market, in the heart of the capital. Thirty-one dead.
+@grewal: The bomber trained at a camp across the [Mehran] border. We know the camp. We can hit it tomorrow night.
+@ext: A strike invites a reply, and Mehran has missiles too. If we wait, the [Concord] will back sanctions.
+* Strike the camp. | mh-30 stab+4 old+5 mid+6 farm+4 min-3 @grewal+10 +strike
+  news: Avanti strikes terror camp across the border | Jets hit the camp before dawn. Mehran vowed "a response at a time of our choosing".
+* Sanctions and diplomacy. | mh-10 cc+15 old-5 mid-3 +diplomacy
+  news: Avanti and Concord announce sanctions on Mehran | Shekhawat called the response "a press release, not a policy".
+* Covert operations. No fingerprints. | mh-15 stab+2 free-2 +covert
+  news: Mystery explosions at Mehran camps | The government declined to comment.
+
+=== himtalks
+turn: 7
+if: him_soft
+bg: mountain
+title: Talks in Kherpa
+place: Kherpa, Himavat
+---
+@dawa: The inquiry named the officers. You kept your word, Prime Minister. That is rare in Indrapur.
+@dawa: Let us go further. An accord: Himavat's self-government written into the Constitution. Peace written into stone.
+* "Let's negotiate an accord." | him-10 @dawa+15 old-3 +him_talks
+  news: Centre opens autonomy talks with Himavat | The RDP called it "the first step to secession".
+* "Article 307 is enough. No more." | @dawa-10 old+2
+
+=== himburn
+turn: 7
+if: him_hard
+bg: mountain
+title: The Valley Burns
+place: Kherpa, Himavat
+---
+: Militants have attacked an army convoy near Kherpa. Nine soldiers are dead. The valley is under total shutdown.
+@grewal: We need powers to search without warrants. And the internet off, valley-wide.
+@dawa: Every soldier you send is another recruiting poster. Talk to us.
+* Give the army what it needs. | him+10 stab+2 free-5 min-4 @grewal+10 @dawa-15
+* Open talks, even now. | him-5 old-4 @dawa+15 +him_talks +him_soft
+
+=== oil
+turn: 7
+kind: memo
+title: Oil at 120 Dollars
+place: From: Petroleum Ministry
+---
+: War in the Gulf has sent crude to 120 dollars a barrel. Pump prices must rise or the treasury absorbs it.
+* Pass it on to consumers | inf+0.6 mid-5 farm-3
+* Absorb it | treas-0.6 inf+0.1
+
+=== judges
+turn: 8
+bg: court
+title: Four Judges
+place: Supreme Court of Avanti
+---
+: Four senior judges have held an unprecedented press conference. They say the Chief Justice sends sensitive cases to friendly benches.
+@cj: Prime Minister, I am told your Law Ministry has drafted an amendment on judicial appointments. I would advise against it.
+@neha: The RDP is calling it a constitutional crisis. Nation First is calling it a coup.
+* "The government respects the court. We stay out." | free+3 @cj+15
+* "The system is broken. We'll bring the appointments amendment." | old+3 @cj-20 +njac_push
+* Quietly back the four judges. | free+2 ref+3 @cj-30 +judges_backed
+
+=== interview
+turn: 8
+kind: memo
+title: Prime-Time Request
+place: From: Nation First TV
+---
+: Vikrant Oberoi wants a one-hour prime-time interview. The Herald has asked for one too.
+* Sit with Oberoi | mid+3 old+2 @oberoi+15 @zoya-5
+* Give it to the Herald | free+2 ref+2 @zoya+10 @oberoi-10
+* No interviews |
+
+=== budget9
+turn: 9
+kind: budget
+title: The Union Budget
+
+=== riots
+turn: 9
+bg: night
+title: Sitapur Burns
+place: Sitapur, Madhyadesh
+---
+: A procession took a new route past a disputed shrine. Clashes have spread to six districts. Nineteen dead.
+@home: The RDP state government is doing nothing. Their cadres are in the streets.
+@shekhawat: The Prime Minister blames us for his own failures. Madhyadesh will remember.
+* Send the army. Impose curfew. | stab+5 free-3 min+4 st.mad-2 @shekhawat-10 +riot_army
+  news: Army called out in Madhyadesh | Curfew in six districts. The violence ebbed by the third night.
+* Shut down the internet. Let the state handle it. | stab+2 free-6 min-4 +shutdown
+  news: Internet blackout as Sitapur burns | Rights groups counted it the longest shutdown of the year.
+* Go to Sitapur yourself. | pc-2 stab+3 min+6 mid+3 @shekhawat-5 +went_sitapur
+  news: Kashyap walks the burnt lanes of Sitapur | The Prime Minister met families from both communities, without television cameras.
+* Impose President's Rule on Madhyadesh. | stab+3 st.mad-5 free-4 old+2 @shekhawat-30 +pr_mad
+  news: President's Rule in Madhyadesh | The RDP called it "the murder of a mandate".
+
+=== aadhar
+turn: 9
+kind: memo
+title: One Card
+place: From: Food and Public Distribution
+---
+: Ration leakage costs a fifth of the food budget. Linking ration cards to biometric ID would stop it. It would also leave millions without food when the fingerprint scanner fails.
+* Link them | treas+0.2 free-3 farm-3 ref+2
+* Keep paper ration cards | farm+1
+
+=== emergency
+turn: 10
+bg: night
+title: The Midnight Proposal
+place: Panchavati, 23:50
+---
+: Dubey is waiting in your study. With him, a folder.
+@dubey: The opposition will move [no-confidence] next week. Mehra's channels call for your resignation. The streets are hot.
+?home=thakur @thakur: There is a constitutional way. Article 352. An [Emergency]. Six months. Elections postponed, troublemakers detained, newspapers... disciplined.
+?!home=thakur @dubey: There is a constitutional way. Article 352. An [Emergency]. Six months. Elections postponed, troublemakers detained.
+@neha: Sir. If you sign this, history will have a chapter with your name on it.
+* "Draft the proclamation." | free-30 stab+8 old+6 ref-15 @zoya-40 @nandini-20 +emergency
+  news: Emergency declared | "Temporary measures for national security," says government. This newspaper has been asked to submit its pages for approval.
+* "Never. Leave my house." | free+3 old-5 ref+5 @nandini+10 @dubey-15 +refused_emergency
+* "Not now. Keep it in the drawer." | old+2 +emergency_drawer
+
+=== tolls
+turn: 10
+kind: memo
+title: The Saagarpur Expressway
+place: From: Road Transport
+---
+: The Mehra Group has raised tolls on the Saagarpur expressway by forty percent. Truckers are threatening a strike.
+* Cap the tolls | work+3 mid+2 @mehra-10
+* Let the contract stand | biz+2 mid-3 @mehra+5
+
+=== kabir2
+turn: 11
+if: kabir_story
+bg: home
+title: Kabir
+place: Panchavati, 06:10
+---
+: The Enforcement Directorate is searching Mehra Group offices. Kabir is on the phone, crying.
+@kabir: Papa, they took my laptop. They say I'm co-accused. You can stop this. One call.
+@nandini: Arvind. He is our son.
+* Make the call. | free-5 mid-6 ref-6 @kabir+20 @nandini+10 +saved_kabir
+  news: Probe into PM's son quietly dropped | The officer leading the case was transferred to Saptagiri.
+* Get him a lawyer. The law takes its course. | mid+6 free+3 ref+5 @kabir-25 @nandini-15 +kabir_trial
+  news: PM's son questioned in Mehra case | Kashyap said: "In this house, there is one law."
+* Hand the case to an independent prosecutor. | pc-1 free+4 mid+3 @kabir-10 +kabir_trial
+  news: Special prosecutor named in Mehra case | The opposition welcomed the move, then asked why it took so long.
+
+=== kabir3
+turn: 11
+if: !kabir_story
+bg: home
+title: Kabir
+place: Panchavati
+---
+@kabir: Papa, the party in Konkan wants me to contest your old seat. They say the name is worth fifty thousand votes.
+@nandini: You know what people will say. Another dynasty.
+* "If they want you, contest." | old+3 ref-4 mid-2 @kabir+20 +dynasty
+* "Earn it first. Not this time." | ref+3 @kabir-10 @nandini+5
+
+=== belt
+turn: 11
+kind: memo
+title: The Silk Corridor
+place: From: External Affairs
+---
+: Hanlong invites Avanti to join its Silk Corridor: ports, railways and cheap loans. The Concord says joining would end its arms deals with us.
+* Join the corridor | hl+20 cc-20 gdp+0.1
+* Decline politely | hl-5 cc+5
+
+=== budget12
+turn: 12
+kind: budget
+title: The Union Budget
+
+=== alliance
+turn: 12
+kind: alliance
+bg: office
+title: Partners for the Election
+
+=== hanlongoffer
+turn: 13
+bg: dinner
+title: Ambassador Wei
+place: Hanlong Embassy, Indrapur
+---
+@wei: Hanlong would like to settle the Lungpa question. We withdraw to the old line. In return, Avanti stays out of the Concord's new naval pact.
+?border_hold @wei: Your brigade made its point. We admire firmness. It is expensive to keep admiring.
+* "Agreed." | hl+25 cc-20 stab+3 old-2 +hl_deal
+  news: Hanlong to pull back from Lungpa | Avanti will not join the Concord naval pact. The RDP called it "land for silence".
+* "Our alliances are not for sale." | hl-10 cc+15 old+3
+  news: Avanti rejects Hanlong offer | The standoff at Lungpa enters its fourth winter.
+* "Withdraw first. Then we talk." | hl-5 cc+5
+
+=== manifesto
+turn: 13
+bg: office
+title: The Manifesto
+place: JPP War Room
+---
+@neha: The manifesto committee needs one big idea. Not ten. One.
+@dubey: Give the people something they can hold in their hands.
+* Welfare: "Every family, a floor." | farm+5 work+5 pop+5 biz-3 +m_welfare
+* Growth: "Ten million jobs." | biz+4 mid+4 youth+5 ref+4 +m_growth
+* Nation: "A strong Avanti." | old+4 stab+2 mid+3 min-3 +m_nation
+* Clean government: "Nothing to hide." | mid+5 youth+4 old-5 free+2 +m_clean
+
+=== nandini2
+turn: 14
+bg: home
+title: After
+place: Panchavati, the garden
+---
+@nandini: When this is over, win or lose, I want to go back to Saagarpur. I want to sing again. Will you come?
+* "Win or lose, we go home." | @nandini+20 +promised_home
+* "If we win, I can't. You know that." | @nandini-10
+* "Let's talk after the count." |
+
+=== dubey3
+turn: 14
+bg: office
+title: The Last Gambit
+place: JPP Headquarters
+---
+@dubey: Arvind-ji, the surveys are not kind. The party is asking whether a new face would serve us better in the campaign.
+?dubey_snub @dubey: You have not always listened to me. This time, perhaps.
+* "Then let the party choose. In public." | pc-2 old-6 ref+5 mid+3
+* "Name your price, Dubey-ji." | old+8 ref-6 @dubey+15 +dubey_deal
+* "Make him Governor of Saptagiri. With honour." | pc-3 old-10 ref+6 +dubey_retired
+
+=== exitpoll
+turn: 14
+kind: memo
+title: The Final Opinion Poll
+place: From: JPP Research Cell
+---
+: The last poll before the campaign. Party workers ask for a slogan for the posters.
+* "Once more, for Avanti." | old+2
+* "The work has only begun." | ref+2
+* "Your government, your family." | pop+2
+
+=== budget15
+turn: 15
+kind: budget
+title: The Interim Budget

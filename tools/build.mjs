@@ -1,0 +1,15 @@
+import * as esb from 'esbuild';
+import fs from 'fs'; import zlib from 'zlib'; import crypto from 'crypto';
+const debug = process.argv.includes('--debug');
+const r = await esb.build({ entryPoints: ['src/main.jsx'], bundle: true, minify: true, format: 'esm', write: false, jsxFactory: 'h', jsxFragment: 'Fragment', loader: { '.txt': 'text', '.css': 'text' }, define: { DEBUG: debug ? 'true' : 'false' }, target: 'es2020' });
+let js = r.outputFiles[0].text;
+if (debug) js += '\n';
+const gz = zlib.gzipSync(Buffer.from(js), { level: 9 });
+const hash = crypto.createHash('sha1').update(gz).digest('hex').slice(0, 8);
+fs.rmSync('site', { recursive: true, force: true }); fs.mkdirSync('site');
+const P = 12000, n = Math.ceil(gz.length / P);
+for (let k = 0; k < n; k++) fs.writeFileSync(`site/m-${hash}-${k}.bin`, gz.subarray(k * P, (k + 1) * P));
+const tpl = fs.readFileSync('tools/index.tpl.html', 'utf8').replace('__H__', `m-${hash}`).replace('__N__', n);
+fs.writeFileSync('site/index.html', tpl);
+fs.copyFileSync('tools/icon.svg', 'site/icon.svg'); fs.copyFileSync('tools/manifest.webmanifest', 'site/manifest.webmanifest');
+console.log('js', js.length, 'gz', gz.length, 'pieces', n, 'hash', hash);

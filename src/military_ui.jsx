@@ -1,7 +1,7 @@
 import { h, Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { CHARS, MINISTRIES, turnInfo } from './world.js';
-import { register } from './registry.js';
+import { register, MODS } from './registry.js';
 import { Portrait, SceneBg, Bar, money, sfx, E, showTerm } from './ui.jsx';
 import * as M from './military.js';
 import css from './military.css';
@@ -67,6 +67,7 @@ function DefenceTab({ G, act }) {
       <Row l={<>Himavat unrest <span class="muted">· {D.dep.him ? 'Army deployed' : 'Police only'}</span></>} v={G.m.him} col={tcol(G.m.him)} n={Math.round(G.m.him)} />
       {D.mob > 0 && <Row l="Mobilisation in force" n={`${D.mob} session${D.mob > 1 ? 's' : ''}`} cls="warn" />}
       <p class="muted small">A threat above 60 brings a crisis to your desk. Its outcome rides on the readiness of the service that has to fight it.</p>
+      {(() => { const WP = MODS.find(m => m.defPanel)?.defPanel; return WP ? h(WP, { G, act }) : null; })()}
       <div class="kicker">Civil-military relations</div>
       <div class="mchief"><Portrait id={chief} /><div><b>{CHARS[chief].n}</b><span class="muted small">Chief of Army Staff. {CHIEFS[chief].d}</span>
         <Row l="Army's trust in the government" v={D.civ} col={D.civ < 40 ? '#c0604f' : undefined} n={Math.round(D.civ)} />

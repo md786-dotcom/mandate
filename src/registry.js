@@ -14,6 +14,8 @@
 //  epilogue(G, lines, res)       - may push lines onto the ending's epilogue
 //  election(G, out, campaign)    - may edit the general election result (outcome, note) after it is counted
 //  endingEdit(G, res, e)         - may edit the ending {title, sub, lines}
+//  topTag(G) -> {t, cls}         - a tag beside the session name in the top bar (first module to return one wins)
+//  deskTop: Component            - rendered above the desk folders, props {G, open, act}
 //  mood(G, ui) -> string       - background music mood to force (see music.js MOODS); ui = {scene, vote, paper, tab}
 //  seatPower(G, st) -> number    - seat formula exponent for projectLS (3 = first-past-the-post, ~1 = proportional); 0/undefined = no change
 export const MODS = [];

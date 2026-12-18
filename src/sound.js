@@ -63,11 +63,11 @@ const S = {
 };
 export const sfx = name => { if (!on) return; try { S[name]?.(); } catch {} };
 // what you hear as a scene opens, from its background, id and opening lines
-const CRISIS = /^(mil_(lungpa|missile|naval|ambush|coup|warn)|attack|riots|emergency|himburn|border1|rfx_protest|floods|dam|mehran2)/;
+const CRISIS = /^(mil_(lungpa|missile|naval|ambush|coup|warn)|attack|riots|emergency|himburn|border1|rfx_protest|floods|dam|mehran2|war_((hl|mh)[123]|open|emerg))/;
 export const sceneSfx = sc => {
   if (!sc) return;
   const first = (sc.nodes?.start?.lines || []).slice(0, 2).map(l => l.text).join(' ');
-  if (CRISIS.test(sc.id || '')) sfx(sc.id === 'mil_coup' ? 'heart' : 'hit');
+  if (CRISIS.test(sc.id || '')) sfx(/^(mil_coup|war_(open|hl3|mh3))$/.test(sc.id) ? 'heart' : 'hit');
   else if (sc.bg === 'press') sfx('shutter');
   else if (sc.bg === 'parl') sfx('gavel');
   else if (sc.bg === 'street' || sc.bg === 'field') sfx('murmur');

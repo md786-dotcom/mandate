@@ -1,0 +1,37 @@
+/* ---- war module ---- */
+.wpanel{margin:.5em 0 .3em}
+.wpanel .kicker .term{margin-left:.3em}
+.wrisk .mrow{flex-wrap:nowrap}.wrisk .mrow .bar{width:5em;flex:none}
+.wrisk .mrow b.bad{color:var(--bad)}
+.wlad{color:#d9a35a;font-size:.9em}
+.wopts{padding:.15em .55em;font-size:.68em;flex:none}
+.wdrv{margin:.1em 0 .45em;line-height:1.35}
+.watwar{border:1px solid #5a2f28;background:#1d1412;padding:.4em .6em;margin:.2em 0 .5em}
+.watwar>b{color:#e0907f;font-family:var(--serif)}
+.watwar .mrow b{min-width:7em}
+.wctl{position:relative;display:inline-block;width:5.5em;height:.42em;background:#2b2a27;vertical-align:middle;flex:none}
+.wctl .mid{position:absolute;left:50%;top:-.15em;bottom:-.15em;width:1px;background:#8a8270}
+.wctl .fill{position:absolute;top:0;bottom:0}.wctl .fill.up{background:var(--good)}.wctl .fill.down{background:var(--bad)}
+/* council */
+.wcouncil .shead .portrait{width:3.6em;height:4.3em}
+.wcouncil h2{margin:.05em 0}
+.wstats{display:grid;grid-template-columns:repeat(4,1fr);gap:.3em .9em;margin:.4em 0 .5em;padding:.35em .5em;background:#111214;border:1px solid #24231f}
+.wstats>div{display:flex;flex-direction:column;gap:.1em;font-size:.72em;min-width:0}
+.wstats span{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.86em}
+.wstats .bar{width:100%}.wstats b{font-weight:600}
+.wgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:1em;align-items:start}
+.wfronts.dim{opacity:.45}
+.wfront{border:1px solid #2e2d29;background:#17181b;padding:.4em .6em;margin-bottom:.4em}
+.wf-t{display:flex;align-items:center;gap:.5em}.wf-t b{font-family:var(--serif);font-size:.95em;flex:1}
+.wcw{font-size:.7em;color:var(--muted);min-width:6.5em;text-align:right}
+.wfd{display:block;margin:.05em 0 .3em}
+.wfront .seg{margin:0 0 .2em}.wside .seg{margin:0 0 .25em}
+.wodds{font-size:.7em;color:var(--muted)}.wodds.good{color:var(--good)}.wodds.bad{color:var(--bad)}
+.wside .kicker{margin-top:.2em}
+.wside .meff{display:block;margin:0 0 .4em}
+.woffer{display:flex;gap:.6em;align-items:flex-start;border-left:3px solid var(--accent);background:#1c1a15;padding:.35em .5em;margin-bottom:.35em}
+.woffer .portrait{width:2.6em;height:3.1em;flex:none;background:#202126}.woffer p{margin:0;font-family:var(--serif);font-size:.86em}
+.wres .wlog{max-height:52vh;min-height:8em;border:1px solid #24231f;background:#111214;padding:.6em .9em}
+.wwar{border-color:#8a3a30;color:#e0907f}
+@media (max-height:480px){.wgrid{gap:.7em}.wcouncil .shead p{display:none}.wfront{padding:.3em .5em;margin-bottom:.3em}.wfd{display:none}.wf-t{margin-bottom:.25em}.wstats{margin:.3em 0 .4em}}
+@media (max-width:700px){.wgrid{grid-template-columns:1fr}.wstats{grid-template-columns:1fr 1fr}}

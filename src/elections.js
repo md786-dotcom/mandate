@@ -102,6 +102,7 @@ export const elShares = (G, st, mods = {}) => {
   d += (G.m.stab - 55) * 0.03 + (G.m.gdp - 5.8) * 0.5 - Math.max(0, G.m.inf - 6) * 0.45;
   if (mods.general && G.flags.fell) d -= 2;
   if (mods.general && G.term === 2) d -= 4; // ten years in office: the voters are tired of you
+  for (const md of MODS) if (md.stateMod) d += md.stateMod(G, st) || 0; // e.g. your record on the state's live issues (states.js)
   d += mods.d || 0;
   const sh = E.stateShares(G, st, { extra: { [st]: d } });
   for (const p in mods.p || {}) sh[p] = Math.max(0.5, (sh[p] || 0) + mods.p[p]);
@@ -386,14 +387,16 @@ export const ISSUES = {
   justice: { t: 'Social justice', d: 'Quotas, dignity and a fair share for the backward castes.', bl: { min: 5, work: 4, mid: -4 } },
   security: { t: 'Security and the border', d: 'A firm hand with Mehran and Hanlong.', bl: { mid: 3, biz: 1, min: -4, farm: 1 }, k: G => G.foreign.mh < -30 || G.foreign.hl < -20 ? 1.2 : 0.7 },
   autonomy: { t: 'Autonomy and Article 307', d: 'Respect for the mountains\u2019 special status.', bl: { min: 6, farm: 2 }, k: G => G.flags.accord ? 1.4 : G.flags.repeal307 ? -1 : 0.8 },
+  faith: { t: 'Faith and tradition', d: 'Temples, festivals, and pride in the old ways.', bl: { mid: 4, biz: 2, farm: 2, min: -6 }, fx: 'ref-1' },
+  air: { t: 'Clean air', d: 'Shut the smoke stacks, clean the roads, plant the ridge.', bl: { mid: 6, youth: 5, biz: -2 } },
   roads: { t: 'Roads, power, rail', d: 'Show them the new highway.', bl: { biz: 3, farm: 3, mid: 2 }, k: G => 0.7 + (G.budget.inf || 0) * 0.3 }
 };
 export const STATE_ISSUES = {
   mad: ['farm', 'jobs', 'justice', 'order', 'water'], pur: ['jobs', 'justice', 'welfare', 'order', 'prices'], dak: ['pride', 'growth', 'jobs', 'water', 'prices'],
   kon: ['growth', 'prices', 'clean', 'roads', 'jobs'], gau: ['jobs', 'welfare', 'pride', 'order', 'clean'], dan: ['welfare', 'jobs', 'roads', 'order', 'justice'],
-  mar: ['water', 'security', 'farm', 'roads', 'jobs'], sau: ['growth', 'security', 'order', 'roads', 'clean'], pan: ['farm', 'water', 'jobs', 'security', 'prices'],
+  mar: ['water', 'security', 'farm', 'roads', 'jobs'], sau: ['growth', 'security', 'faith', 'order', 'roads', 'clean'], pan: ['farm', 'water', 'jobs', 'security', 'prices'],
   sam: ['jobs', 'welfare', 'clean', 'prices', 'pride'], sap: ['roads', 'autonomy', 'jobs', 'welfare', 'pride'], him: ['autonomy', 'jobs', 'security', 'roads', 'welfare'],
-  ind: ['clean', 'prices', 'order', 'jobs', 'roads']
+  ind: ['clean', 'air', 'prices', 'order', 'jobs', 'roads']
 };
 export const issueVal = (G, st, id) => { const I = ISSUES[id]; return r1(blocShift(st, I.bl) * (I.k ? I.k(G) : 1)); };
 
@@ -448,7 +451,7 @@ export const STATE_PREP = [
 const agendaItems = G => {
   const out = [];
   const next = STATE_POLLS[G.turn + 1] || [];
-  if (next.length && G.turn + 1 <= lastTurn(G)) out.push({ id: 'pollnote_' + G.turn, kind: 'pollnote', title: `Polls announced: ${next.map(s => STATES[s].name).join(' and ')}`, place: 'From the Election Commission', states: next, turn: G.turn });
+  if (next.length && G.turn + 1 <= lastTurn(G)) out.push({ id: 'pollnote_' + G.turn, kind: 'pollnote', title: `Elections in ${next.map(s => STATES[s].name).join(' and ')} next session`, place: 'From the Election Commission', states: next, turn: G.turn });
   if (G.term === 2 && G.turn === 16) out.push({ id: 'cabinet2', kind: 'cabinet', title: 'The Second Cabinet', place: 'Rashtrapati Sadan', turn: 16 });
   // second-term budgets come from the economy module (econ_ui.jsx agenda), one per Budget session
   if (G.turn === 27 && G.term === 2) out.push({ id: 'alliance2', kind: 'alliance', title: 'Partners for the Election', place: 'JPP War Room', turn: 27 });

@@ -217,7 +217,9 @@ export function Division({ G, bill, t, house, deals, fast, onDone, children, ent
 }
 
 /* ---------- the bill, from lobbying to the statute book ---------- */
-function BillSheet({ G, bill, act, close }) {
+// opts (used by the Union Budget's Finance Bill): {finish(g, ok, note, r) replaces the normal enactment, free: calling the
+// division costs nothing, noWithdraw, doneLabel}
+export function BillSheet({ G, bill, act, close, opts = {} }) {
   useMood('parliament');
   const [deals, setDeals] = useState({});
   const [stage, setStage] = useState('lobby');
@@ -275,7 +277,8 @@ function BillSheet({ G, bill, act, close }) {
     const short = P.bshort(bill);
     const hd = ok ? `Parliament passes the ${short} ${bill.amend ? 'Amendment' : 'Bill'}` : `Defeat for government on the ${short} ${bill.amend ? 'Amendment' : 'Bill'}`;
     const ld = ok ? `${bill.d} ${note}` : note;
-    act(g => {
+    if (opts.finish) act(g => { opts.finish(g, ok, note, r, deals); P.check(g, false); });
+    else act(g => {
       g.slots--; E.applyFx(g, 'pc-1');
       if (ok) { E.enact(g, bill, deals.amended); E.addNews(g, hd, ld, bill.amend ? 5 : 3); E.log(g, `Passed: ${bill.t}`); }
       else { g.failed.push(bill.id + g.turn); E.applyFx(g, 'pc-1'); E.addNews(g, hd, ld, 3); E.log(g, `Failed: ${bill.t}`); }
@@ -348,7 +351,7 @@ function BillSheet({ G, bill, act, close }) {
         {trades.length > 0 && <div class="pv-tr">If they vote aye, you will owe: {trades.map(x => `${P.nameOf(x.k)} (${x.dm.short})`).join(', ')}.</div>}
       </div>
     </div>;
-    body = <>{body}<div class="sfoot"><button class="btn ghost" onClick={close}>Withdraw</button><button class="btn" disabled={deals.amended} onClick={() => { sfx('click'); setDeals({ ...deals, amended: 1 }); }}>{deals.amended ? 'Bill watered down' : 'Water down the bill'}</button><button class="btn primary" disabled={G.m.pc < 1} onClick={callDivision}>{G.m.pc < 1 ? 'No capital left to call a vote' : 'Call the division'}</button></div></>;
+    body = <>{body}<div class="sfoot">{!opts.noWithdraw && <button class="btn ghost" onClick={close}>Withdraw</button>}<button class="btn" disabled={deals.amended} onClick={() => { sfx('click'); setDeals({ ...deals, amended: 1 }); }}>{deals.amended ? 'Bill watered down' : 'Water down the bill'}</button><button class="btn primary" disabled={!opts.free && G.m.pc < 1} onClick={callDivision}>{!opts.free && G.m.pc < 1 ? 'No capital left to call a vote' : 'Call the division'}</button></div></>;
   } else if (stage === 'meet') {
     body = <Meeting G={G} bill={bill} deals={deals} m={{ ...m, next: () => { sfx('keys'); setM({ ...m, shown: m.shown + 1 }); } }} choose={choose} leave={() => { sfx('page'); setM(null); setStage('lobby'); }} />;
   } else if (stage === 'ls') body = <Division key="ls" G={G} bill={bill} t={res.ls} house="ls" deals={deals} onDone={afterLS} />;
@@ -359,7 +362,7 @@ function BillSheet({ G, bill, act, close }) {
     <button class="btn ghost" onClick={() => finish(false, `The Rajya Sabha blocked it, ${res.rs.ay} to ${res.rs.no}.`, res)}>Let it die</button><button class="btn primary" disabled={G.m.pc < 2} onClick={joint}>Joint sitting (2 capital)</button></Card>;
   else if (stage === 'states') body = <States G={G} rat={res.rat} go={() => afterHouses(res)} />;
   else if (stage === 'court') body = <Card who="cj" title="The Supreme Court" text={res.court === 'upheld' ? '"Parliament may amend the Constitution. This amendment does not destroy it. The petitions are dismissed."' : '"Parliament may amend the Constitution. It may not destroy it. This amendment offends the basic structure and is struck down."'} next="Continue" go={() => afterHouses(res)} />;
-  else if (stage === 'done') body = <Done G={G} out={out} res={res} owed={res.owed || []} close={close} />;
+  else if (stage === 'done') body = <Done G={G} out={out} res={res} owed={res.owed || []} close={close} label={opts.doneLabel} />;
   return <div class="overlay"><div class={'sheet wide pv pv-' + stage}>{head}{body}</div></div>;
 }
 function Card({ who, title, text, next, go, children }) {
@@ -373,7 +376,7 @@ function States({ G, rat, go }) {
     <div class="pv-states">{SORDER.map((s, i) => <span class={i < n ? (rat.yes.includes(s) ? 'y' : 'n') : ''}><i style={{ background: PARTIES[G.gov[s]].col }} />{STATES[s].name}</span>)}</div>
     <div class="sfoot">{n < SORDER.length ? <button class="btn ghost" onClick={() => setN(SORDER.length)}>Skip</button> : <button class="btn primary" onClick={go}>{rat.ok ? `Ratified by ${rat.yes.length}. Continue` : `Only ${rat.yes.length}. Continue`}</button>}</div></div></div>;
 }
-function Done({ G, out, res, owed, close }) {
+function Done({ G, out, res, owed, close, label }) {
   const line = (l, t) => t && !t.skip && <span><b>{l}</b> {t.ay}–{t.no} <em class={t.pass ? 'good' : 'bad'}>{t.pass ? (t.ay > t.no ? 'carried' : 'delayed') : 'lost'}</em></span>;
   return <div class="pv-done">
     <div class="pv-dleft">
@@ -384,7 +387,7 @@ function Done({ G, out, res, owed, close }) {
       {owed.length > 0 && <p class="small pv-owed">You now owe: {owed.map(o => `${nm(o.who)} (${o.short}, ${o.kind === 'oppose' ? 'until' : 'by'} ${o.by})`).join('; ')}.</p>}
     </div>
     <div class="pv-rx">{out.rx.map(r => <div class="pv-q"><Portrait id={r.who} /><span><b>{nm(r.who)}</b><q>{r.text}</q></span></div>)}
-      <div class="sfoot"><button class="btn primary" onClick={close}>Back to Parliament</button></div></div>
+      <div class="sfoot"><button class="btn primary" onClick={close}>{label || 'Back to Parliament'}</button></div></div>
   </div>;
 }
 

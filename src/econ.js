@@ -1,6 +1,7 @@
 // Economy model for Mandate. State lives in G.econ; the base engine's G.m.gdp/inf/unemp/treas are driven from here.
 // All money is in lakh crore rupees (L Cr). GDP is annual and nominal; budget flows are per session (a third of a year).
 import * as E from './engine.js';
+import { MODS } from './registry.js';
 import { turnInfo, CHARS, CODEX, BLOCS } from './world.js';
 import { runTotal } from './military.js';
 
@@ -57,7 +58,7 @@ const DEF = () => ({
   fdi: 48, rupee: 92.0, depr: 0.3, res: 650, oil: 82, jobs: 40, pov: 18.5, bank: 62, cred: 70,
   tax: { inc: 30, corp: 25, gst: 18, fuel: 25 }, borrow: BORROW.def,
   mod: { mfg: 0, agri: 0, svc: 0, fdi: 0, inf: 0, jobs: 0, score: 0, rupee: 0 }, pot: 0, stim: 0, bias: 0,
-  ask: null, rain: 0, rainFail: 0, oilT: null, plan: {}, used: {}, ms: {}, hist: [], last: null, news: []
+  ask: null, items: [], sx: 61240, rain: 0, rainFail: 0, oilT: null, plan: {}, used: {}, ms: {}, hist: [], last: null, news: []
 });
 const clone = o => JSON.parse(JSON.stringify(o));
 export function init(G) {
@@ -93,6 +94,7 @@ export function fiscal(G, o = {}) {
   for (const id of [...G.laws, ...G.amends]) { const bl = E.billById(id); if (bl?.cost) laws += bl.cost * (G.flags['half_' + id] ? 0.5 : 1); }
   spend.laws = laws * LAWCOST * sc;
   spend.mil = G.mil ? -runTotal(G) : 0; // defence programmes, pensions and deployments (South Block)
+  spend.items = itemsCost(o.items || e.items) * sc / 3; // this year's budget schemes (annual cost at the starting GDP's scale)
   const revT = sum(rev), spendT = sum(spend);
   const debtT = e.debt + Math.max(0, -G.m.treas);
   const interest = debtT * e.rate / 100 / 3;
@@ -100,6 +102,9 @@ export function fiscal(G, o = {}) {
   const borrowAmt = Y * bp / 100 / 3;
   return { rev, spend, revT, spendT, interest, deficit, defPct: deficit * 3 / Y * 100, primary: revT - spendT, borrowAmt, treasD: borrowAmt - deficit, debtT, debtPct: debtT / Y * 100, Y };
 }
+
+// the budget's named schemes: [{id, n, cost}] with cost in lakh crore a year at the starting GDP's scale
+export const itemsCost = items => (items || []).reduce((a, x) => a + (x.cost || 0), 0);
 
 // how the budget levers push growth and prices (points of annual growth / inflation), shared by the model and the budget preview
 export function levers(G, o = {}) {
@@ -203,6 +208,7 @@ export function endSession(G, ctx) {
   // 2. budget flows
   const L = levers(G), f = L.f;
   m.treas = r1(treas0 + f.treasD);
+  m.treas = r1(m.treas + MODS.reduce((x, md) => x + (md.tradeTreas?.(G) || 0), 0)); // trade and aid (World module)
   e.debt = r2(e.debt + f.borrowAmt);
   // 3. growth by sector
   const repoLag = (e.hist[e.hist.length - 2] || prev).repo ?? e.repo;
@@ -218,6 +224,7 @@ export function endSession(G, ctx) {
   const common = L.g - (sh.agri * L.sec.agri + sh.mfg * L.sec.mfg + sh.svc * L.sec.svc) - Math.max(0, e.yld - 8.2) * 0.3 + (m.stab < 40 ? -0.8 : 0) - Math.max(0, debtPct0 - 70) * 0.04 - Math.max(0, i0 - 7.5) * 0.2 - (e.rating <= 1 ? 0.4 : 0) + e.pot + (G.flags.emergency ? -0.3 : 0) - Math.max(0, m.him - 75) * 0.02 - (e.bank < 40 ? 0.5 : 0);
   const gStar = core + common;
   m.gdp = r1(clamp(0.55 * g0 + 0.45 * gStar + lp.gdp, -4, 11));
+  m.gdp = r1(clamp(m.gdp + 0.45 * MODS.reduce((x, md) => x + (md.tradeGdp?.(G) || 0), 0), -4, 11)); // trade (World module)
   const diff = m.gdp - core;
   for (const s of ['agri', 'mfg', 'svc']) e.sg[s] = r1(sg[s] + diff);
   // 4. prices

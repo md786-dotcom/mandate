@@ -119,6 +119,10 @@ export const running = G => {
   if (M.dep.him) rows.push(['Army in Himavat', -0.05]);
   if (M.dep.dan) rows.push(['Army in Dandakaranya', -0.05]);
   if (M.mob) rows.push(['Mobilisation', -0.2]);
+  // wartime costs (war module): operations while fighting, pensions and rebuilding after
+  const W = G.war;
+  if (W?.at) rows.push(['War operations', -(0.25 + Object.values(W.at.fr).reduce((x, y) => x + y.post, 0) * 0.06 + (W.at.last?.strikes || 0) * 0.05)]);
+  if (W?.after?.n > 0) rows.push(['War pensions and rebuilding', -W.after.c]);
   return rows.map(([l, v]) => [l, r1(v * 100) / 100]);
 };
 export const runTotal = G => Math.round(running(G).reduce((a, [, v]) => a + v, 0) * 100) / 100;
@@ -257,12 +261,13 @@ export const fx = (G, k, v) => {
   else if (p[1] === 'dan') M.ins = clamp(M.ins - v, 5, 95);
   else if (p[1] === 'civ') M.civ = clamp(M.civ + v, 0, 100);
   else if (p[1] === 'loyal') M.coup = clamp(M.coup - v, 0, 100);
+  else if (p[1] === 'mob') M.mob = Math.max(M.mob, Math.round(v));
   else if (p[1] === 'r' || p[1] === 'mo' || p[1] === 'm') for (const s of Object.values(M.sv)) s[p[1]] = clamp(s[p[1]] + v, 0, 100);
   else if (SVC[p[1]]) M.sv[p[1]][p[2]] = clamp(M.sv[p[1]][p[2]] + v, 0, 100);
   else return false;
   return true;
 };
-const LBL = { 'mil.nb': 'Northern border', 'mil.wb': 'Western border', 'mil.dan': 'Forest security', 'mil.civ': 'Army trust', 'mil.loyal': 'Army loyalty', 'mil.fall': 'The Republic', 'mil.fire': 'Army Chief', 'mil.r': 'Readiness', 'mil.mo': 'Morale', 'mil.m': 'Modernisation', 'mil.op': 'Battle odds' };
+const LBL = { 'mil.nb': 'Northern border', 'mil.wb': 'Western border', 'mil.dan': 'Forest security', 'mil.civ': 'Army trust', 'mil.loyal': 'Army loyalty', 'mil.fall': 'The Republic', 'mil.fire': 'Army Chief', 'mil.r': 'Readiness', 'mil.mo': 'Morale', 'mil.m': 'Modernisation', 'mil.op': 'Battle odds', 'mil.mob': 'Mobilisation' };
 export const label = k => {
   if (!k.startsWith('mil.')) return null;
   const p = k.split('.');

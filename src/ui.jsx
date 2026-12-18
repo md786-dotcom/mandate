@@ -41,6 +41,7 @@ function TopBar({ G, onMenu }) {
   const M = ({ l, v, cls }) => <div class={'metric ' + (cls || '')}><span>{l}</span><b>{v}</b></div>;
   return <header class="top">
     <div class="when"><b>Year {ti.year} · {CHAPTERS[ti.year - 1]}</b><span>{ti.label}</span></div>
+    {MODS.map(m => m.topTag?.(G)).filter(Boolean).slice(0, 1).map(t => <span class={'toptag ' + (t.cls || '')}>{t.t}</span>)}
     <div class="metrics">
       <M l="Approval" v={pct(appr)} cls={appr < 40 ? 'bad' : ''} />
       <M l="Treasury" v={money(G.m.treas)} cls={G.m.treas < 0 ? 'bad' : ''} />
@@ -57,13 +58,14 @@ const TABS = [['desk', 'Desk'], ['parl', 'Parliament'], ['cab', 'Cabinet'], ['na
 /* ---------- desk ---------- */
 export { Portrait, SceneBg, Hemicycle, E, sfx };
 const KIND = { story: 'Meeting', memo: 'Memo', cabinet: 'Cabinet', budget: 'Budget', poll: 'Election', noconf: 'Urgent', challenge: 'Urgent', alliance: 'Strategy' };
-function firstSpeaker(G, sc) { const l = sc.nodes?.start.lines.find(l => l.sp && E.cond(G, l.cond)); return l ? E.speakerId(G, l.sp) : sc.kind === 'budget' ? E.speakerId(G, 'fin') : sc.kind === 'cabinet' ? 'dubey' : sc.kind === 'poll' ? 'neha' : sc.kind === 'noconf' ? 'shekhawat' : sc.kind === 'challenge' ? 'dubey' : sc.kind === 'alliance' ? 'neha' : null; }
+function firstSpeaker(G, sc) { const l = sc.nodes?.start.lines.find(l => l.sp && E.cond(G, l.cond)); return l ? E.speakerId(G, l.sp) : sc.kind === 'budget' ? E.speakerId(G, 'fin') : sc.kind === 'cabinet' ? 'dubey' : sc.kind === 'poll' ? (G.flags.neha_gone ? 'desai' : 'neha') : sc.kind === 'noconf' ? 'shekhawat' : sc.kind === 'challenge' ? 'dubey' : sc.kind === 'alliance' ? 'neha' : null; }
 function Desk({ G, open, act }) {
   const ag = E.agenda(G), left = E.pending(G).length;
   const ti = turnInfo(G.turn);
   const brief = left ? `${left} matter${left > 1 ? 's' : ''} need${left > 1 ? '' : 's'} your decision before the session closes.` : 'Your desk is clear. Parliament awaits, or close the session.';
   return <div class="desk">
     <div class="note paperbox"><div class="kicker">From the Principal Secretary</div><p><b>{ti.label}.</b> {brief}</p><p class="muted">Parliamentary time left: {G.slots} bill{G.slots === 1 ? '' : 's'}. Political capital: {G.m.pc}.</p></div>
+    {MODS.filter(m => m.deskTop).map(m => h(m.deskTop, { G, open, act }))}
     <div class="docs">{ag.map(sc => {
       const done = G.done.includes(sc.id), sp = firstSpeaker(G, sc);
       return <button class={'doc ' + (done ? 'done ' : '') + (sc.kind === 'noconf' || sc.kind === 'challenge' ? 'urgent' : '')} onClick={() => !done && (sfx('rustle'), open(sc))} disabled={done}>
@@ -74,7 +76,7 @@ function Desk({ G, open, act }) {
         {done && <span class="stamp">Done</span>}
       </button>;
     })}</div>
-    <div class="deskfoot"><button class="btn primary" disabled={!E.canEnd(G)} onClick={() => { sfx('stamp'); act(g => E.endSession(g)); }}>{G.turn % 15 === 0 ? 'Call the general election' : 'Close the session'}</button></div>
+    <div class="deskfoot"><button class="btn primary" disabled={!E.canEnd(G)} onClick={() => { sfx('stamp'); act(g => E.endSession(g)); }}>{G.turn % 15 === 0 && !G.delay || G.delay && G.turn === (G.term === 2 ? 30 : 15) + G.delay ? 'Call the general election' : 'Close the session'}</button></div>
   </div>;
 }
 
@@ -449,6 +451,7 @@ function Nation({ G }) {
   const [sel, setSel] = useState('mad');
   const S = STATES[sel], sh = E.stateShares(G, sel);
   const next = Object.entries(STATE_POLLS).find(([t, l]) => l.includes(sel) && +t >= G.turn);
+  const SP = MODS.find(m => m.statePanel)?.statePanel; // state profile and live issues (states_ui.jsx)
   return <div class="nation">
     <div class="gov-wrap"><svg viewBox="40 0 940 990" class="map">
       <path d={COAST} fill="#1b1d20" stroke="#3a3830" stroke-width="6" />
@@ -459,13 +462,14 @@ function Nation({ G }) {
     </svg>
     <div class="legend gov-leg"><span class="muted">Governing party</span>{PORDER.filter(p => SORDER.some(s => G.gov[s] === p)).map(p => <span><i style={{ background: PARTIES[p].col }} />{PARTIES[p].short} {SORDER.filter(s => G.gov[s] === p).length}</span>)}</div></div>
     <div class="sinfo">
+      {SP ? h(SP, { G, st: sel, setSel }) : <>
       <div class="kicker">State</div><h2>{S.name}</h2><p class="muted">{S.note}</p>
       <div class="mrow"><span>Lok Sabha seats</span><b>{S.ls}</b></div>
       <div class="mrow"><span>Governed by</span><b>{PARTIES[G.gov[sel]].name}</b></div>
       <div class="mrow"><span>Next state election</span><b>{next ? turnInfo(+next[0]).label : 'None this term'}</b></div>
       <div class="kicker">If the vote were today</div>
       {Object.entries(sh).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([p, v]) => <div class="mrow"><span>{PARTIES[p].short}</span><Bar v={v} max={60} col={PARTIES[p].col} /><b>{pct(v)}</b></div>)}
-      {sel === 'him' && <div class="mrow"><span>Unrest</span><Bar v={G.m.him} col="#b05a50" /><b>{Math.round(G.m.him)}</b></div>}
+      {sel === 'him' && <div class="mrow"><span>Unrest</span><Bar v={G.m.him} col="#b05a50" /><b>{Math.round(G.m.him)}</b></div>}</>}
       <div class="kicker">Abroad</div>
       {Object.entries(FOREIGN).map(([k, [n]]) => <div class="mrow"><span>{n}</span><b class={G.foreign[k] < -20 ? 'bad' : G.foreign[k] > 20 ? 'good' : ''}>{G.foreign[k] > 40 ? 'Ally' : G.foreign[k] > 10 ? 'Friendly' : G.foreign[k] > -20 ? 'Wary' : G.foreign[k] > -50 ? 'Hostile' : 'Enemy'}</b></div>)}
     </div>

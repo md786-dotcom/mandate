@@ -1,0 +1,459 @@
+=== war_hl1
+bg: border
+title: The Downed Drone
+place: Northern Command, Himavat
+---
+: 05:20. An Avanti surveillance drone has come down on the Hanlong side of [Lungpa Pass]. Hanlong television is already showing the wreckage, and a map with the line drawn in a new place.
+@coas: Their gunners shot it down over our own ridge, Prime Minister. They dragged the wreck across the line for the cameras.
+@ext: Ambassador Wei has asked for an explanation. He did not ask politely.
+?mil_lungpa_thin @coas: We have fewer men up there than at any time in ten years. They know that. This is them checking.
+* "Show the radar tracks to the world. We were over our own land." | war.hl-2 cc+4 mid+2 old+1
+  re: @ext: The Concord will believe the tracks. Hanlong will say we drew them ourselves. Both will be on the evening news.
+  re: @coas: At least the men at the pass will see that Indrapur did not stay quiet.
+* "Call Wei in. Quietly. Nobody needs a war over a machine." | war.hl+8 war.cool.hl+1 old-3 mid-1
+  re: @ext: I will make it a cup of tea, not a summons. Wei likes to be the one who looks reasonable.
+  re: @coas: A machine, yes. The next thing they shoot down may not be.
+* "Shoot down one of theirs. Tonight." | war.hl-10 old+4 mid+3 youth+2 hl-8 mil.nb+4
+  re: @coas: Understood. The air defence battery at Kherpa has been waiting for permission for a year.
+  re: : By midnight a Hanlong drone lies in a field on our side of the line. Both capitals have a wreck to show.
+
+=== war_hl2
+bg: night
+title: Divisions on the Move
+place: National Security Council, Indrapur
+---
+: Satellite photographs on the table. Rail yards on the Hanlong plateau, full. Hospitals near the pass, emptied of patients.
+@rathore: Three divisions and two air regiments, Prime Minister. This is not an exercise. Exercises do not clear their hospitals.
+@coas: If they come, they come before the snow closes the passes. Five weeks.
+?mil_roads @coas: The new roads let me move a division to the pass in two days. A year ago it took two weeks.
+?!mil_roads : Everyone in the room knows how long it takes to move a division up the old road. Nobody says it.
+@ext: Hanlong is also our largest trading partner. Whatever we do here, the factories in Saagarpur will feel it.
+* "Mobilise in answer. Let them count our divisions too." | mil.mob+2 mil.r+6 mil.nb+6 war.hl-5 hl-6 stab+1 mid+2 biz-3 eco.fdi-4 old+3
+  re: @coas: The trains will be requisitioned by morning, sir. They will see the same photographs of us by Thursday.
+  re: @fin: The markets will fall on the news. Please, sir, let someone tell them it is a precaution.
+* "Send Kiran Menon to their capital. Tonight." | war.hl+16 hl+4 old-2 @menon+4
+  re: @menon: I have a bag packed for exactly this, Prime Minister. I have had it packed since the drone came down.
+  re: @coas: Diplomats can buy time. I will use every hour of it.
+* "Ask the Concord to say, in public, that it stands with us." | war.hl+8 cc+8 hl-8 ref+2
+  re: @ext: They will say it. They will also send a bill, in arms contracts and trade terms. They always do.
+  re: : Within the hour, a Concord statement. Within two, a Hanlong one, much longer.
+* "Hold the line and say nothing. Let them wonder." | war.hl-1 old+1
+  re: @coas: Silence can be a weapon, sir. It can also look like fear. We shall see which way they read it.
+
+=== war_hl3
+bg: night
+title: The Ultimatum
+place: Panchavati, 02:10
+---
+: Ambassador Wei came to the residence himself, at two in the morning. He left a single sheet of paper and did not stay for tea.
+: Avanti is to withdraw from the ridge above [Lungpa Pass] within seventy-two hours. "Otherwise the People's Army will restore the line."
+@coas: If we pull back from the ridge, Prime Minister, we will never stand on it again. If we stay, they will come.
+@rathore: I can put forty aircraft over the pass before they move. Strike first, and their guns never reach the ridge.
+@ext: Hanlong is the larger power by every measure that matters. A war with them is not a war we win. It is a war we survive.
+@menon: There is one more road. Give them something they can call a victory, and keep what we cannot afford to lose.
+* "We stay on the ridge. Tell Wei the answer is no." | war.hl-4 old+4 mid+3 stab+1
+  re: @coas: Then the men stay. I will go up myself on Thursday, so they know someone in Indrapur meant it.
+  re: @ext: I will draft the reply. Short. The shorter it is, the more they will read into it.
+* "Pull back from the ridge. A ridge is not worth a war with Hanlong." | war.cool.hl+1 war.hl+24 hl+12 old-8 mid-5 youth-3 mil.civ-8 @grewal-10 @shekhawat-8 @ghosh+4 +lungpa_ceded
+  re: @coas: I will give the order, sir. I will not pretend to the men that I agree with it.
+  re: : Shekhawat is on television by breakfast. The word he uses is surrender.
+* "Menon goes to them tonight. A joint patrol, a buffer, anything but war." | war.cool.hl+1 war.hl+18 hl+6 old-4 pc-1 @menon+6 @ghosh+4
+  re: @menon: A buffer zone that both sides patrol and neither side owns. Wars have ended on less. Some have been prevented on less.
+  re: @coas: A buffer. My men will call it a retreat with better manners. But they will be alive to call it that.
+* "Strike first. Rathore, put your aircraft over the pass." | war.start.hl+1 old+5 mid+3 ref-4 @shekhawat+6 @ghosh-8
+  re: @rathore: Wheels up in forty minutes, Prime Minister.
+  re: : The ambassador's sheet of paper is still on the table. Nobody touches it.
+
+=== war_mh1
+bg: field
+title: Shelling at Sandpur
+place: Western Command, Marudesh
+---
+: Before dawn, Mehran artillery shelled the border village of Sandpur in the Marudesh desert. A school and the water tank were hit. Nine villagers are dead.
+@coas: Their guns fired from four kilometres inside their line. They wanted us to see exactly where they were.
+@ext: Mehran says our patrol fired first. Their High Commissioner says it with great sorrow on every channel.
+?strike : Since the strike on the camps, Mehran's generals have been looking for an answer. This may be it.
+* "Return fire on those batteries. Exactly those, nothing more." | war.mh-4 old+3 mid+2 mh-5 mil.wb+3
+  re: @coas: Exactly those. My gunners will take that as a compliment to their aim, sir.
+  re: : By noon the Mehran batteries are silent. So is Mehran's foreign ministry, for once.
+* "Rebuild the school by the monsoon. Send the evidence to the Concord." | war.mh+6 cc+5 treas-0.1 st.mar+1 ref+2 old-2
+  re: @ext: The Concord likes evidence. It likes schools even more. I will make sure they see both.
+  re: @coas: And Mehran's gunners will be told they can shell a village and lose nothing but a little sympathy.
+* "Raze their forward posts along the whole sector." | war.mh-12 old+5 mid+4 youth+3 mh-12 min-2
+  re: @coas: The whole sector. That is not a reply, sir. That is a sentence. I will carry it out.
+  re: : The headline in Mehran's papers the next morning is a single word. It means revenge.
+
+=== war_mh2
+bg: night
+title: Mehran Mobilises
+place: National Security Council, Indrapur
+---
+: Mehran has called up two reserve corps. Its strike formations are moving by night towards the desert railheads.
+@coas: They have done this before, Prime Minister. Twice it was bluff. Once it was not.
+?shield @rathore: The air defence shield covers the western cities now. Whatever they fire, we will see it.
+@qadir: My government wishes only peace, Prime Minister. It also wishes the world to know that the people of Himavat are not forgotten.
+@fin: Saagarpur lost four per cent this morning. If we mobilise too, it loses more.
+* "Mobilise. If they move, they meet us at the border, not inside it." | mil.mob+2 mil.r+6 mil.wb+6 war.mh-4 mh-6 stab+1 mid+2 biz-3 eco.fdi-4 old+3
+  re: @coas: The reserves will be at their regiments in ten days. Mehran will see the first trains by Sunday.
+  re: @fin: I will tell the markets it is a precaution. Please let it be one.
+* "Kiran Menon meets their foreign secretary. Somewhere neutral. This week." | war.mh+14 mh+5 old-2 @menon+4
+  re: @menon: There is a man in their foreign office who wants this less than his generals do. I will find him by Friday.
+  re: @qadir: My government will welcome Ms Menon. I cannot promise that every part of my government will.
+* "Let the Concord carry a message. They have more leverage in Mehran than we do." | war.mh+10 cc+6 ref+2 old-1
+  re: @ext: The Concord's loans keep Mehran's lights on. A phone call from them is worth a division.
+  re: @qadir: The Concord. Of course. Everyone in this region ends up talking through someone else.
+* "Tell their High Commissioner that the next shell gets a war." | war.mh-8 old+4 mid+3 youth+2 mh-8
+  re: @qadir: I will convey your words exactly, Prime Minister. I am afraid that is the whole of my job tonight.
+  re: : He bows slightly at the door. His driver is waiting with the engine running.
+
+=== war_mh3
+bg: night
+title: Seventy-Two Hours
+place: Ministry of External Affairs, Indrapur
+---
+: Mehran's High Commissioner has delivered a note. Avanti is to withdraw its army from western [Himavat] and accept "international arbitration" of the region within seventy-two hours.
+@qadir: I am instructed to say that the alternative is "measures to protect our brothers in Himavat". I did not write the sentence, Prime Minister.
+@coas: Their armour is on the railheads. If they come, they come across the desert at Sandpur and into the heights at the same time.
+@ext: Arbitration means a foreign court deciding who owns Himavat. No Prime Minister has accepted it. No Prime Minister who did would survive the week.
+@menon: But we can offer them something smaller that lets their generals stand down without losing face.
+* "No arbitration. Our army stays where it is. Tell them so." | war.mh-4 old+4 mid+3 stab+1
+  re: @qadir: I will convey it. For what it is worth, I hope their generals blink first. I have a son in their army.
+  re: @coas: Then we wait for them at Sandpur. The men are ready, sir. Readier than they look on television.
+* "Menon offers them a joint commission on the Himavat crossings." | war.cool.mh+1 war.mh+20 mh+10 old-4 pc-1 @menon+6 @ghosh+4
+  re: @menon: A commission with no powers that meets twice a year in a hotel. Their generals can call it a victory. We can call it a committee.
+  re: @qadir: My government will study the proposal. That is diplomatic language for yes, Prime Minister.
+* "Pull the reserve brigades back from western Himavat. Not the army. The reserves." | war.cool.mh+1 war.mh+14 mh+6 old-6 mid-3 mil.civ-4 @shekhawat-6
+  re: @coas: The reserves, sir. Not the line. I can live with that, just.
+  re: : Shekhawat calls it the first step of a retreat. The Herald calls it the first step back from a war.
+* "Strike first. Hit their armour on the railheads before it moves." | war.start.mh+1 old+5 mid+3 ref-4 min-2 @shekhawat+6 @ghosh-8
+  re: @rathore: The squadrons have the targets already. They have had them for three days.
+  re: @qadir: Then I will pack, Prime Minister. I am sorry for both our countries.
+
+=== war_open
+bg: night
+title: The First Night
+place: Operations Room, South Block
+---
+?war_hl,!war_first : 03:40. Hanlong artillery opened up along the whole length of the Lungpa sector an hour ago. Their infantry is on the ridges.
+?war_mh,!war_first : 03:40. Mehran's armour has crossed the line at Sandpur. Their artillery is firing into western Himavat.
+?war_first : 03:40. Our aircraft are over the line. The first reports from the front are confused, as first reports always are.
+@coas: The men are holding, Prime Minister. For tonight, that is all any general can promise you.
+?war_hl @rathore: Hanlong flies more aircraft than we do, and newer ones. We will make every one of ours count.
+?war_mh @rathore: Mehran's air force is smaller than ours. Their missiles are not. The western cities are on alert.
+?war_mh,mil_shield @rathore: The shield is up. Whatever they fire at the cities will have to get past it first.
+@ext: The Concord Council meets at noon. Every capital will ask us the same question: how far do we mean to go?
+@nandini: Arvind. Kabir called. He wants to know if he should come home. I did not know what to tell him.
+: The cameras are waiting in the briefing room. The country has not heard from you yet.
+* "We did not choose this war. We will end it, and not one day later than we must." | war.sup+6 stab+2 ref+2 cc+3 war.calm+4
+  re: @ext: That sentence will be read in every capital tonight. It is the right one, Prime Minister.
+  re: @nandini: I will tell Kabir to stay in Saagarpur. And to watch you.
+* "Every inch of Avanti will be defended. Every inch they took will be returned." | war.sup+9 old+4 mid+3 youth+3 war.calm-6
+  re: @coas: The men will hear that on their radios before dawn. It will be worth a battalion.
+  re: @ext: And the Concord will hear that we intend to go a long way. I will manage that as best I can.
+* Say a few plain words. Leave the rest to the soldiers. | war.sup+3 mil.civ+4 mil.mo+3
+  re: : You speak for ninety seconds. The clip that is shared afterwards is eleven of them: "Our soldiers do not need speeches tonight. They need us to be worthy of them."
+  re: @coas: Thank you, sir. That was for them, and they will know it.
+
+=== war_pilot
+bg: press
+title: A Pilot in Their Hands
+place: Ministry of External Affairs, Indrapur
+---
+?war_hl : A fighter pilot, Squadron Leader Rohan Bedi, ejected over the Hanlong side of the pass. Hanlong television showed him this morning, bruised, calm, giving only his name and number.
+?war_mh : A fighter pilot, Squadron Leader Rohan Bedi, ejected over Mehran's side of the desert. Mehran television showed him this morning, bruised, calm, giving only his name and number.
+@rathore: He was my wingman once. He will say nothing that matters. But he should not have to sit there long.
+@ext: They want something for him. They always do. The only question is whether we pay in public or in private.
+* "Get him back quietly. Menon can find the price." | war.sup+2 war.calm+5 war.cc+3 pc-1 @menon+3
+  re: @menon: Prisoners are the easiest thing to trade in a war. Everybody wants to look merciful to somebody.
+  re: @rathore: When he lands, I want to be on the tarmac. With your permission, Prime Minister.
+* "Demand him back, publicly, under every convention ever signed." | war.sup+5 old+3 mid+2 cc+3 war.calm-3
+  re: @ext: The conventions are on our side. So is the Concord, for once. We will make them say his name every day.
+  re: @rathore: Make them say it loudly, sir. He will hear it in his cell. They always find a way to let you hear.
+* "One pilot cannot set the terms of a war." | war.sup-2 mil.air.mo-5 old+1
+  re: @rathore: No, sir. But a war that leaves him there will be remembered by every pilot who flies in the next one.
+  re: : She leaves without asking to be dismissed. Nobody stops her.
+
+=== war_herald
+bg: press
+title: The Casualty Lists
+place: Office of The Avanti Herald
+---
+@zoya: Prime Minister. The Herald has the real casualty figures from the army hospitals. They are not the ones your ministry has been giving out.
+?war_cens @zoya: Your censors have taken my front page three nights running. I am asking you, not them, before I print.
+?war_open @zoya: You have let us report this war. I am grateful. That is why I am asking you first.
+@def: If those numbers run, sir, the enemy will read them too. So will every mother in Panchnad.
+* "Print them. The families have a right to the truth." | war.press+0 free+4 war.sup-6 @zoya+12 ref+3 old-3
+  re: @zoya: Thank you. You will hate the front page tomorrow. I hope you will be proud of it in ten years.
+  re: @def: I will have the hospitals ready for the cameras, sir. And the families.
+* "Hold the figures until the operation ends. Then print every name." | free-1 war.sup+1 @zoya-2
+  re: @zoya: A delay, then. With a promise. I have learned to write down your promises, Prime Minister.
+* "The censors decide what runs in wartime. That is the law." | war.press+2 free-6 war.sup+3 @zoya-18 old+3
+  re: @zoya: Then the Herald will run a blank front page. Our readers will understand exactly what it means.
+  re: @def: I will see that the censors are told, sir. And told to be careful how they use it.
+
+=== war_envoy
+bg: office
+title: The Concord Envoy
+place: Varuna House, Indrapur
+---
+@halvorsen: Prime Minister. The Concord Council has asked me to bring both sides to a table. Before the war spreads further than anyone intends.
+@halvorsen: I will be frank. Some members want sanctions on whoever fires next. I would prefer to leave the table with an agreement, not a list.
+?war_hl @ext: The Concord wants Hanlong held back more than it wants us to win. That makes them useful, and it makes them impatient.
+?war_mh @ext: The Concord lends Mehran the money for its fuel. If they lean on anyone, it will be Mehran first. But they lean on both.
+* "We will come to the table. Set the date." | war.talk+1 war.cc+10 war.calm+8 cc+8 ref+3 old-4
+  re: @halvorsen: Thank you. I will tell the other side that Avanti came first. It matters more than you would think.
+  re: @coas: Talks, sir. The men will keep fighting until someone tells them otherwise. Please let that someone be you.
+* "Not while their soldiers stand on our soil." | war.cc-6 old+3 mid+2 war.sup+3
+  re: @halvorsen: I understand. I have heard it in many capitals. It is always true, and it is never enough.
+  re: : She writes something in a small notebook and closes it.
+* "Tell the Council that Avanti will decide when this war ends." | war.cc-12 cc-8 old+4 war.calm-4
+  re: @halvorsen: I will tell them exactly that. I suspect they will take it as an answer to a question they had not asked yet.
+  re: @ext: That will be quoted, Prime Minister. In the Concord papers, under the word sanctions.
+
+=== war_wei
+bg: office
+title: Ambassador Wei's Note
+place: Panchavati
+---
+: Ambassador Wei of [Hanlong] has asked for an hour of your time. He brings no folder, which is how you know it matters.
+?war_mh : Hanlong has watched the war in the west without a word. Today it has a word.
+@wei: Hanlong values stability in the region, Prime Minister. My government would be distressed to see Mehran's ports damaged. We have built most of them.
+@coas: He means, sir, that if we push too hard in the west, he will lean on us in the north.
+?mil_lungpa_thin @coas: And the north is the one place we cannot afford to be leaned on just now.
+* "Assure him: our war aims are limited. His ports are safe." | hl+6 war.calm+6 war.cc+3 old-2
+  re: @wei: That is a very wise assurance. I will cable it tonight. My government likes to be assured.
+  re: @coas: And Mehran's ports become the safest place in Mehran to hide a regiment. Noted, sir.
+* "Tell him Avanti does not take instructions on its wars." | hl-8 old+4 mid+2 mil.nb-4
+  re: @wei: Instructions? I offered an observation, Prime Minister. Hanlong never gives instructions. It only notices things.
+  re: : That night, Northern Command reports more Hanlong trucks on the plateau than at any time this year.
+* "Ask him to use his influence. Hanlong could stop this war in a week." | hl+3 war.talk+1 war.calm+4 ref+2 old-3
+  re: @wei: My government will consider it. Influence is expensive, Prime Minister. Someone always pays.
+  re: @ext: He will want something for it in the north. But he will want it later, and later is useful.
+
+=== war_west
+bg: night
+title: Mehran Watches
+place: Western Command
+---
+: With the army facing [Hanlong] in the north, [Mehran] has moved two armoured brigades up to the western border. Its television talks about "opportunities".
+@coas: They will not attack while we are strong in the west. The question is whether we are still strong in the west, sir.
+@ext: Mehran's foreign minister has asked to call you. Directly. That is either a threat or an offer.
+* "Take the call. Offer them quiet borders while this lasts." | mh+8 war.calm+2 old-2 mil.wb+6
+  re: @ext: Quiet borders, while this lasts. They will hear the second half of that sentence too.
+  re: : The call takes eleven minutes. Mehran's brigades are back in their barracks by the weekend.
+* "Move a reserve division west. Let them see it." | mil.wb+10 mil.army.r-3 old+2 mh-3
+  re: @coas: A division west is a division not in the north. I will find one, sir. I will not enjoy choosing.
+* "Let the Concord warn them off." | cc+3 mil.wb+6 ref+1
+  re: @ext: The Concord's ambassador will visit their capital tomorrow. He is very good at making a visit sound like a bill.
+
+=== war_unity
+bg: parl
+title: The Leader of the Opposition
+place: Parliament House
+---
+: Rudra Pratap Shekhawat asked to see you in your room at Parliament House. He came alone, which for Shekhawat is a speech in itself.
+?war_losing @shekhawat: This war is going badly, Kashyap. I was a soldier once. I know what badly looks like from the inside.
+?!war_losing @shekhawat: I have supported this war from my benches, Kashyap. That support has a limit, and the limit is being taken for granted.
+@shekhawat: Bring the RDP into a war cabinet. Two seats. Defence production and civil defence. Or I start asking questions on the floor of the House.
+@dubey: Two seats for Shekhawat is two seats closer to your chair, Arvind-ji. He does not do anything for free.
+* "A war cabinet, then. The country should see us standing together." | war.sup+10 old-4 ref-3 pop-2 @shekhawat+15 @dubey-8 stab+3
+  re: @shekhawat: Good. I will be loyal to the war, Kashyap. Not to you. I want that understood.
+  re: @dubey: You have let the fox into the hen house and given him a uniform. I hope you know what you are doing.
+* "Brief him every week, privately. No seats." | war.sup+3 @shekhawat+4 pc-1
+  re: @shekhawat: Briefings. You think I am a journalist. Very well. I will listen, and then I will decide.
+* "The House can ask its questions. I will answer them there." | war.sup-4 @shekhawat-10 old+2 @dubey+4
+  re: @shekhawat: Then I will ask them. Every day. Loudly.
+  re: : He leaves the door open behind him. The corridor is full of reporters.
+
+=== war_oil
+bg: office
+title: Tankers in the Western Sea
+place: Ministry of Finance, Indrapur
+---
+@fin: Prime Minister. Three tankers bound for Konkan have turned back. Insurance on the western sea lanes has tripled. Crude is over a hundred and twenty dollars.
+@kuruvilla: I can escort them. Every frigate I put on escort duty is a frigate not fighting.
+@fin: Petrol pumps in Saagarpur are already queuing. If we do nothing, prices will do the rest.
+* "Release the strategic reserve. Cap the pump price for three months." | eco.oil-12 eco.res-25 eco.debt+0.3 mid+3 work+2 farm+2 biz-1
+  re: @fin: Three months of calm, paid for with reserves we will need later. I will do it, and I will put my worry in writing.
+  re: : By evening the queues at the pumps are shorter. The newspapers find someone else to photograph.
+* "Escort the tankers. The navy keeps the sea lanes open." | eco.oil-8 mil.navy.r-5 biz+2 old+1
+  re: @kuruvilla: Convoys. My grandfather did this. I never thought I would have to. We will get them through, sir.
+* "Let prices rise. Everyone shares the cost of a war." | eco.oil+6 inf+0.4 mid-3 work-3 farm-2 old+1 ref+1
+  re: @fin: Honest, and painful. The opposition will call it a war tax on the poor. It is not wrong.
+  re: : The price boards at the pumps change twice before midnight.
+
+=== war_emerg
+bg: night
+title: A Wartime Emergency
+place: Panchavati, 23:30
+---
+: Dubey has come with the Home Secretary and a folder. He apologises for the hour, which he has never done before.
+@dubey: Arvind-ji. A war is the one time the Constitution itself says the rules may bend. Article 352. A national [Emergency], for the duration. Nobody would call it a coup. They would call it prudence.
+@dubey: The press will stop printing the enemy's arithmetic. The opposition will stop asking its questions on television. The war will go better.
+?refused_emergency : You told him never, once, in this house. He has not forgotten. He is betting that a war has changed your mind.
+@nandini: Arvind. Wars end. Emergencies have a way of not ending.
+* "Proclaim the Emergency. For the duration of the war, and not a day more." | +emergency war.press+2 war.sup+8 free-20 stab+6 old+6 ref-12 @zoya-30 @nandini-15 cc-10 @cj-20
+  re: @dubey: For the duration. Of course. Wars have a way of lasting as long as they are needed, Arvind-ji.
+  re: @nandini: Not a day more. I heard you say it. I will remember the date.
+  news: National Emergency proclaimed for the duration of the war | The government invoked Article 352. Newspapers were told to submit their front pages for clearance.
+* "No. The Republic fights this war as a republic." | +refused_war_emerg free+3 ref+5 old-4 @nandini+8 @dubey-10 war.sup-2
+  re: @dubey: As a republic. Very fine. I hope the enemy is equally scrupulous.
+  re: @nandini: Thank you. Now come to bed, before you change your mind.
+
+=== war_kitchen
+bg: home
+title: The Kitchen Table
+place: Panchavati, after midnight
+---
+: The house is dark except for the kitchen. Nandini is at the table with a cup of tea gone cold and the radio on low, tuned to the war.
+@nandini: I keep listening for the names. I do not know any of them. I listen anyway.
+@nandini: When you were a lawyer, you used to come home and tell me about the cases you lost. You don't tell me anything now.
+* "We lost men on the ridge today. Forty-one. I signed the order." | @nandini+10 war.sup+1
+  re: @nandini: Forty-one. Thank you for telling me. Sit down. I will make fresh tea, and you will drink it.
+  re: : She does not turn the radio off. Neither of you asks her to.
+* "There are things I can't tell anyone, Nandini. Even you." | @nandini-4
+  re: @nandini: I know. I married a man who could keep a secret. I did not think he would keep all of them from me.
+* "I am going to end it. Soon. I promise you." | @nandini+4 war.calm+3
+  re: @nandini: Don't promise me. Promise them. The ones on the radio.
+
+=== war_kabir
+bg: home
+title: Kabir's Friend
+place: Telephone, from Saagarpur
+---
+@kabir: Papa. Arjun got his call-up papers. Territorial Army. He went to school with me, he's a software engineer, he's never held a rifle except at camp.
+@kabir: His mother called our house. She thinks you can do something. I told her I would ask.
+@kabir: Can you? Should you? I honestly don't know which answer I want.
+* "No. If I save Arjun, I have to save every Arjun. I can't." | @kabir-6 war.sup+2 mil.mo+1
+  re: @kabir: I knew you would say that. I think I wanted you to. I'll tell his mother. She'll hate us both.
+* "I'll make sure he's posted to a signals unit. Quietly." | @kabir+6 mil.civ-2 +saved_arjun
+  re: @kabir: Thank you. I'll never tell anyone. Papa, does it make you feel better? Because it doesn't make me feel better.
+  re: : The line goes quiet. Then he says goodnight, the way he did when he was ten.
+* "Tell Arjun's mother I'll call her myself." | @kabir+4 pc-1
+  re: @kabir: You'd do that? With everything else? OK. I'll give her your office number. She'll faint.
+  re: : You call her at eleven that night. Mostly, you listen.
+
+=== war_end
+bg: night
+title: The Guns Fall Silent
+place: Operations Room, South Block
+---
+?war_res_victory : The signal came at 04:00. The enemy has asked for terms. Along every front our soldiers are standing on ground they did not hold when the war began.
+?war_res_stalemate : The ceasefire took hold at midnight. The lines are almost where they were when the war began. Almost.
+?war_res_peace : The guns stopped at noon, at the hour agreed by the negotiators. Both armies will return to the old line within thirty days.
+?war_res_defeat : The ceasefire came on the enemy's terms. Our soldiers have fallen back from ground that Avanti held for a generation.
+?war_res_victory @coas: We won, Prime Minister. I have never said those words in uniform before. I do not think I will say them again.
+?war_res_stalemate @coas: We held, sir. Nobody will put that on a monument. It is still more than many armies manage.
+?war_res_peace @coas: The men will come home. Some of them will think we stopped too soon. They will be alive to think it.
+?war_res_defeat @coas: The fault is mine as much as anyone's, sir. I will put it in writing if you want it.
+?war_res_victory @ext: Now the hard part. What do we ask for?
+?war_res_defeat @shekhawat: The country will want to know who lost this war, Kashyap. You will not like the answer it gives.
+?war_res_victory * "We keep the heights we took. Our soldiers paid for them." | old+5 mid+3 youth+2 war.foe-6 cc-6 +war_kept
+  re: @coas: The heights stay ours. The men who took them will be told tonight.
+  re: @ext: And the next war will be fought over them. I say it only so that someone has said it.
+?war_res_victory * "Trade the ground back for a treaty and a border that is finally marked." | ref+5 old-4 war.foe+15 cc+10 +war_treaty
+  re: @ext: A marked border. Three governments have tried and failed. You will be the first, if they sign.
+  re: @coas: Some of my officers will call it giving back what we won. I will remind them what we won it for.
+?war_res_stalemate * "Fortify the line. They will not catch us short again." | old+3 mil.r+4 treas-0.3
+  re: @coas: Concrete and roads, sir. Unglamorous. It is what keeps the next war from starting.
+?war_res_stalemate * "Open talks while the guns are quiet. A ceasefire is not a peace." | ref+3 war.foe+8 cc+4 @menon+4
+  re: @menon: I will start tomorrow. The first meeting will be about where to put the table. It always is.
+?war_res_peace * "Thank the negotiators. Then thank the soldiers, first and louder." | mil.civ+4 ref+2 @menon+6
+  re: @menon: The soldiers first. Yes. We only talked. They are the reason anyone listened.
+  re: @coas: That will be noticed in the messes, sir. Thank you.
+?war_res_peace * "Tell the country plainly: this is a peace, not a surrender." | stab+2 mid+2 old+1
+  re: @ext: The word will matter. Shekhawat has already used the other one twice this morning.
+?war_res_defeat * "The responsibility is mine. I will say so in the House." | ref+4 old-3 mid+2 mil.civ+6 @shekhawat-4
+  re: @coas: Thank you, sir. Few men in your chair would. The army will remember that you did not hide behind it.
+  re: @shekhawat: Brave. It will not save you. But it is brave.
+?war_res_defeat * "The generals planned this war. Let a commission find out what went wrong." | old+2 mil.civ-12 mil.loyal-10 @grewal-10
+  re: @coas: A commission. Of course. I will give it every file, sir. Including the ones with your signature.
+  re: : The room goes very quiet. Several officers look at the map, not at you.
+
+=== war_letter
+kind: memo
+title: A Letter from Panchnad
+place: Forwarded by the Prime Minister's Office
+---
+: The letter came by ordinary post, in a careful hand, in Panchnadi. A clerk has attached a translation.
+: "Respected Prime Minister. My son Gurpreet was a naik in the Panchnad Light Infantry. The army has told me he was brave. I always knew it. I am writing because I want to know that you know his name."
+: "He wanted to be a teacher after the army. Our village school has one room and no roof. I do not ask for money. I ask only that someone remembers him."
+* Write back by hand. Have the school rebuilt in his name. | treas-0.05 farm+1 st.pan+1 mil.mo+2 @nandini+4
+  re: : Your reply runs to two pages. The school opens the next spring with a painted sign: Naik Gurpreet Singh Government School.
+  re: : His mother sends one more letter. It is a single line. "Now they will remember."
+* Send the standard letter of condolence, signed. | mil.mo-1
+  re: : The letter goes out with your signature and four hundred others like it. Nobody in the office remembers which one was his.
+* Ask Nandini to visit the family. | @nandini+8 farm+1 mil.mo+2
+  re: @nandini: Of course I will go. I will take the train. They will want to see that someone came the long way.
+
+=== war_home
+bg: home
+title: After the War
+place: Panchavati
+---
+: The first quiet evening in months. Nandini has opened the windows. Kabir has come up from Saagarpur and is pretending he came for the food.
+?war_res_victory @kabir: My friends think you're a hero now, Papa. Two months ago they thought you were a bureaucrat. I don't know which is worse.
+?war_res_defeat @kabir: People at my office don't talk about it when I'm in the room. Then they stop talking when I leave it.
+?!war_res_victory,!war_res_defeat @kabir: Everyone at my office has an opinion about the ceasefire. None of them were on the ridge.
+?saved_arjun @kabir: Arjun came home. Signals unit, nowhere near the front. He doesn't know why. I haven't told him.
+@nandini: You've been somewhere else for a long time, Arvind. Are you back?
+* "I don't know yet. Ask me again next week." | @nandini+5 @kabir+3
+  re: @nandini: I will. Every week, until the answer changes.
+  re: : Kabir passes you the dal without being asked. For him, that is a speech.
+* "I'm back. The war is over." | @nandini+2
+  re: @nandini: The war is over. That isn't what I asked.
+  re: @kabir: She's right, Papa. You're still counting something. I can see you doing it.
+* "There are names I'll carry for the rest of my life." | @nandini+8 @kabir+6
+  re: @nandini: Then carry them. Just don't carry them alone.
+  re: : Kabir does not say anything. Later, at the door, he hugs you longer than he has since he was a boy.
+
+=== war_blame
+bg: parl
+title: Who Lost the War
+place: Parliament House
+---
+: Shekhawat has given notice of a motion of [no-confidence]. For the first time, your allies have not said how they will vote.
+@shekhawat: A government that loses a war does not deserve to lose the peace as well. The House will decide, Kashyap.
+@elango: Dakshina sent its sons to that war, Prime Minister. My people want someone to answer for it. I want something to show them.
+@mahender: Panchnad buried more soldiers than any state in Avanti. My farmers are asking me why I still sit beside you.
+* "Name your price, both of you. The government must survive this." | pc-3 tr.dsk+25 tr.ksd+25 treas-0.3 old-2 war.noconf+1 war.blame+1
+  re: @elango: Funds for the Dakshina families, and the shipyard contract in Kanyapuram. Then my party votes with you. Today.
+  re: @mahender: The army pensions doubled for Panchnad's families. Write it, and I stay.
+* "I will face the House on my record. Let every member vote their conscience." | war.noconf+1 war.blame+1 ref+3
+  re: @elango: Conscience. My MPs have consciences, Prime Minister. They also have constituencies.
+  re: @shekhawat: Very good. The House will vote on Thursday. Bring your record.
+* "Then let the people decide. I will not trade seats for soldiers' blood." | war.noconf+1 war.blame+1 tr.dsk-10 tr.ksd-10 ref+4 old-2
+  re: @mahender: Then the people of Panchnad will decide about me too. Goodbye, Prime Minister.
+  re: : By evening, two of your allies are holding press conferences of their own.
+
+=== war_poll
+bg: parl
+title: An Election in Wartime
+place: Election Commission, Indrapur
+---
+: The general election is due this spring. The Chief Election Commissioner has asked whether the government intends to hold it while the country is at war.
+@dubey: The Constitution lets a Parliament extend itself by six months in a national emergency. A war is an emergency, Arvind-ji. Nobody changes horses in the middle of a river.
+@shekhawat: If this government postpones the election, Kashyap, the RDP will be in the Supreme Court within the hour, and on the streets within the day.
+?emergency @nandini: You are already ruling under the Emergency, Arvind. If you postpone the election too, what is left of the Republic you are defending?
+* "The election goes ahead. Soldiers vote from the front." | +war_poll_done free+3 ref+3 @cj+6 @shekhawat+3 war.sup+2
+  re: @shekhawat: Good. Then we will fight the war and the election at the same time. I have done both before.
+  re: @dubey: A brave choice. Your opponents will campaign against every coffin, Arvind-ji.
+* "Postpone it by six months, under the wartime provision." | +war_poll_done +war_postponed war.delay+1 free-8 stab-3 ref-8 old+4 mid-3 youth-4 cc-6 @cj-20 @shekhawat-15
+  re: @shekhawat: You have just made yourself the issue, Kashyap. Not the war. You.
+  re: @dubey: Six months is a long time in a war. In politics it is a lifetime. Use it.
+  news: General election postponed by six months | The government cited "the state of war". The opposition called it "a constitutional coup" and moved the Supreme Court.
+
+=== war_court
+bg: court
+title: The Court and the Calendar
+place: Supreme Court of Avanti
+---
+: The Constitution Bench has heard three days of argument on the postponement. The Chief Justice has asked to see the Attorney-General and the Prime Minister's representative in chambers.
+@cj: The Bench will not order an election in wartime, Prime Minister. It will say, in its judgment, that this extension may never be repeated. Not by you, and not by any successor.
+?emergency @cj: And it will say what it thinks of an Emergency that outlives the war it was declared for.
+@shekhawat: The court has given you six months, Kashyap. Not one day more. The country will be counting.
+* "We accept the judgment in full. The election follows this session." | +war_court_done free+4 @cj+15 ref+3 stab+2
+  re: @cj: Thank you. The judgment will be read on Monday. It will be shorter than the arguments, for once.
+  re: @shekhawat: Then I will see you on the campaign trail. Bring your war.
+* "We accept it. But the government reserves its view on the court's limits." | +war_court_done free-1 @cj-6 old+3
+  re: @cj: The court has heard many governments reserve their view. It notes that all of them accepted the judgment anyway.

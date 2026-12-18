@@ -2,3 +2,4 @@
 import './ai_ui.jsx';
 import './military_ui.jsx';
 import './story2.js';
+import './econ_ui.jsx';

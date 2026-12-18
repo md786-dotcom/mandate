@@ -29,12 +29,16 @@ async def main():
         await pg.goto(os.environ.get('URL','http://localhost:8770/')); await pg.wait_for_timeout(1500)
         await pg.get_by_role('button',name='New game').click(); await pg.wait_for_timeout(300)
         seen=[]; n=0; lastturn=0; deft=0
+        seen=[]; n=0; lastturn=0; eshots=set()
         for step in range(900):
             G=await pg.evaluate("()=>window.__G&&{t:__G.turn,ph:__G.phase,pc:__G.m.pc,slots:__G.slots,over:__G.over}")
             if G and G['t']!=lastturn:
                 lastturn=G['t']
                 st=await pg.evaluate("()=>({t:__G.turn,appr:__E.approval(__G),seats:__E.govSeats(__G),treas:__G.m.treas,gdp:__G.m.gdp,inf:__G.m.inf,pc:__G.m.pc,trust:__G.trust,fac:__G.fac,laws:__G.laws.length,am:__G.amends.length,flags:Object.keys(__G.flags).length,mil:__G.mil&&{thr:[Math.round(__G.mil.thr.hl),Math.round(__G.mil.thr.mh)],ins:Math.round(__G.mil.ins),civ:Math.round(__G.mil.civ),coup:__G.mil.coup,sv:Object.values(__G.mil.sv).map(s=>Math.round(s.r)+'/'+Math.round(s.m)+'/'+Math.round(s.mo)),q:__G.mil.q,proj:__G.mil.proj.map(p=>p.k+p.left),got:__G.mil.got,kia:__G.mil.kia}})")
                 print('TURN',json.dumps(st))
+                ec=await pg.evaluate("()=>{const e=__G.econ;if(!e)return null;const h=e.hist[e.hist.length-1];return {gdp:e.gdp,g:__G.m.gdp,inf:__G.m.inf,u:__G.m.unemp,repo:e.repo,debt:h.debt,def:h.def,rating:['BB','BB+','BBB-','BBB','A','AA','AAA'][e.rating],outlook:e.outlook,rupee:e.rupee,res:e.res,pov:e.pov,treas:__G.m.treas,plan:e.plan[__G.turn]}}")
+                if ec: print('ECON',json.dumps(ec))
+
                 if SHOTS: await pg.screenshot(path=f'{out}/t{G["t"]:02d}.png')
             if await vis(pg,'.epanel'):
                 txt=await pg.locator('.epanel').inner_text(); print('ENDING\n'+txt[:1500]); await pg.screenshot(path=f'{out}/ending.png'); break
@@ -73,12 +77,21 @@ async def main():
                     if await cs.count(): await cs.nth(0 if pol=='good' else rnd.randrange(await cs.count())).click()
                 await pg.get_by_role('button',name='Swear in the cabinet').click(); continue
             if await vis(pg,'.budget'):
+                if SHOTS: await pg.screenshot(path=f'{out}/budget{G["t"]:02d}.png')
                 if pol=='good':
                     for lbl in ['Infrastructure','Health and Education']:
                         await pg.locator('.brow',has_text=lbl).locator('button').nth(1).click()
                     await pg.locator('.brow',has_text='Income tax').locator('button').nth(1).click()
                 if pol=='coup':
                     for _ in range(2): await pg.locator('.brow',has_text='Defence').locator('button').nth(0).click()
+                elif pol=='bad':
+                    for lbl,k in [('Welfare and pensions',1),('Food and fertiliser',1),('Income tax',0),('GST',0),('Market borrowing',1)]:
+                        if await pg.locator('.brow',has_text=lbl).count(): await pg.locator('.brow',has_text=lbl).locator('button').nth(k).click()
+                else:
+                    bs=pg.locator('.brow button'); nb=await bs.count()
+                    for _ in range(4):
+                        if nb: await bs.nth(rnd.randrange(nb)).click()
+                if await pg.locator('.eledger').count(): print('BUDGET', (await pg.locator('.bsum').inner_text()).replace('\n',' '))
                 await pg.get_by_role('button',name='Present the budget').click(); continue
             if await vis(pg,'.sheet h2'):
                 h=await pg.locator('.sheet h2').first.inner_text()
@@ -108,6 +121,8 @@ async def main():
                     else: print('STUCK sheet',h); await pg.screenshot(path=f'{out}/stuck{step}.png'); break
                 continue
             # desk
+            if SHOTS and G and G['t'] in (2,8,15,16,30) and G['t'] not in eshots and await vis(pg,'.nav'):
+                eshots.add(G['t']); await pg.locator('.nav button',has_text='Economy').click(); await pg.wait_for_timeout(150); await pg.screenshot(path=f'{out}/econ{G["t"]:02d}.png')
             if not await vis(pg,'.desk'): await pg.locator('.nav button',has_text='Desk').click()
             docs=pg.locator('.doc:not(.done)')
             if await docs.count(): await docs.first.click(); continue

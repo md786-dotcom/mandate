@@ -20,11 +20,9 @@ async def btn(pg,name,exact=False):
     if await b.count():
         for i in range(await b.count()):
             x=b.nth(i)
-            if await x.is_visible() and await x.is_enabled():
-                try: await x.click(timeout=8000); return True
-                except Exception as e:  # detached or animating under load: the main loop retries
-                    if 'Timeout' not in str(e) and 'detached' not in str(e): raise
-                    return False
+            try:
+                if await x.is_visible() and await x.is_enabled(): await x.click(timeout=15000); return True
+            except Exception as e: print('BTNFAIL',name,str(e)[:80]); return False  # re-rendered under us: the loop comes back
     return False
 async def enabled(loc):
     return [x for x in await loc.all() if await x.is_enabled()]
@@ -264,11 +262,106 @@ async def parl_sheet(pg,pol,rnd,out,step):
         await btn(pg,'Let it die'); return True
     if await vis(pg,'.pv-done'):
         if SHOTS: await pg.screenshot(path=f'{out}/pv_done{step}.png')
-        await btn(pg,'Back to Parliament'); return True
+        if not await btn(pg,'Back to Parliament'): await btn(pg,'Back to the budget')
+        return True
     if await vis(pg,'.pv-states') and await btn(pg,'Skip'): return True
     pb=pg.locator('.pv-card .btn.primary')
     if await pb.count() and await pb.first.is_enabled(): await pb.first.click(); return True
     await pg.wait_for_timeout(300); return True
+
+TAXL=('Income tax','Corporate tax','GST','Fuel excise','Market borrowing')
+BUDSEEN=set()
+BUDFAST={}
+async def bud(pg,pol,rnd,out,G):
+    """the Union Budget session (budget_ui.jsx): survey, consultations, draft, cabinet, speech, markets, Finance Bill"""
+    if not await vis(pg,'.bsx'): return False
+    if await vis(pg,'.sheet.pv'): await parl_sheet(pg,pol,rnd,out,0); return True
+    st=await pg.evaluate("()=>__G.econ.bs&&(__G.econ.bs.vote?'voted':__G.econ.bs.step)")
+    key=f"{G['t'] if G else 0}:{st}"
+    if SHOTS and key not in BUDSEEN: BUDSEEN.add(key); await pg.wait_for_timeout(250); await pg.screenshot(path=f"{out}/bud{G['t']:02d}_{st}.png")
+    if await vis(pg,'.bsx .bs-talk'):  # a meeting, the cabinet, or the speech
+        ch=[c for c in await pg.locator('.bsx .choice:not(.cont)').all() if await c.is_enabled()]
+        if ch:
+            txt=[await c.inner_text() for c in ch]
+            if st=='cabinet': i=0 if GOOD else (len(ch)-2 if pol=='bad' else rnd.randrange(len(ch)-1))  # never loop back to the draft forever
+            elif st=='consult': i=0 if GOOD else (len(ch)-1 if pol=='bad' else rnd.randrange(len(ch)))
+            else: i=0 if GOOD else rnd.randrange(len(ch))
+            await ch[i].click(); return True
+        if st=='speech' and pol=='bad' and await btn(pg,'Skip the speech'): return True
+        c=pg.locator('.bsx .choice.cont')
+        if await c.count():
+            if await vis(pg,'.bsx .log p.re'): REACT[1]+=1
+            await c.first.click(); await pg.wait_for_timeout(30); return True
+        await pg.wait_for_timeout(200); return True
+    if st=='open':
+        t0=G['t'] if G else 0
+        if t0 not in BUDFAST: BUDFAST[t0]=pol=='bad' or (pol=='mix' and rnd.random()<0.3)  # decide once per budget, not once per poll
+        if BUDFAST[t0]:
+            await btn(pg,"Fast track: accept the Finance Ministry's draft"); return True
+        await btn(pg,'Begin: the Economic Survey'); return True
+    if st=='survey':
+        if await btn(pg,'To the consultations'): return True
+        if await vis(pg,'.bs-re'): await pg.locator('.bs-re').first.click(); await pg.wait_for_timeout(120); return True
+        o=pg.locator('.bs-opt'); await o.nth(1 if GOOD else rnd.randrange(await o.count())).click(); return True
+    if st=='consult':
+        cards=[c for c in await pg.locator('.bs-card').all() if await c.is_enabled()]
+        if cards:
+            pref=['The Farmers','The State Finance Ministers','The Reserve Bank','The Trade Unions'] if GOOD else []
+            for p0 in pref:
+                for c in cards:
+                    if p0 in await c.inner_text(): await c.click(); return True
+            await cards[rnd.randrange(len(cards))].click(); return True
+        if not await btn(pg,'To the drafting table'): await btn(pg,'Skip the consultations')
+        return True
+    if st=='draft':
+        tab=[None]
+        async def row(lbl):
+            want='Taxes and borrowing' if lbl in TAXL else 'Spending'
+            if tab[0]!=want: await pg.locator('.bsx .seg button',has_text=want).first.click(); tab[0]=want
+            return pg.locator('.bsx .brow',has_text=lbl).first
+        async def dclick(lbl,k):
+            r=await row(lbl)
+            if await r.count(): await r.locator('button').nth(k).click()
+        dpct=lambda t: float(_re.search(r'Deficit\s*([\d.]+)%',t).group(1))
+        cur=lambda: pg.locator('.bsx .bsum').first.inner_text()
+        if GOOD:
+            await pg.locator('.bsx .seg button',has_text='Schemes').first.click()
+            for nm0 in ['freight corridor','medical colleges']:
+                it=pg.locator('.bs-item',has_text=nm0)
+                if await it.count() and await it.first.is_enabled() and 'on' not in (await it.first.get_attribute('class')): await it.first.click()
+            d0=dpct(await cur())
+            if d0<4.5:
+                for lbl in ['Infrastructure','Health and Education']: await dclick(lbl,1)
+            for lbl,k in [('Industrial incentives',0),('Corporate tax',1),('Income tax',1),('GST',1),('Police and Security',0),('Food and fertiliser',0),('Welfare and pensions',0),('Fuel excise',1),('Corporate tax',1),('Income tax',1),('Infrastructure',0),('Health and Education',0)]:
+                if dpct(await cur())<=4.5: break
+                await dclick(lbl,k)
+            for _ in range(3):
+                r=await row('Defence')
+                if '\u2212' in await r.inner_text(): await r.locator('button').nth(1).click()
+                else: break
+            await btn(pg,'Borrow to cover')
+        elif pol=='bad':
+            for lbl,k in [('Welfare and pensions',1),('Food and fertiliser',1),('Income tax',0),('GST',0),('Market borrowing',1)]: await dclick(lbl,k)
+        else:
+            for _ in range(4):
+                lbl=rnd.choice(['Defence','Welfare and pensions','Infrastructure','Agriculture','Income tax','GST','Corporate tax','Market borrowing'])
+                await dclick(lbl,rnd.randrange(2))
+            await pg.locator('.bsx .seg button',has_text='Schemes').first.click()
+            its=[x for x in await pg.locator('.bs-item').all() if await x.is_enabled()]
+            if its: await its[rnd.randrange(len(its))].click()
+        print('BUDGET', G['t'], (await cur()).replace('\n',' ')[:160])
+        await btn(pg,'Send it to the Cabinet'); return True
+    if st=='market':
+        await btn(pg,'Skip to the close'); await pg.wait_for_timeout(60)
+        if not await btn(pg,'To the Finance Bill'): await btn(pg,'The markets open')
+        return True
+    if st=='vote':
+        await btn(pg,'Move the Finance Bill'); return True
+    if st in ('voted','done'):
+        print('BUDGETDONE', G['t'], await pg.evaluate("()=>JSON.stringify({id:__G.econ.bs.id,def:__G.econ.bs.defPct,vote:__G.econ.bs.vote,met:__G.econ.bs.met,heads:__G.econ.bs.draft.heads,cab:__G.econ.bs.cab,heckle:__G.econ.bs.heckle})"))
+        if not await btn(pg,'Back to the desk'): await btn(pg,'Close')
+        return True
+    await pg.wait_for_timeout(200); return True
 
 async def main():
     os.makedirs(out,exist_ok=True)
@@ -319,6 +412,7 @@ async def main():
             r=await ex(pg,XP,rnd,out,G)
             if r is None: stuck=True; break
             if r: continue
+            if await bud(pg,pol,rnd,out,G): continue
             if await vis(pg,'.resultsheet'):
                 await pg.screenshot(path=f'{out}/results.png'); print('RESULT',(await pg.locator('.resultsheet h2').inner_text()), await pg.evaluate("()=>JSON.stringify(__G.final.tot)")); await pg.get_by_role('button',name='Epilogue').click(); continue
             if await vis(pg,'.cpanel'):
@@ -357,32 +451,6 @@ async def main():
                     cs=mn.locator('.cand')
                     if await cs.count(): await cs.nth(0 if GOOD else rnd.randrange(await cs.count())).click()
                 await pg.get_by_role('button',name='Swear in the cabinet').click(); continue
-            if await vis(pg,'.budget'):
-                if SHOTS: await pg.screenshot(path=f'{out}/budget{G["t"]:02d}.png')
-                if GOOD:
-                    dpct=lambda t: float(_re.search(r'Deficit\s*([\d.]+)%',t).group(1))
-                    d0=dpct(await pg.locator('.bsum').first.inner_text())
-                    if d0<4.5:
-                        for lbl in ['Infrastructure','Health and Education']:
-                            await pg.locator('.brow',has_text=lbl).first.locator('button').nth(1).click()
-                    # a prudent finance minister: trim and tax until the deficit is about 4.5%
-                    for lbl,k in [('Industrial incentives',0),('Corporate tax',1),('Income tax',1),('GST',1),('Police and Security',0),('Food and fertiliser',0),('Welfare and pensions',0),('Fuel excise',1),('Corporate tax',1),('Income tax',1),('Infrastructure',0),('Health and Education',0)]:
-                        if dpct(await pg.locator('.bsum').first.inner_text())<=4.6: break
-                        await pg.locator('.brow',has_text=lbl).first.locator('button').nth(k).click()
-                    for _ in range(3):
-                        sub=(await pg.locator('.brow',has_text='Defence').first.inner_text())
-                        if '\u2212' in sub: await pg.locator('.brow',has_text='Defence').first.locator('button').nth(1).click()
-                        else: break
-                    await btn(pg,'Borrow to cover')
-                elif pol=='bad':
-                    for lbl,k in [('Welfare and pensions',1),('Food and fertiliser',1),('Income tax',0),('GST',0),('Market borrowing',1)]:
-                        if await pg.locator('.brow',has_text=lbl).count(): await pg.locator('.brow',has_text=lbl).first.locator('button').nth(k).click()
-                else:
-                    bs=pg.locator('.brow button'); nb=await bs.count()
-                    for _ in range(4):
-                        if nb: await bs.nth(rnd.randrange(nb)).click()
-                if await pg.locator('.bsum').count(): print('BUDGET', G['t'], (await pg.locator('.bsum').first.inner_text()).replace('\n',' ')[:160])
-                await pg.get_by_role('button',name='Present the budget').click(); continue
             if await vis(pg,'.wcouncil'):
                 if await vis(pg,'.wres'):
                     if SHOTS and WARS['reports']<2: await pg.screenshot(path=f'{out}/war_report{step}.png')
@@ -529,6 +597,7 @@ async def main():
         print('REACTIONS memo notes',REACT[0],'dialogue steps with reactions',REACT[1])
         print('WORLD actions',WORLD[0],'summits',WORLD[1],await pg.evaluate("()=>__G&&__G.world&&JSON.stringify({seen:__G.world.seen,rel:__G.foreign,ten:__G.world.ten,align:__G.world.align,side:__G.world.side,jade:__G.world.jadeDone,last:__G.world.last,t:Object.fromEntries(Object.entries(__G.world.n).map(([k,v])=>[k,[v.t,v.fta,v.tr.join('+'),v.is.length,v.lean]]))})"))
         print('WAR',json.dumps(WARS),await pg.evaluate("()=>__G&&__G.war&&JSON.stringify({hist:__G.war.hist,at:__G.war.at&&{foe:__G.war.at.foe,s:__G.war.at.s,score:__G.war.at.score},risk:__G.war.risk,lad:__G.war.lad,delay:__G.delay||0})"))
+        print('BUDGETS',await pg.evaluate("()=>{const t=__G.log.filter(l=>/^Union Budget .* presented/.test(l.s)).map(l=>l.t);const c={};for(const x of t)c[x]=(c[x]||0)+1;return JSON.stringify(c)}"))
         print('AI', json.dumps(aistat), await pg.evaluate("()=>__G&&__G.ai&&Object.entries(__G.ai.ev).map(([t,e])=>t+':'+e.src).join(' ')"))
         print('SCENES',len(seen)); print('LOG',await pg.evaluate("()=>__G&&__G.log.slice(-10).map(l=>l.t+':'+l.s).join(' | ')"))
         print('STUCK' if stuck else 'OK','ERRORS',len(errs),errs[:8]); await b.close()

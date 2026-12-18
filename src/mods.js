@@ -9,3 +9,4 @@ import './elections_ui.jsx';
 import './parl_ui.jsx';
 import './states_ui.jsx';
 import './world_ui.jsx';
+import './budget_ui.jsx';

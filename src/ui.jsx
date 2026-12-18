@@ -41,6 +41,7 @@ function TopBar({ G, onMenu }) {
   const M = ({ l, v, cls }) => <div class={'metric ' + (cls || '')}><span>{l}</span><b>{v}</b></div>;
   return <header class="top">
     <div class="when"><b>Year {ti.year} · {CHAPTERS[ti.year - 1]}</b><span>{ti.label}</span></div>
+    {MODS.map(m => m.topTag?.(G)).filter(Boolean).slice(0, 1).map(t => <span class={'toptag ' + (t.cls || '')}>{t.t}</span>)}
     <div class="metrics">
       <M l="Approval" v={pct(appr)} cls={appr < 40 ? 'bad' : ''} />
       <M l="Treasury" v={money(G.m.treas)} cls={G.m.treas < 0 ? 'bad' : ''} />
@@ -64,6 +65,7 @@ function Desk({ G, open, act }) {
   const brief = left ? `${left} matter${left > 1 ? 's' : ''} need${left > 1 ? '' : 's'} your decision before the session closes.` : 'Your desk is clear. Parliament awaits, or close the session.';
   return <div class="desk">
     <div class="note paperbox"><div class="kicker">From the Principal Secretary</div><p><b>{ti.label}.</b> {brief}</p><p class="muted">Parliamentary time left: {G.slots} bill{G.slots === 1 ? '' : 's'}. Political capital: {G.m.pc}.</p></div>
+    {MODS.filter(m => m.deskTop).map(m => h(m.deskTop, { G, open, act }))}
     <div class="docs">{ag.map(sc => {
       const done = G.done.includes(sc.id), sp = firstSpeaker(G, sc);
       return <button class={'doc ' + (done ? 'done ' : '') + (sc.kind === 'noconf' || sc.kind === 'challenge' ? 'urgent' : '')} onClick={() => !done && (sfx('rustle'), open(sc))} disabled={done}>

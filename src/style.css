@@ -187,6 +187,7 @@ p{line-height:1.45}
 .tpanel{position:absolute;left:6%;top:50%;transform:translateY(-50%);max-width:31em;background:rgba(8,9,11,.9);padding:1.5em 1.8em;border-left:3px solid var(--accent);z-index:2}
 .tpanel h1{font-size:3.6em;margin:0;letter-spacing:.03em;line-height:1}.tpanel p{font-family:var(--serif)}
 .tbtns{display:flex;gap:.6em;flex-wrap:wrap;margin:1em 0}
+.mvol{display:flex;align-items:center;gap:.5em;font-size:.8em;color:var(--muted,#9a958a)}.mvol input{width:7.5em;accent-color:var(--accent)}.sheet .mvol{padding:.2em .8em}
 .rotate{display:none}
 @media (orientation:portrait) and (max-width:760px){.rotate{display:flex;position:fixed;inset:0;z-index:99;background:var(--bg);align-items:center;justify-content:center;text-align:center;padding:2em}.rotate b{font-family:var(--serif);font-size:1.5em}}
 @media (max-height:480px){.panel{width:50%}.stage{width:50%}.cabgrid{grid-template-columns:repeat(3,1fr)}.ncols{grid-template-columns:repeat(4,1fr)}.metrics{gap:.9em}}

@@ -500,6 +500,7 @@ const EV = {
   rdp: [['acc_rdp', 1], ['acc_leak', 1, G => ['talks', 'frame'].includes(G.accord.stage)]],
   hl: [['acc_wei', 1], ['acc_arms', 1, G => G.accord.hard < 60]]
 };
+export const TENSE_EV = /^acc_(inc_|massacre|bomb|raid|shot|army|arms|hl_ambush|hl_hanlong|wei)/;
 const HARD_EV = [['acc_hl_ambush', 4], ['acc_hl_students', 1], ['acc_hl_hanlong', 1, G => (G.mil?.thr?.hl ?? 46) > 40 || G.flags.repeal307], ['acc_reopen', 6, G => !G.flags.repeal307 && G.accord.cool <= G.turn + 1 && (G.rel.dawa || 0) > -70]];
 const pickFrom = (G, list, salt) => {
   const A = G.accord;
@@ -561,6 +562,19 @@ export const ACC_MOD = {
     return false;
   },
   label(k) { return { 'acc.trust': 'HPF trust', 'acc.hard': 'Fighters', 'acc.cf': 'Ceasefire', 'acc.hla': 'Insurgency' }[k] || null; },
+  // tense while blood is on the table (incidents, a broken or fraying truce); quiet and personal for the talking itself
+  mood(G, ui) {
+    const A = G.accord, sc = ui?.scene;
+    if (!A || !sc) return null;
+    if (sc.kind === 'acc') {
+      if (sc.key === 'broken' || (A.cf?.on && A.cf.str < 30 && ['cease', 'talks'].includes(sc.key))) return 'tense';
+      if (sc.key === 'parl') return 'parliament';
+      return 'personal';
+    }
+    if (TENSE_EV.test(sc.id || '')) return 'tense';
+    if (/^acc_(signing|done|reopen|collapse|hl_students)$/.test(sc.id || '')) return 'personal';
+    return null;
+  },
   agenda(G) {
     const A = G.accord, out = [];
     if (!A) return out;

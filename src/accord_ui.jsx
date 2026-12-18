@@ -20,7 +20,8 @@ const RP = [[0, 62], [30, 55], [55, 58], [90, 45], [118, 50], [150, 39], [175, 4
 const yAt = x => { for (let i = 1; i < RP.length; i++) if (x <= RP[i][0]) { const [x0, y0] = RP[i - 1], [x1, y1] = RP[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return 2; };
 const CAMPS = [55, 150, 240, 335, 425, 495];
 const pts = arr => arr.map(p => p.join(',')).join(' ');
-export function Ridge({ G, big }) {
+const RIDGE_T = ['Channel', 'Ceasefire', 'Talks', 'Framework', 'Ratify', 'Implement'];
+export function Ridge({ G, big, mini }) {
   const A = G.accord, st = A.stage;
   const idx = AC.ACTIVE.indexOf(st);
   const fail = ['collapsed', 'walked', 'closed'].includes(st);
@@ -28,7 +29,7 @@ export function Ridge({ G, big }) {
   const cur = st === 'done' ? 6 : idx >= 0 ? idx : fail ? lastIdx : -1;
   const reach = cur < 0 ? 0 : cur >= 6 ? 600 : CAMPS[cur];
   const climbed = RP.filter(p => p[0] <= reach).concat(reach ? [[reach, yAt(reach)]] : []);
-  return <svg class={'ridge' + (big ? ' big' : '')} viewBox="0 0 600 82" preserveAspectRatio="xMidYMid meet" aria-label="Progress of the Himavat process">
+  return <svg class={'ridge' + (big ? ' big' : '') + (mini ? ' mini' : '')} viewBox="0 0 600 82" preserveAspectRatio="xMidYMid meet" aria-label="Progress of the Himavat process">
     <polygon points={pts([[0, 70], [60, 52], [130, 60], [220, 30], [300, 44], [380, 16], [450, 30], [520, 8], [600, 20], [600, 82], [0, 82]])} fill="#141518" />
     <polygon points={pts([...RP, [600, 82], [0, 82]])} fill="url(#accsnow)" />
     <defs><linearGradient id="accsnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26272b" /><stop offset=".7" stop-color="#111214" /></linearGradient></defs>
@@ -41,10 +42,10 @@ export function Ridge({ G, big }) {
         <line x1={x} y1={y + 5} x2={x} y2="70" stroke="#2a2925" stroke-dasharray="2 3" />
         {s === 'now' && <circle cx={x} cy={y} r="8" fill="none" stroke="var(--accent)" stroke-opacity=".45" />}
         <circle cx={x} cy={y} r="4.2" />
-        <text x={x} y="80" text-anchor="middle">{t}</text>
+        {(!mini || s === 'now' || s === 'fell') && <text x={x} y="80" text-anchor="middle">{RIDGE_T[i]}</text>}
       </g>;
     })}
-    <g class={'camp summit ' + (st === 'done' ? 'now' : '')}><circle cx="590" cy={yAt(590)} r="3.6" /><text x="598" y="80" text-anchor="end">Peace</text></g>
+    <g class={'camp summit ' + (st === 'done' ? 'now' : '')}><circle cx="590" cy={yAt(590)} r="3.6" />{(!mini || st === 'done') && <text x="598" y="80" text-anchor="end">Peace</text>}</g>
   </svg>;
 }
 function Meter({ label, v, sub, col, word }) {
@@ -62,8 +63,7 @@ export function Meters({ G }) {
 }
 function Shell({ G, kicker, title, cls, children, foot }) {
   return <div class="overlay accov"><div class={'acc ' + (cls || '')}>
-    <div class="acchead"><div class="accti"><div class="kicker">{kicker}</div><h2>{title}</h2></div><Meters G={G} /></div>
-    <Ridge G={G} />
+    <div class="acchead"><div class="accti"><div class="kicker">{kicker}</div><h2>{title}</h2></div><Ridge G={G} mini /><Meters G={G} /></div>
     <div class="accbody">{children}</div>
     {foot && <div class="accfoot">{foot}</div>}
   </div></div>;
@@ -88,7 +88,7 @@ function Steps({ G, act, close, sc, kicker, title, steps, finish }) {
   const RV = useReveal();
   const st = steps[i];
   const pick = o => {
-    sfx('choice');
+    sfx(o.sfx || 'choice');
     const re = reLines(G, o.re).map(l => ({ ...l, re: 1 }));
     act(g => { if (o.fx) E.applyFx(g, o.fx); o.run?.(g); });
     setLog([...log, { you: 1, text: o.t }]); setPicked(o); RV.start(re);
@@ -118,9 +118,9 @@ function Open(props) {
   const steps = [
     { q: 'Who carries the message?', lines: [[null, 'No minutes, no cameras. Three people in Indrapur know what you are about to try.'], [ps, 'Sir, a back channel needs a carrier. Whoever we send, Dawa will read our intentions in the choice.'], ['coas', 'If you must talk, Prime Minister, talk through people who know the hills. My intelligence officers have kept a line to the fighters for years.']],
       opts: [
-        { t: '"Kiran Menon. Thirty years of saying nothing in six languages."', d: 'A diplomat\u2019s channel: discreet, patient, trusted in Kherpa.', fx: 'acc.trust+6 acc.hard+2', run: g => { g.accord.envoy = 'menon'; }, re: [['menon', 'I will need a car with no flag and a week with no questions. You will get a telephone call when there is something worth one.']], bot: 'p' },
-        { t: `"Go yourself, ${CHARS[ps].n.split(' ')[0]}. They should hear it from my own office."`, d: 'The most direct signal you can send.', fx: 'pc-1 acc.trust+10', run: g => { g.accord.envoy = 'ps'; }, re: [[ps, 'Myself. Then I will need warm clothes and a cover story. Something dull. A conference on apricots.']] },
-        { t: '"The army\u2019s channel. The General\u2019s men know where Rabten sleeps."', d: 'The fighters respect it. Dawa will wonder why you came with soldiers.', fx: `acc.hard+12 acc.trust-4 @${chief(G)}+8`, run: g => { g.accord.envoy = 'army'; }, re: [['coas', 'Thank you, Prime Minister. We will be careful. We are always careful.']] },
+        { t: '"Kiran Menon. Thirty years of saying nothing in six languages."', d: 'A diplomat\u2019s channel: discreet, patient, trusted in Kherpa.', fx: 'acc.trust+6 acc.hard+2', run: g => { g.accord.envoy = 'menon'; }, sfx: 'steps', re: [['menon', 'I will need a car with no flag and a week with no questions. You will get a telephone call when there is something worth one.']], bot: 'p' },
+        { t: `"Go yourself, ${CHARS[ps].n.split(' ')[0]}. They should hear it from my own office."`, d: 'The most direct signal you can send.', fx: 'pc-1 acc.trust+10', run: g => { g.accord.envoy = 'ps'; }, sfx: 'steps', re: [[ps, 'Myself. Then I will need warm clothes and a cover story. Something dull. A conference on apricots.']] },
+        { t: '"The army\u2019s channel. The General\u2019s men know where Rabten sleeps."', d: 'The fighters respect it. Dawa will wonder why you came with soldiers.', fx: `acc.hard+12 acc.trust-4 @${chief(G)}+8`, run: g => { g.accord.envoy = 'army'; }, sfx: 'steps', re: [['coas', 'Thank you, Prime Minister. We will be careful. We are always careful.']] },
         { t: '"Let the channel go quiet. There will be no talks."', d: 'The HPF will hear the silence. The hard line, by default.', end: 1, run: g => AC.walkAway(g), re: [[ps, 'I will let it go quiet, sir. Dawa will hear the silence. She listens for it.']], bot: 'i' }
       ] },
     { q: 'And the man on the ridge?', lines: [[null, 'Your envoy comes back with two answers. Dawa\u2019s runs to four pages. The other is one line in pencil on the back of a ration card.'], ['dawa', 'I can bring the villages. I cannot bring Rabten. He has two thousand men and a grudge older than I am.'], [null, 'The pencil line reads: "Tell the lawyer in Indrapur that I have buried eleven ceasefires. I will come to the table when the army leaves it."']],
@@ -131,9 +131,9 @@ function Open(props) {
       ] },
     { q: 'What do you offer?', lines: [['coas', rc >= 20 ? 'I will hold my men if you order it, Prime Minister. I want the order in writing, and I want it to say who gave it.' : 'My view, since you ask: a ceasefire is a gift to men who need time to rearm. If we stop, we stop on our terms.'], ['dawa', 'Silence the guns first. Then we may be able to hear each other.']],
       opts: [
-        { t: 'A unilateral ceasefire. The army stops all offensive operations.', d: 'The strongest start. The army will feel it was told to stand still.', hint: 'acc.cf+20 ' + AC.CEASE.uni.fx, run: g => AC.offerCease(g, 'uni'), re: [['coas', 'In writing, sir. I will want it in writing.'], ['dawa', 'You stopped first. In Kherpa that will be remembered longer than anything you sign.']] },
-        { t: 'A mutual ceasefire. Both sides hold their positions, under joint monitors.', d: 'Fair to both sides, and fragile for the same reason.', hint: 'acc.cf+10 ' + AC.CEASE.mut.fx, run: g => AC.offerCease(g, 'mut'), re: [['coas', 'Joint monitors. My men will walk the valley with theirs. Interesting times.'], ['dawa', 'Fair. Fair is a good place to start.']], bot: 'p' },
-        { t: 'A conditional ceasefire. The fighters lay down their arms first.', d: 'Safe for the army. The ridge will read it as a demand to surrender.', hint: AC.CEASE.cond.fx, run: g => AC.offerCease(g, 'cond'), re: [['coas', 'Sensible, sir. If they disarm, we will know they mean it.'], [null, 'The reply from the ridge is a ration card with one word on it: "First."']] }
+        { t: 'A unilateral ceasefire. The army stops all offensive operations.', d: 'The strongest start. The army will feel it was told to stand still.', hint: 'acc.cf+20 ' + AC.CEASE.uni.fx, run: g => AC.offerCease(g, 'uni'), sfx: 'seal', re: [['coas', 'In writing, sir. I will want it in writing.'], ['dawa', 'You stopped first. In Kherpa that will be remembered longer than anything you sign.']] },
+        { t: 'A mutual ceasefire. Both sides hold their positions, under joint monitors.', d: 'Fair to both sides, and fragile for the same reason.', hint: 'acc.cf+10 ' + AC.CEASE.mut.fx, run: g => AC.offerCease(g, 'mut'), sfx: 'seal', re: [['coas', 'Joint monitors. My men will walk the valley with theirs. Interesting times.'], ['dawa', 'Fair. Fair is a good place to start.']], bot: 'p' },
+        { t: 'A conditional ceasefire. The fighters lay down their arms first.', d: 'Safe for the army. The ridge will read it as a demand to surrender.', hint: AC.CEASE.cond.fx, run: g => AC.offerCease(g, 'cond'), sfx: 'stamp', re: [['coas', 'Sensible, sir. If they disarm, we will know they mean it.'], [null, 'The reply from the ridge is a ration card with one word on it: "First."']] }
       ] }
   ];
   return <Steps {...props} kicker="Himavat · Back channel" title="The back channel" steps={steps} />;
@@ -155,7 +155,7 @@ function Cease({ G, sc, act, close }) {
   const cf = A.cf || { str: 0, held: 0 };
   const report = cf.str >= 60 ? 'The monitors\u2019 first report is short. No shots fired in the upper valley. Two shepherds crossed a line they had not crossed in six years and nobody stopped them.' : cf.str >= 40 ? 'The monitors report four violations, none fatal. A school in Sangdo reopened. Soldiers and fighters can see each other\u2019s cooking fires.' : 'The monitors report shots most nights. Nobody has died yet. Everyone in the valley says "yet".';
   const commit = () => {
-    sfx('stamp');
+    sfx('seal');
     const P = POSTURE[post];
     const re = reLines(G, [P.re, ['dawa', MEDLINE[med]]]).map(l => ({ ...l, re: 1 }));
     act(g => { AC.setPosture(g, post); if (P.fx) E.applyFx(g, P.fx.replace('@grewal', '@' + chief(g))); AC.setMed(g, med); AC.openTalks(g); AC.markDone(g, sc.key); });
@@ -171,7 +171,7 @@ function Cease({ G, sc, act, close }) {
         <div class="mrow"><span>Strength</span><Bar v={cf.str} col={cf.str >= 40 ? 'var(--good)' : '#c2954f'} /><b>{Math.round(cf.str)}</b></div>
         <div class="mrow"><span>Breaches so far</span><b>{A.breaks}</b></div>
         <p class="accrep">{report}</p>
-        <p class="muted small">Each session the truce firms up with trust and with the fighters\u2019 goodwill, and weakens with unrest and incidents. Below 20 it breaks.</p>
+        <p class="muted small">Each session the truce firms up with trust and with the fighters’ goodwill, and weakens with unrest and incidents. Below 20 it breaks.</p>
       </div> : <Log G={G} lines={[{ you: 1, text: out.you }]} RV={RV} />}
       <div class="accside">
         {!out ? <>
@@ -200,6 +200,7 @@ function Talks({ G, sc, act, close }) {
     sfx('choice');
     let r;
     act(g => { r = AC.negotiate(g, sel, pos); });
+    setTimeout(() => sfx(r.ok ? 'chime' : 'fail'), 450);
     const re = r.lines.map(l => ({ sp: l.sp ? E.speakerId(G, l.sp) : null, text: l.text, re: 1 }));
     setOut({ you: `On ${I.t.toLowerCase()}: ${I.pos[pos].t}.`, r, pos }); RV.start(re);
   };
@@ -223,7 +224,7 @@ function Talks({ G, sc, act, close }) {
           <p><span class="who">{last(E.speakerId(G, red[0])).toUpperCase()}</span> {red[1]}</p>
         </div>
         {agreed ? <p class="accnote">Agreed: {I.pos[A.issues[sel].pos].t}.</p>
-          : <div class="accopts">{['concede', 'comp', 'hold'].map(p => { const P = I.pos[p], od = AC.odds(G, sel, p); return <button class={'accopt pos-' + p} disabled={!can} onClick={() => choose(p)}><b>{AC.POSN[p]}: {P.t}</b><span class="accodds">{AC.oddsWord(od)}{od < 1 ? ` (${Math.round(od * 100)}%)` : ''}</span><Hints fx={`acc.trust${signed(p === 'hold' ? 1 : P.tr)} acc.hard${signed(P.hd)} ${P.fx}`} /></button>; })}</div>}
+          : <div class="accopts">{['concede', 'comp', 'hold'].map(p => { const P = I.pos[p], od = AC.odds(G, sel, p); return <button class={'accopt pos-' + p} disabled={!can} onClick={() => choose(p)}><b>{AC.POSN[p]}: {P.t}</b><span class="accodds">{AC.oddsWord(od)}{od < 1 ? ` (${Math.round(od * 100)}%)` : ''}</span><Hints fx={`acc.trust${signed(P.tr)} acc.hard${signed(P.hd)} ${P.fx}`} /></button>; })}</div>}
       </div> : <div class="accside acctalk">
         <Log G={G} lines={[{ you: 1, text: out.you }]} RV={RV}>{!RV.left && <p class={'accverdict ' + (out.r.ok ? 'good' : 'bad')}>{out.r.ok ? 'Agreed' : 'No agreement'}<span>Trust {signed(out.r.dT)}, fighters {signed(out.r.dH)}</span></p>}</Log>
         <div class="accaft"><button class="btn primary acc-cont" onClick={nextRound}>{RV.left ? 'Continue' : 'Back to the table'}</button></div>
@@ -240,7 +241,7 @@ function Frame({ G, sc, act, close }) {
   const RV = useReveal();
   const cab = AC.cabinet(G);
   const sign = () => {
-    sfx('stamp');
+    sfx('seal');
     let left;
     const pre = cab.filter(c => c.dissent && !c.won);
     act(g => { left = AC.sign(g); AC.markDone(g, sc.key); });
@@ -258,8 +259,8 @@ function Frame({ G, sc, act, close }) {
     <div class="acc2 frame">
       <div class="paperbox accdoc">
         <div class="kicker">Draft · The Himavat Accord</div>
-        <p class="accpre">The Government of Avanti and the Himavat People\u2019s Front{A.seat && !G.flags.rabten_dead ? ', with the commanders of the Himavat Liberation Army,' : ''} agree as follows.</p>
-        {AC.IORDER.map((id, i) => { const p = AC.posOf(G, id); return <p class={'acccl ' + (p ? '' : 'def')}><b>{i + 1}. {AC.ISSUES[id].t}.</b> {p ? AC.ISSUES[id].pos[p].cl : 'Referred to a joint commission, to report within two years.'}</p>; })}
+        <p class="accpre">The Government of Avanti and the Himavat People’s Front{A.seat && !G.flags.rabten_dead ? ', with the commanders of the Himavat Liberation Army,' : ''} agree as follows.</p>
+        {AC.IORDER.map((id, i) => { const p0 = AC.posOf(G, id), p = p0 === 'deferred' ? null : p0; return <p class={'acccl ' + (p ? '' : 'def')}><b>{i + 1}. {AC.ISSUES[id].t}.</b> {p ? AC.ISSUES[id].pos[p].cl : 'Referred to a joint commission, to report within two years.'}</p>; })}
       </div>
       <div class="accside">
         {!out ? <>
@@ -287,8 +288,8 @@ function Parl({ G, sc, act, close }) {
   const bill = AC.accBill(G);
   const ls = E.tally(G, bill, 'ls', deals), rs = E.tally(G, bill, 'rs', deals);
   const persuade = (p, how) => { sfx('click'); act(g => AC.persuade(g, p, how)); setDeals({ ...deals, [p]: (deals[p] || 0) + 1 }); };
-  const call = () => { sfx('stamp'); setRes({ L: E.tally(G, bill, 'ls', deals), S: E.tally(G, bill, 'rs', deals) }); setStage('ls'); };
-  const fin = ok => { act(g => { AC.parlDone(g, ok, res.L, res.S); AC.markDone(g, sc.key); }); setStage(ok ? 'won' : 'lost'); };
+  const call = () => { sfx('gavel'); setRes({ L: E.tally(G, bill, 'ls', deals), S: E.tally(G, bill, 'rs', deals) }); setStage('ls'); };
+  const fin = ok => { act(g => { AC.parlDone(g, ok, res.L, res.S); AC.markDone(g, sc.key); }); setStage(ok ? 'won' : 'lost'); sfx(ok ? 'applause' : 'murmur'); };
   const afterLS = () => { if (!res.L.pass) return fin(false); if (res.S.skip) return fin(true); setStage('rs'); };
   const afterRS = () => fin(res.S.pass);
   const later = () => { sfx('page'); close(); };
@@ -300,6 +301,7 @@ function Parl({ G, sc, act, close }) {
   if (stage === 'won' || stage === 'lost') return <Shell G={G} kicker="Himavat · Ratification" title={stage === 'won' ? 'Parliament says yes' : 'Short of two-thirds'} cls="accparl"
     foot={stage === 'won' ? <button class="btn primary acc-cont" onClick={later}>Back to the desk</button> : <><button class="btn ghost" onClick={back}>Back to the table</button><button class="btn primary acc-cont" onClick={later}>Try again next session</button></>}>
     <div class="accres2"><p class="accres">{stage === 'won' ? `The Lok Sabha voted ${res.L.ay} to ${res.L.no}${res.S.skip ? '' : `, the Rajya Sabha ${res.S.ay} to ${res.S.no}`}. The amendment now goes to Himavat itself.` : `The amendment fell short${res.L.pass ? ` in the Rajya Sabha, ${res.S.ay} to ${res.S.no}` : `, ${res.L.ay} to ${res.L.no}`}. You can try again next session with more votes, or take the text back to Sangdo.`}</p>
+      <div class="accrt"><Tally t={res.L} label="Lok Sabha" /><Tally t={res.S} label="Rajya Sabha" /></div>
       <div class="accq"><Portrait id="dawa" /><q>{stage === 'won' ? 'Seventy years, and two-thirds of Indrapur said yes in one afternoon. Now my people get to say it too, or not.' : 'Himavat has waited seventy years, Prime Minister. It can count. Count better.'}</q></div></div>
   </Shell>;
   const rows = ls.rows.filter(r => r.p !== 'nom');
@@ -315,7 +317,7 @@ function Parl({ G, sc, act, close }) {
       </tbody></table>
       <div class="accside">
         <Tally t={ls} label="Lok Sabha" /><Tally t={rs} label="Rajya Sabha" />
-        <p class="muted small">The amendment carries the framework\u2019s concessions. The more you gave at Sangdo, the more the Old Guard rebels and the harder the RDP fights.</p>
+        <p class="muted small">The amendment carries the framework’s concessions. The more you gave at Sangdo, the more the Old Guard rebels and the harder the RDP fights.</p>
       </div>
     </div>
   </Shell>;
@@ -339,7 +341,7 @@ function Him({ G, sc, act, close }) {
     ['you', 'You campaign in Kherpa yourself', '1 political capital. The Old Guard frowns.', 3, 'pc-1 old-2', G.m.pc < 1],
     ['rab', 'Ask Rabten to tell the hills to vote', A.seat && !G.flags.rabten_dead && A.hard >= 50 ? 'He is willing, for a price: amnesty paperwork first.' : 'He will not.', 4, `@${chief(G)}-4`, !(A.seat && !G.flags.rabten_dead && A.hard >= 50)]
   ];
-  const go = () => { sfx('stamp'); let r; act(g => { if (route === 'ref') for (const [k, , , , fx] of boosts) if (boost[k] && fx) E.applyFx(g, fx); r = AC.himDecide(g, route, b); AC.markDone(g, sc.key); }); sfx(r.ok ? 'pass' : 'fail'); setOut(r); };
+  const go = () => { sfx('stamp'); let r; act(g => { if (route === 'ref') for (const [k, , , , fx] of boosts) if (boost[k] && fx) E.applyFx(g, fx); r = AC.himDecide(g, route, b); AC.markDone(g, sc.key); }); sfx(r.ok ? 'cheer' : 'fail'); setOut(r); };
   const back = () => { sfx('page'); act(g => { AC.backToTable(g); g.accord.rat = {}; }); close(); };
   if (out) return <Shell G={G} kicker="Himavat · Ratification" title={out.ok ? 'Himavat says yes' : 'Himavat says no'} cls="acchim"
     foot={out.ok ? <button class="btn primary acc-cont" onClick={() => { sfx('page'); close(); }}>Back to the desk</button> : <><button class="btn ghost" onClick={back}>Back to the table</button><button class="btn primary acc-cont" onClick={() => { sfx('page'); close(); }}>Try again next session</button></>}>
@@ -356,7 +358,7 @@ function Him({ G, sc, act, close }) {
       <div class="accopts acc-grp routes">
         <Opt G={G} o={{ t: 'The Himavat assembly ratifies', d: `Quick. The assembly is held by the ${PARTIES[gp].short}. ${asm ? 'It will vote yes.' : 'It would vote no.'}${A.hard < 40 ? ' Rabten\u2019s men will call it a vote of Indrapur\u2019s puppets.' : ''}`, note: asm ? 'Expected: yes' : 'Expected: no', bot: asm && proj < 58 ? 'p' : '' }} sel={route === 'asm'} onClick={() => { sfx('click'); setRoute('asm'); }} />
         <Opt G={G} o={{ t: 'A referendum across Himavat', d: 'Slower and riskier. A yes would bind the hills as well as the valley: more trust, fewer fighters left out, safer implementation.', note: `Projected yes: ${proj}%`, bot: !asm || proj >= 58 ? 'p' : '' }} sel={route === 'ref'} onClick={() => { sfx('click'); setRoute('ref'); }} />
-        {risk > 0 && <p class="accnote">The RDP\u2019s legal cell will challenge the Article 307 clause in the Supreme Court. Risk it is struck out: {pct(risk * 100)}.</p>}
+        {risk > 0 && <p class="accnote">The RDP’s legal cell will challenge the Article 307 clause in the Supreme Court. Risk it is struck out: {pct(risk * 100)}.</p>}
       </div>
       <div class="accside">
         <div class="kicker">The campaign{route !== 'ref' ? ' (referendum only)' : ''}</div>
@@ -388,6 +390,7 @@ function Impl({ G, sc, act, close }) {
     for (const x of r) if (!x.delayed) { const q = STEP_RE[x.id][x.pace]; re.push(L(G, q[0], q[1])); }
     if (r.some(x => x.delayed)) re.push(L(G, 'dawa', 'Postponed. I have used that word to my people before, Prime Minister, about Indrapur. I would rather not use it about you.'));
     if (r.some(x => x.bad)) re.push(L(G, 'dawa', 'People died today who should have lived to see this. Do not let it stop us. That is what it was for.'));
+    setTimeout(() => sfx(r.some(x => x.bad) ? 'hit' : r.every(x => x.delayed) ? 'fail' : 'chime'), 300);
     setRep(r); RV.start(re.map(l => ({ ...l, re: 1 })));
   };
   const rest = () => { sfx('page'); act(g => { AC.carryOut(g, Object.fromEntries(todo.map(s => [s.id, 'delay']))); AC.markDone(g, sc.key); }); close(); };
@@ -408,6 +411,7 @@ function Impl({ G, sc, act, close }) {
 /* ---------- a broken ceasefire ---------- */
 function Broken(props) {
   const { G } = props;
+  useEffect(() => { sfx('hit'); }, []);
   const steps = [{ q: 'What now?', lines: [[null, `The ceasefire is gone. ${G.accord.breaks > 1 ? 'It is the second time. The monitors have started packing.' : 'The monitors counted fourteen exchanges of fire in one week.'}`], ['coas', 'My men are being shot at from positions we agreed not to watch, Prime Minister. I need an answer, not a meeting.'], ['dawa', 'I cannot hold the villages much longer. Give me something to hold them with.']],
     opts: [
       { t: 'Restore it. New monitors, a new hotline, my personal guarantee.', d: 'Costs this session and 2 political capital. The talks pause until next session.', hint: 'pc-2 acc.trust-4 acc.cf+40', run: g => AC.restoreCease(g), re: [['dawa', 'Your personal guarantee. I will hold you to it personally.'], ['coas', 'New monitors. Understood. Ours will be the ones with the better maps.']], bot: 'p' },
@@ -461,7 +465,7 @@ function HimTab({ G, act }) {
         <div class="kicker">The record</div>
         <div class="htlog">{(A.log || []).slice(-6).reverse().map(l => <p><span>{turnInfo(l.t).label}</span>{l.s}</p>)}{!(A.log || []).length && <p class="muted">Nothing yet.</p>}</div>
         <div class="htact">
-          {!live && A.stage !== 'done' && A.stage !== 'closed' && <><span class={'muted small'}>{ok ? `Opening a back channel costs ${AC.beginCost(G)} political capital.` : why}</span><button class="btn primary acc-begin" disabled={!ok || G.phase !== 'desk'} onClick={() => { sfx('page'); act(g => AC.begin(g, 'tab')); }}>Open a back channel</button></>}
+          {!live && A.stage !== 'done' && A.stage !== 'closed' && <><span class={'muted small'}>{ok ? `Opening a back channel costs ${AC.beginCost(G)} political capital.` : why}</span><button class="btn primary acc-begin" disabled={!ok || G.phase !== 'desk'} onClick={() => { sfx('phone'); act(g => AC.begin(g, 'tab')); }}>Open a back channel</button></>}
           {live && (sure ? <><span class="small bad">{['ratify', 'impl'].includes(A.stage) ? 'Tearing up a signed accord will be remembered as a betrayal.' : 'The HPF will not answer for four sessions.'}</span><button class="btn ghost" onClick={() => setSure(false)}>Stay</button><button class="btn" onClick={() => { sfx('fail'); act(g => AC.walkAway(g)); setSure(false); }}>Walk away</button></> : <button class="btn ghost acc-walk" onClick={() => setSure(true)}>Walk away from the process</button>)}
         </div>
       </div>

@@ -258,6 +258,85 @@ async def parl_sheet(pg,pol,rnd,out,step):
     if await pb.count() and await pb.first.is_enabled(): await pb.first.click(); return True
     await pg.wait_for_timeout(300); return True
 
+ACC=[0]
+async def acc_sheet(pg,pol,rnd,out,step):
+    """the Himavat Accord: back channel, ceasefire, talks, framework, ratification, implementation"""
+    key=await pg.evaluate("()=>{const s=document.querySelector('.acc');return s?[...s.classList].join(' '):''}")
+    if SHOTS and ACC[0]<40:
+        ACC[0]+=1; await pg.screenshot(path=f'{out}/acc{ACC[0]:02d}_{key.split()[-1]}.png')
+    if await vis(pg,'.acc .pv-div'):
+        if await btn(pg,'Skip'): return True
+        if await btn(pg,'Continue'): return True
+        await pg.wait_for_timeout(300); return True
+    c=pg.locator('.acc .acc-cont')
+    if await c.count() and await c.first.is_visible() and await c.first.is_enabled(): await c.first.click(); return True
+    def pickix(n,bots):
+        if pol=='bad': return bots.index('i') if 'i' in bots else n-1
+        if pol=='mix': return rnd.randrange(n)
+        return bots.index('p') if 'p' in bots else 0
+    go=pg.locator('.acc .acc-go'); rest=pg.locator('.acc .acc-rest')
+    if 'accsteps' in key:
+        o=await enabled(pg.locator('.acc .accopts .accopt'))
+        if o:
+            bots=[await x.get_attribute('data-bot') or '' for x in o]
+            await o[pickix(len(o),bots)].click(); return True
+        if await btn(pg,'Next'): return True
+    if 'acccease' in key:
+        for g in await pg.locator('.acc .acc-grp').all():
+            o=await enabled(g.locator('.accopt'))
+            if not o: continue
+            bots=[await x.get_attribute('data-bot') or '' for x in o]
+            await o[pickix(len(o),bots) if pol!='bad' else 0].click()
+        if await go.is_enabled(): await go.click(); return True
+    if 'acctalks' in key:
+        if pol!='bad' and await go.is_enabled(): await go.click(); return True
+        o=pg.locator('.acc .accopt[class*=pos-]')
+        en=await enabled(o)
+        if en:
+            if pol=='bad': want='hold'
+            elif pol=='mix': want=rnd.choice(['concede','comp','hold'])
+            else:
+                od=await pg.locator('.acc .accopt.pos-comp .accodds').first.inner_text()
+                m=_re.search(r'(\d+)%',od); want='comp' if m and int(m.group(1))>=45 else 'concede'
+            x=pg.locator(f'.acc .accopt.pos-{want}')
+            if await x.count() and await x.first.is_enabled(): await x.first.click(); return True
+            await en[0].click(); return True
+        # the selected issue is agreed: pick an open one
+        iss=[x for x in await pg.locator('.acc .acciss:not(.agreed)').all() if await x.is_enabled()]
+        if iss and not await vis(pg,'.acc .accopt[class*=pos-]:disabled'): await iss[0].click(); return True
+        if await rest.count(): await rest.click(); return True
+    if 'accframe' in key:
+        if pol=='good':
+            for w in await enabled(pg.locator('.acc .acc-win')): await w.click(); return True
+        if await go.is_enabled() and pol!='bad': await go.click(); return True
+        if pol=='bad' and await btn(pg,'Back to the table'): return True
+        await rest.click(); return True
+    if 'accparl' in key:
+        if pol!='bad':
+            w=pg.locator('.acc .acc-whip')
+            if await w.count() and await w.first.is_enabled(): await w.first.click(); return True
+            if pol=='good' and await pg.evaluate("()=>__G.m.pc")>=6:
+                f=await enabled(pg.locator('.acc .acc-fav'))
+                if f: await f[0].click(); return True
+        if await go.count() and await go.is_enabled(): await go.click(); return True
+        if await rest.count(): await rest.click(); return True
+    if 'acchim' in key:
+        r=pg.locator('.acc .routes .accopt')
+        if await r.count():
+            bots=[await x.get_attribute('data-bot') or '' for x in await r.all()]
+            await r.nth(pickix(await r.count(),bots) if pol!='bad' else 0).click()
+            if pol=='good':
+                for b in await enabled(pg.locator('.acc .accside .accopt')): await b.click()
+        if await go.is_enabled(): await go.click(); return True
+    if 'accimpl' in key:
+        for st in await pg.locator('.acc .accstep').all():
+            o=st.locator('.accopt')
+            want={'good':'phased','bad':'delay'}.get(pol) or rnd.choice(['full','phased','phased','delay'])
+            await st.locator(f'.accopt[data-bot={want}]').first.click()
+        if await go.is_enabled(): await go.click(); return True
+    if await rest.count() and await rest.first.is_enabled(): await rest.first.click(); return True
+    print('STUCK acc',key,(await pg.locator('.acc').first.inner_text())[:300]); await pg.screenshot(path=f'{out}/stuckacc{step}.png'); return False
+
 async def main():
     os.makedirs(out,exist_ok=True)
     async with async_playwright() as p:
@@ -304,6 +383,9 @@ async def main():
                 await pg.locator('.reactpop .choice.cont').first.click(); await pg.wait_for_timeout(20); continue
             if await vis(pg,'.aiwait'):
                 await pg.wait_for_timeout(400); continue
+            if await vis(pg,'.accov'):
+                if await acc_sheet(pg,pol,rnd,out,step): continue
+                stuck=True; break
             r=await ex(pg,XP,rnd,out,G)
             if r is None: stuck=True; break
             if r: continue
@@ -413,6 +495,14 @@ async def main():
             docs=pg.locator('.doc:not(.done)')
             if await docs.count(): await docs.first.click(); continue
             if pol in ('reform','mix') and G and G['ph']=='desk' and await try_propose(pg,pol): continue
+            # Himavat: open a back channel when there is no process (good/mix), once per session
+            if pol in ('good','mix') and G and G['ph']=='desk' and await pg.evaluate("()=>window.__accT!==__G.turn&&__G.accord&&['none','walked','collapsed'].includes(__G.accord.stage)&&__G.turn>=3"):
+                await pg.evaluate("()=>{window.__accT=__G.turn}")
+                await pg.locator('.nav button',has_text='Himavat').click(); await pg.wait_for_timeout(60)
+                if SHOTS: await pg.screenshot(path=f'{out}/himtab_t{G["t"]:02d}.png')
+                bb=pg.locator('.acc-begin')
+                if await bb.count() and await bb.is_enabled() and (pol=='good' or rnd.random()<0.5): await bb.click(); await pg.wait_for_timeout(60)
+                continue
             # defence: one visit per session
             if G and G['ph']=='desk' and deft!=G['t'] and pol!='bad' and await pg.locator('.nav button',has_text='Defence').count():
                 deft=G['t']

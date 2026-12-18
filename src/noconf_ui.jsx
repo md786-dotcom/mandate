@@ -261,9 +261,10 @@ function Pres({ G, c, act }) {
 function NoConf({ G, sc, act, close: closeScene }) {
   const c = G.nc?.cur;
   const fresh = !c || c.id !== sc.id || c.t !== G.turn;
-  useEffect(() => { if (fresh) act(g => NC.begin(g, sc)); }, [fresh]);
+  const over = G.done.includes(sc.id);
+  useEffect(() => { if (fresh && !over) act(g => NC.begin(g, sc)); }, [fresh, over]);
   close.current = closeScene;
-  if (fresh) return null;
+  if (fresh || over) return null;
   const st = c.stage;
   if (st === 'night') {
     const ns = E.STORY[NC.nightScene(c)];
@@ -297,8 +298,8 @@ const RES_SELF = { comfortable: 'Carried comfortably', narrow: 'Carried narrowly
 export const canSeek = G => {
   const N = G.nc;
   if (!N || N.cur || G.flags.emergency || G.flags.pres_full) return [false, G.flags.pres_full ? 'The presidency answers to no confidence vote.' : 'Not now.'];
-  if (G.agendaExtra.includes('noconf') || G.agendaExtra.includes('ncself')) return [false, 'A motion is already before the House.'];
-  if (N.selfTerm === (G.term || 1)) return [false, 'You have already asked once this term.'];
+  if (N.selfTerm === (G.term || 1)) return [false, 'You have already asked the House once this Parliament.'];
+  if (E.pending(G).some(s => s.kind === 'noconf')) return [false, 'A motion is already before the House.'];
   const t = G.turn % 15;
   if (t === 1 || t === 0) return [false, 'Not in the first or last session of a Parliament.'];
   if (G.m.pc < 2) return [false, 'Needs 2 political capital.'];

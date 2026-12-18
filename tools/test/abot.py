@@ -19,7 +19,11 @@ async def btn(pg,name,exact=False):
     if await b.count():
         for i in range(await b.count()):
             x=b.nth(i)
-            if await x.is_visible() and await x.is_enabled(): await x.click(); return True
+            if await x.is_visible() and await x.is_enabled():
+                try: await x.click(timeout=8000); return True
+                except Exception as e:  # detached or animating under load: the main loop retries
+                    if 'Timeout' not in str(e) and 'detached' not in str(e): raise
+                    return False
     return False
 async def enabled(loc):
     return [x for x in await loc.all() if await x.is_enabled()]

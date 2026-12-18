@@ -1,5 +1,5 @@
 // The Legacy tab: the five terms, this term's challenge, and the landmark project.
-import { h } from 'preact';
+import { h, Fragment } from 'preact';
 import { register } from './registry.js';
 import { TERM_LIMIT, ORD } from './world.js';
 import { E, Bar } from './ui.jsx';
@@ -15,7 +15,7 @@ function LegacyTab({ G }) {
     <div class="pt-col">
       <div class="kicker">Five terms</div>
       <p class="small muted">The Constitution of Avanti allows a Prime Minister five terms. You are in your {ORD[t]}.</p>
-      {[1, 2, 3, 4, 5].map(n => <div class={'lg-term' + (n === t ? ' on' : n < t ? ' past' : '')}><b>{n}. {TERMNAMES[n]}</b><span class="small muted">{2025 + 5 * n - 5} to {2030 + 5 * n - 5}</span></div>)}
+      {[1, 2, 3, 4, 5].map(n => <div class={'lg-term' + (n === t ? ' on' : n < t ? ' past' : '')}><b>{n}. {TERMNAMES[n]}</b><span class="small muted">{2030 + 5 * n - 5} to {2035 + 5 * n - 5}</span></div>)}
       {A && <><div class="kicker" style="margin-top:1em">This term</div><p class="small">{A.sum}</p></>}
       {t === 3 && <div class="small">Water crisis <Bar v={tl.water} col="#b44" /> {Math.round(tl.water)}</div>}
       {t === 4 && <><div class="small">Jobs lost to machines <Bar v={tl.jobs} col="#b44" /> {Math.round(tl.jobs)}</div>
@@ -29,7 +29,7 @@ function LegacyTab({ G }) {
         <p><b>{P.n}</b></p><p class="small muted">{P.d}</p>
         {p.fin ? <>
           <div class="small">Built <Bar v={p.prog} /> {p.prog} per cent</div>
-          <p class="small">Paid by: {I.FIN[p.fin].n.toLowerCase()}. Land: {I.LAND[p.land]?.n.toLowerCase() || 'not settled'}.</p>
+          <p class="small">Paid for: {I.FIN[p.fin].n}. Land: {I.LAND[p.land]?.n || 'not settled'}.</p>
           <p class="small">Spent so far {p.spent} lakh crore. About {I.costLeft(G)} lakh crore and {I.etaSessions(G)} sessions to go.</p>
         </> : <p class="small">The financing and the land are still to be decided on your desk.</p>}
       </> : <p class="small muted">No project under way. The Planning Commission brings its proposals early in each term.</p>}

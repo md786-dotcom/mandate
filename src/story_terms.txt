@@ -186,7 +186,7 @@ place: Logistics park, Saagarpur
 @mehra: Productivity is up thirty per cent, Prime Minister. Tax it and the factories go to Velantra. Ban it and they go to Hanlong.
 @pal: Tax the robots. A machine that takes a job pays for the man it replaced. It is not complicated.
 * "A robot tax. Every machine that replaces a worker funds a retraining wage." | tl.jobs-8 work+5 biz-5 treas+0.2 @pal+8 heir.pal+4 @mehra-8
-  re: @mehra: The first robot tax in Asia. My accountants will have a very busy year.
+  re: @mehra: The first robot tax on the continent. My accountants will have a very busy year.
   news: Avanti announces robot tax | Firms that automate jobs will pay a levy to fund two years of retraining wages.
 * "Let it run. Use the new profits for a basic income in the worst districts." | tl.jobs-4 biz+4 treas-0.4 work+2 ref+2 heir.leela+4
   re: @leela: A basic income. The Old Guard will call it charity. The arithmetic calls it cheaper than riots.

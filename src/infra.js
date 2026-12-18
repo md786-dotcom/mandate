@@ -14,7 +14,7 @@ export const PROJECTS = {
   corridor: { n: 'The Indrapur to Saagarpur high-speed corridor', s: 'High-speed corridor', cost: 4.2, len: 9, st: ['ind', 'mad', 'kon'], who: 'mid+4 biz+4', perm: 'gdp+0.3', place: 'Rail Bhavan, Indrapur',
     d: 'Fourteen hundred kilometres of track. Five hours become ninety minutes, and every town on the line becomes a suburb of something.' },
   dam: { n: 'The Tungara Grand Dam', s: 'Grand Dam', cost: 3.4, len: 10, st: ['mad', 'dak', 'dan'], who: 'farm+6', perm: 'tl.water-20 gdp+0.1', place: 'Central Water Commission',
-    d: 'The tallest dam in Asia. Water for three states and power for eight, at the price of a valley and the villages in it.' },
+    d: 'The tallest dam on the continent. Water for three states and power for eight, at the price of a valley and the villages in it.' },
   bridge: { n: 'The Pavalam Strait Bridge', s: 'Strait Bridge', cost: 2.6, len: 7, st: ['dak', 'sam'], who: 'biz+3 mid+2', perm: 'gdp+0.15 tr.dsk+6', place: 'Ministry of Shipping',
     d: 'Thirty-one kilometres over open sea, joining the southern coast to the islands. The engineers say the monsoon winds are the only enemy.' },
   capital: { n: 'Navapur, a new capital', s: 'Navapur', cost: 5.4, len: 12, st: ['mad', 'ind'], who: 'mid+3 work+3', perm: 'gdp+0.2 stab+3', place: 'Ministry of Urban Development',
